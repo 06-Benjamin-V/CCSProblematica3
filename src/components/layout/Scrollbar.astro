@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'div'> {
+  viewport?: boolean;
+  tone?: 'light' | 'dark';
+}
+
+const { viewport = false, tone = 'light', ...attributes } = Astro.props;
+---
+
+{!viewport && <div {...attributes} data-scrollbar={tone}><slot /></div>}
+
+<style is:global>
+  html,
+  [data-scrollbar] {
+    --scroll-thumb: var(--verde);
+    --scroll-track: #e8e2d8;
+    scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+  }
+
+  [data-scrollbar="dark"] {
+    --scroll-thumb: #a5c38d;
+    --scroll-track: #393c34;
+  }
+
+  html.high-contrast,
+  html.high-contrast [data-scrollbar] {
+    --scroll-thumb: #222;
+    --scroll-track: #fff;
+  }
+
+  @supports not (scrollbar-color: auto) {
+    html::-webkit-scrollbar,
+    [data-scrollbar]::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+
+    html::-webkit-scrollbar-track,
+    [data-scrollbar]::-webkit-scrollbar-track {
+      background: var(--scroll-track);
+    }
+
+    html::-webkit-scrollbar-thumb,
+    [data-scrollbar]::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border: 2px solid var(--scroll-track);
+      border-radius: 999px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    html,
+    [data-scrollbar] {
+      scrollbar-color: auto;
+    }
+  }
+</style>

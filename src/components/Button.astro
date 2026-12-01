@@ -1,0 +1,10 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'button'> & {
+  variant?: 'light' | 'overlay';
+  iconOnly?: boolean;
+};
+const { variant = 'light', iconOnly, class: className, type = 'button', ...attributes } = Astro.props;
+---
+<button {type} class:list={['ui-button', `ui-button--${variant}`, { 'ui-button--icon': iconOnly }, className]} {...attributes}><slot /></button>

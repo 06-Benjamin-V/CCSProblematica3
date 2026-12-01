@@ -1,0 +1,68 @@
+---
+import MenuIcon from '@/components/icons/MenuIcon.svg';
+import SiteNav from './SiteNav.astro';
+import Scrollbar from './Scrollbar.astro';
+import SearchField from '@/components/SearchField.astro';
+import Button from '@/components/Button.astro';
+import SearchIcon from '../icons/SearchIcon.svg';
+import UserIcon from '../icons/UserIcon.svg';
+---
+<header class="site-header">
+  <a class="brand" href="/"><img src="/media/icon/LogoBandurria-ajustado.webp" alt="" /> Trafkintu Kimün</a>
+  <Button class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><MenuIcon aria-hidden="true" /> Menú</Button>
+  <Scrollbar id="site-menu" tone="dark">
+    <SiteNav />
+    <div class="header-tools">
+      <div class="header-search">
+        <Button iconOnly class="search-trigger" type="button" aria-label="Buscar contenidos" aria-expanded="false" aria-controls="header-search-form"><SearchIcon aria-hidden="true" /></Button>
+        <form id="header-search-form" action="/buscar/" role="search" inert>
+          <SearchField name="q"  aria-label="Buscar contenidos" placeholder="Buscar contenidos…" />
+        </form>
+      </div>
+      <Button id="abrir-acceso"><UserIcon aria-hidden="true" /> Encargados</Button>
+    </div>
+  </Scrollbar>
+</header>
+<dialog id="acceso-escolar" aria-labelledby="titulo-acceso">
+  <h2 id="titulo-acceso">Acceso para encargados</h2>
+  <p>El acceso escolar estará disponible al conectar las cuentas de las escuelas.</p>
+  <form method="dialog"><Button type="submit" autofocus>Cerrar</Button></form>
+</dialog>
+<script>
+const search = document.querySelector<HTMLElement>('.header-search')!;
+const trigger = search.querySelector('button')!;
+const form = search.querySelector('form')!;
+function showSearch(open: boolean) {
+  trigger.setAttribute('aria-expanded', String(open));
+  form.inert = !open;
+}
+search.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') showSearch(true); });
+search.addEventListener('pointerleave', () => { if (!search.matches(':focus-within')) showSearch(false); });
+trigger.addEventListener('click', () => { showSearch(true); form.querySelector('input')?.focus(); });
+search.addEventListener('focusout', event => {
+  if (!(event.relatedTarget instanceof Node && search.contains(event.relatedTarget))) showSearch(false);
+});
+search.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !form.inert) { event.stopPropagation(); trigger.focus(); showSearch(false); }
+});
+const acceso = document.querySelector<HTMLDialogElement>('#acceso-escolar');
+const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
+const header = toggle.closest('header')!;
+function closeMenu() { toggle.setAttribute('aria-expanded', 'false'); showSearch(false); }
+toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true')));
+header.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+document.addEventListener('click', event => {
+  if (event.target instanceof Node && !header.contains(event.target)) closeMenu();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+    closeMenu();
+    toggle.focus();
+  }
+});
+acceso?.addEventListener('close', () => {
+  if (toggle.offsetWidth) { closeMenu(); toggle.focus(); }
+});
+window.matchMedia('(max-width: 64rem)').addEventListener('change', closeMenu);
+document.querySelector('#abrir-acceso')?.addEventListener('click', () => acceso?.showModal());
+</script>

@@ -1,0 +1,9 @@
+---
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import Layout from '@/layouts/Layout.astro';
+import SiteFooter from '@/components/layout/SiteFooter.astro';
+import { contenidos } from '@/features/inicio/data/contenidos';
+export function getStaticPaths() { return contenidos.map(item => ({ params: { id: item.id }, props: { item } })); }
+const { item } = Astro.props;
+---
+<Layout title={item.titulo+' · Trafkintu Kimün'}><main id="contenido" class="wrap detail" tabindex="-1"><a href="/"><ArrowIcon aria-hidden="true" class="back-arrow" /> Volver al inicio</a><p>{item.etiqueta}</p><h1>{item.titulo}</h1>{item.foto && <img src={item.foto} alt=""/>}<p class="versos">{item.texto}</p></main><SiteFooter/></Layout>
