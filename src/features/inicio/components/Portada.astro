@@ -7,12 +7,10 @@ import ChevronIcon from '@/components/icons/ChevronIcon.svg';
 import SiteHeader from '@/components/layout/SiteHeader.astro';
 import ActionLink from '@/components/ActionLink.astro';
 import { presentacion } from '../data/contenidos';
+import { listarEscuelas } from '@/data/publico/consultas';
 import LocationIcon from '@/components/icons/LocationIcon.svg';
 
-const mapas = [
-  { nombre: 'Monte Verde', href: 'https://maps.app.goo.gl/YaB8yzB4PqqCqBrh9' },
-  { nombre: 'Ruca Raqui', href: 'https://maps.app.goo.gl/nbEreNpz7qcoqLPc7' },
-];
+const escuelas = listarEscuelas();
 const paisajes = [
   { foto: 'lago-budi', lugar: 'Lago Budi · Ruca Raqui', autor: 'Jorge Manriquez P.', archivo: 'Budi_Lake_01.jpg', licencia: '3.0' },
   { foto: 'vegas-chivilcan', lugar: 'Vegas de Chivilcán · Monte Verde', autor: 'Nicolaswtc', archivo: 'Humedal_Chivilcán.jpg', licencia: '4.0' },
@@ -24,9 +22,9 @@ const paisajes = [
   </div>
   <SiteHeader/><div class="wrap hero-content">
   <div class="map-links">
-    {mapas.map(({ nombre, href }) => (
-      <a class="tag" {href} aria-label={`Ver Escuela ${nombre} en Google Maps`}>
-        <LocationIcon aria-hidden="true" /> {nombre}
+    {escuelas.map(({ nombreCorto, titulo, mapaUrl }) => (
+      <a class="tag" href={mapaUrl} aria-label={`Ver ${titulo} en Google Maps`}>
+        <LocationIcon aria-hidden="true" /> {nombreCorto}
       </a>
     ))}
   </div>

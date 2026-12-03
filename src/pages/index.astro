@@ -5,8 +5,10 @@ import SiteFooter from '@/components/layout/SiteFooter.astro';
 import Portada from '@/features/inicio/components/Portada.astro';
 import FotoCard from '@/features/inicio/components/FotoCard.astro';
 import Poemas from '@/features/inicio/components/Poemas.astro';
-import { escuelas, publicaciones, albumes } from '@/features/inicio/data/contenidos';
-const [principal,...otras] = publicaciones;
+import { listarAlbumes, listarEscuelas, listarPublicaciones } from '@/data/publico/consultas';
+const escuelas = listarEscuelas();
+const [principal, ...otras] = listarPublicaciones();
+const albumes = listarAlbumes();
 ---
 <Layout><main id="contenido" tabindex="-1"><Portada/><div class="wrap">
 <section id="escuelas" class="block"><h2>Dos escuelas, dos voces</h2><p>Cada comunidad tiene un espacio propio para compartir desde su territorio.</p><div class="schools">{escuelas.map(item => <FotoCard {item} escuela/>)}</div></section>

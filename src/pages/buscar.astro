@@ -2,9 +2,10 @@
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import SearchField from '@/components/SearchField.astro';
 import Layout from '@/layouts/Layout.astro';
-import { contenidos, publicaciones, albumes } from '@/features/inicio/data/contenidos';
+import { listarContenidos } from '@/data/publico/consultas';
+const contenidos = listarContenidos();
 ---
-<Layout title="Buscar · Trafkintu Kimün"><main id="contenido" class="wrap detail" tabindex="-1"><a href="/"><ArrowIcon aria-hidden="true" class="back-arrow" /> Volver al inicio</a><h1>Buscar contenidos</h1><label for="consulta">Escuelas, publicaciones, poemas y álbumes</label><SearchField id="consulta" /><p role="status" id="resultado"></p><ul>{contenidos.map(p => <li data-tipo={publicaciones.includes(p)?'publicaciones':albumes.includes(p)?'albumes':'otros'}><a href={'/contenido/'+p.id+'/'}>{p.titulo}</a></li>)}</ul></main></Layout>
+<Layout title="Buscar · Trafkintu Kimün"><main id="contenido" class="wrap detail" tabindex="-1"><a href="/"><ArrowIcon aria-hidden="true" class="back-arrow" /> Volver al inicio</a><h1>Buscar contenidos</h1><label for="consulta">Escuelas, publicaciones, poemas y álbumes</label><SearchField id="consulta" /><p role="status" id="resultado"></p><ul>{contenidos.map(p => <li data-tipo={p.tipo}><a href={'/contenido/'+p.id+'/'}>{p.titulo}</a></li>)}</ul></main></Layout>
 <script>
 const input = document.querySelector<HTMLInputElement>('#consulta')!;
 const params = new URLSearchParams(location.search);
@@ -12,9 +13,13 @@ const tipo = params.get('tipo');
 input.value = params.get('q') ?? '';
 const normalizar = (s:string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function buscar() {
+  const consulta = normalizar(input.value.trim());
   let total = 0;
   document.querySelectorAll<HTMLElement>('[data-tipo]').forEach(item => {
-    item.hidden = Boolean(tipo && item.dataset.tipo !== tipo) || !normalizar(item.textContent ?? '').includes(normalizar(input.value.trim()));
+    const tipoItem = item.dataset.tipo;
+    const coincideTipo = !tipo || tipoItem === tipo ||
+      (tipo === 'otros' && (tipoItem === 'escuelas' || tipoItem === 'poemas'));
+    item.hidden = !coincideTipo || !normalizar(item.textContent ?? '').includes(consulta);
     if (!item.hidden) total++;
   });
   document.querySelector('#resultado')!.textContent = total ? total+' resultados' : 'Sin resultados';
