@@ -1,0 +1,97 @@
+---
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import PauseIcon from '@/components/icons/PauseIcon.svg';
+import PlayIcon from '@/components/icons/PlayIcon.svg';
+import Button from '@/components/Button.astro';
+import ChevronIcon from '@/components/icons/ChevronIcon.svg';
+import SiteHeader from '@/components/layout/SiteHeader.astro';
+import ActionLink from '@/components/ActionLink.astro';
+import { presentacion } from '../data/contenidos';
+import LocationIcon from '@/components/icons/LocationIcon.svg';
+
+const mapas = [
+  { nombre: 'Monte Verde', href: 'https://maps.app.goo.gl/YaB8yzB4PqqCqBrh9' },
+  { nombre: 'Ruca Raqui', href: 'https://maps.app.goo.gl/nbEreNpz7qcoqLPc7' },
+];
+const paisajes = [
+  { foto: 'lago-budi', lugar: 'Lago Budi · Ruca Raqui', autor: 'Jorge Manriquez P.', archivo: 'Budi_Lake_01.jpg', licencia: '3.0' },
+  { foto: 'vegas-chivilcan', lugar: 'Vegas de Chivilcán · Monte Verde', autor: 'Nicolaswtc', archivo: 'Humedal_Chivilcán.jpg', licencia: '4.0' },
+];
+---
+<section id="inicio" class="hero">
+  <div class="paisajes" aria-hidden="true">
+    {paisajes.map((p, i) => <img class:list={[i === 0 && 'visible']} src={'/media/inicio/'+p.foto+'.webp'} alt="" fetchpriority={i === 0 ? 'high' : 'auto'} />)}
+  </div>
+  <SiteHeader/><div class="wrap hero-content">
+  <div class="map-links">
+    {mapas.map(({ nombre, href }) => (
+      <a class="tag" {href} aria-label={`Ver Escuela ${nombre} en Google Maps`}>
+        <LocationIcon aria-hidden="true" /> {nombre}
+      </a>
+    ))}
+  </div>
+<h1>Saberes que nacen<br/> junto al agua.</h1><p>{presentacion}</p><div class="actions"><ActionLink href="#escuelas" size="large">Conocer las escuelas <ArrowIcon aria-hidden="true" /></ActionLink><Button id="narrar" hidden><PlayIcon aria-hidden="true" /><span>Escuchar presentación</span></Button></div></div>
+  <div class="paisaje-controls">
+    {paisajes.map((p, i) => <small data-caption hidden={i !== 0}>{p.lugar} · <a href={'https://commons.wikimedia.org/wiki/File:'+p.archivo}>{p.autor}</a> · <a href={'https://creativecommons.org/licenses/by-sa/'+p.licencia+'/'}>CC BY-SA {p.licencia}</a></small>)}
+    <Button variant="overlay" iconOnly data-play hidden aria-label="Pausar carrusel">
+      <span data-pause-icon><PauseIcon aria-hidden="true" /></span>
+      <span data-play-icon hidden><PlayIcon aria-hidden="true" /></span>
+    </Button>
+    <Button variant="overlay" iconOnly data-next hidden aria-label="Paisaje siguiente"><ChevronIcon aria-hidden="true" /></Button>
+  </div>
+</section>
+<style>
+  .hero { isolation: isolate; background: #26352b; }
+  .paisajes, .paisajes img, .paisajes::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .paisajes { z-index: -1; }
+  .paisajes img { object-fit: cover; opacity: 0; transition: opacity .8s ease; }
+  .paisajes img.visible { opacity: 1; }
+  .paisajes::after { content: ''; background: linear-gradient(0deg,#101814df, #121a1666 68%, #1114); }
+  .paisaje-controls { justify-self: end; display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin: 0 5.5% 1rem; border-radius: 1rem; padding: .45rem .75rem; background: #171c18de; }
+  @media (prefers-reduced-motion: reduce) { .paisajes img { transition: none; } }
+  .map-links { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .map-links a { display: inline-flex; align-items: center; gap: .35rem; text-decoration: none; }
+  .map-links a:hover { text-decoration: underline; }
+</style>
+<script>
+const fotos = document.querySelectorAll('.paisajes img');
+const creditos = document.querySelectorAll<HTMLElement>('[data-caption]');
+const play = document.querySelector<HTMLButtonElement>('[data-play]')!;
+const next = document.querySelector<HTMLButtonElement>('[data-next]')!;
+const movimiento = matchMedia('(prefers-reduced-motion: reduce)');
+let indice = 0;
+let automatico = !movimiento.matches;
+let reloj: number | undefined;
+function avanzar() {
+  fotos[indice].classList.remove('visible');
+  creditos[indice].hidden = true;
+  indice = (indice + 1) % fotos.length;
+  fotos[indice].classList.add('visible');
+  creditos[indice].hidden = false;
+}
+function sincronizar() {
+  clearInterval(reloj);
+  play.querySelector<HTMLElement>('[data-pause-icon]')!.hidden = !automatico;
+  play.querySelector<HTMLElement>('[data-play-icon]')!.hidden = automatico;
+  play.setAttribute('aria-label', automatico ? 'Pausar carrusel' : 'Reanudar carrusel');
+  if (automatico && !document.hidden) reloj = window.setInterval(avanzar, 7000);
+}
+play.hidden = next.hidden = false;
+play.onclick = () => { automatico = !automatico; sincronizar(); };
+next.onclick = () => { avanzar(); sincronizar(); };
+movimiento.addEventListener('change', () => { automatico = !movimiento.matches; sincronizar(); });
+document.addEventListener('visibilitychange', sincronizar);
+sincronizar();
+const boton = document.querySelector<HTMLButtonElement>('#narrar');
+if (boton && 'speechSynthesis' in window) {
+  boton.hidden = false;
+  boton.onclick = () => {
+    if (speechSynthesis.speaking) { speechSynthesis.cancel(); boton.querySelector('span')!.textContent = 'Escuchar presentación'; return; }
+    const voz = new SpeechSynthesisUtterance(document.querySelector('.hero-content p')?.textContent ?? '');
+    voz.lang = 'es-CL';
+    voz.onend = voz.onerror = () => { boton.querySelector('span')!.textContent = 'Escuchar presentación'; };
+    boton.querySelector('span')!.textContent = 'Detener presentación';
+    speechSynthesis.speak(voz);
+  };
+}
+</script>

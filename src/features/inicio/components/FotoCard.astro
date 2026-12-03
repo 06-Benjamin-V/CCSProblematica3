@@ -1,0 +1,7 @@
+---
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import type { Contenido } from '../data/contenidos';
+interface Props { item: Contenido; escuela?: boolean }
+const { item, escuela } = Astro.props;
+---
+<a class="foto-card" href={'/contenido/'+item.id+'/'}><img loading="lazy" src={item.foto} alt=""/><div><small class:list={[escuela && 'tag']}>{item.etiqueta}</small><h3>{item.titulo}</h3>{escuela && <><p>{item.texto}</p><span class="pill">Visitar la escuela <ArrowIcon aria-hidden="true" /></span></>}</div></a>

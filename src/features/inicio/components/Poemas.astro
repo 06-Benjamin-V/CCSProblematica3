@@ -1,0 +1,13 @@
+---
+import Scrollbar from '@/components/layout/Scrollbar.astro';
+import Button from '@/components/Button.astro';
+import ChevronIcon from '@/components/icons/ChevronIcon.svg';
+import { poemas } from '../data/contenidos';
+---
+<section id="poemas" class="poemas"><div class="wrap"><div class="section-head"><div><h2>Poemas</h2><p>Escritos de ambas comunidades para leer y escuchar con calma.</p></div><div class="actions"><Button variant="overlay" iconOnly aria-label="Poema anterior" data-step="-1"><ChevronIcon aria-hidden="true" /></Button><Button variant="overlay" iconOnly aria-label="Poema siguiente" data-step="1"><ChevronIcon aria-hidden="true" /></Button></div></div><Scrollbar class="rail" tone="dark">{poemas.map(p => <a href={'/contenido/'+p.id+'/'}><span class="tag">{p.etiqueta}</span><h3>{p.titulo}</h3><p class="versos">{p.texto}</p></a>)}</Scrollbar></div></section>
+<script>
+const rail = document.querySelector<HTMLElement>('.rail');
+document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(b => b.onclick = () => {
+  if (rail?.firstElementChild) rail.scrollBy({left: Number(b.dataset.step) * (rail.firstElementChild.clientWidth + 20)});
+});
+</script>

@@ -1,0 +1,33 @@
+---
+interface Props {
+  href: string;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'light';
+  size?: 'medium' | 'large';
+}
+
+const { href, variant = 'primary', size = 'medium' } = Astro.props;
+---
+
+<a {href} class:list={['action', variant, size]}><slot /></a>
+
+<style>
+  .action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 44px;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font: 600 15px/1.2 Inter, system-ui, sans-serif;
+    text-decoration: none;
+    color: #261f1a;
+  }
+  .large { min-height: 52px; padding: 14px 24px; }
+  .primary { background: var(--verde); color: white; }
+  .danger { background: #8a1c12; color: white; }
+  .secondary, .light { background: white; }
+  .secondary { border: 1px solid #c8beb5; }
+  .ghost { padding-inline: 4px; color: #792500; }
+  .action:hover { text-decoration: underline; }
+</style>

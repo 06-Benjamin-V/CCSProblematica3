@@ -1,0 +1,33 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import CloseIcon from './icons/CloseIcon.svg';
+import Button from './Button.astro';
+type Props = HTMLAttributes<'input'>;
+---
+<search-field>
+  <input {...Astro.props} type="search" />
+  <Button hidden iconOnly class="clear-query" aria-label="Borrar búsqueda"><CloseIcon aria-hidden="true" /></Button>
+</search-field>
+<style>
+  search-field { display: block; position: relative; }
+  search-field input[type=search] { padding-inline-end: 2.25rem !important; }
+  input::-webkit-search-cancel-button { appearance: none; }
+  .clear-query { position: absolute; inset: 50% .2rem auto auto; transform: translateY(-50%); width: 32px; min-height: 32px; background: transparent; color: inherit; }
+</style>
+<script>
+  class SearchField extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input')!;
+      const clear = this.querySelector('button')!;
+      const sync = () => { clear.hidden = !input.value; };
+      input.addEventListener('input', sync);
+      clear.onclick = () => {
+        input.focus();
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      sync();
+    }
+  }
+  customElements.define('search-field', SearchField);
+</script>

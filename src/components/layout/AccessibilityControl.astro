@@ -1,0 +1,60 @@
+---
+import AccessibilityIcon from '@/components/icons/AccessibilityIcon.svg';
+import Button from '@/components/Button.astro';
+---
+<Button class="access-trigger" popovertarget="access-options" aria-label="Opciones de accesibilidad" title="Opciones de accesibilidad">
+  <AccessibilityIcon aria-hidden="true" />
+</Button>
+<section id="access-options" popover aria-labelledby="access-heading">
+  <h2 id="access-heading">Accesibilidad</h2>
+  <label><input type="checkbox" data-option="large-text"/> Agrandar texto</label>
+  <label><input type="checkbox" data-option="high-contrast"/> Aumentar contraste</label>
+  <Button popovertarget="access-options" popovertargetaction="hide">Cerrar</Button>
+</section>
+<script>
+  for (const input of document.querySelectorAll<HTMLInputElement>('[data-option]')) {
+    const option = input.dataset.option!;
+    try { input.checked = localStorage.getItem(option) === 'true'; } catch {}
+    document.documentElement.classList.toggle(option, input.checked);
+    input.addEventListener('change', () => {
+      document.documentElement.classList.toggle(option, input.checked);
+      try { localStorage.setItem(option, String(input.checked)); } catch {}
+    });
+  }
+</script>
+<style>
+  .access-trigger, #access-options {
+    position: fixed;
+    inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+  }
+  .access-trigger {
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    border: 2px solid #302618;
+    border-radius: 50%;
+    background: #ffe2a1;
+    color: #302618;
+    box-shadow: 0 2px 8px #0004;
+  }
+  #access-options {
+    margin: 0 0 62px;
+    width: min(18rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 6rem);
+    overflow: auto;
+    padding: 1.2rem;
+    border: 1px solid #504939;
+    border-radius: 1rem;
+    box-shadow: 0 4px 16px #0003;
+  }
+  h2 { font-size: 1.25rem; }
+  label { display: flex; gap: .6rem; align-items: center; min-height: 44px; }
+  #access-options button { background: #eee9e3; }
+  :global(html.large-text) { font-size: 120%; }
+  :global(html.high-contrast) { --paper: white; --ink: black; --accent: #461700; }
+  :global(.high-contrast .hero-content), :global(.high-contrast .foto-card > div),
+  :global(.high-contrast .site-header) { background: #111; color: white; }
+</style>

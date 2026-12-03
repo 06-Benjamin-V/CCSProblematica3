@@ -1,0 +1,29 @@
+---
+const sections = [
+  ['inicio', 'Inicio'], ['escuelas', 'Escuelas'], ['publicaciones', 'Publicaciones'],
+  ['galeria', 'Galería'], ['poemas', 'Poemas'], ['territorio', 'Territorio'],
+];
+---
+<nav class="site-nav" aria-label="Principal">
+  {sections.map(([id, label]) => (
+    <a href={`/#${id}`} aria-current={id === 'inicio' ? 'location' : undefined}>{label}</a>
+  ))}
+</nav>
+<script>
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.site-nav a'));
+  function updateSelection() {
+    const selected = links.find(link => link.hash === location.hash) ?? links[0];
+    for (const link of links) {
+      if (link === selected) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+  updateSelection();
+  window.addEventListener('hashchange', updateSelection);
+  window.addEventListener('pageshow', updateSelection);
+</script>
+<style>
+  .site-nav { gap: 2px; }
+  .site-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 10px 16px; font-size: .9375rem; line-height: 1.2; border-radius: 999px; }
+  .site-nav a[aria-current] { background: rgb(255 255 255 / 20%); font-weight: 600; text-decoration: none; }
+</style>
