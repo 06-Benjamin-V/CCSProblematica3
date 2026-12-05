@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS public.usuario (
   escuela_id_escuela bigint NOT NULL REFERENCES public.escuela(id_escuela) ON DELETE RESTRICT
 );
 
-CREATE INDEX idx_usuario_escuela ON public.usuario (escuela_id_escuela);
+CREATE INDEX IF NOT EXISTS idx_usuario_escuela ON public.usuario (escuela_id_escuela);
 
 -- -----------------------------------------------------
 -- 3. Tabla: publicacion
@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS public.escuela_publicacion (
   PRIMARY KEY (escuela_id_escuela, publicacion_id_publicacion)
 );
 
-CREATE INDEX idx_escuela_publicacion_pub ON public.escuela_publicacion (publicacion_id_publicacion);
+CREATE INDEX IF NOT EXISTS idx_escuela_publicacion_pub ON public.escuela_publicacion (publicacion_id_publicacion);
 
 -- -----------------------------------------------------
 -- 5. Tabla: usuario_publicacion
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS public.usuario_publicacion (
   PRIMARY KEY (usuario_id_usuario, publicacion_id_publicacion)
 );
 
-CREATE INDEX idx_usuario_publicacion_pub ON public.usuario_publicacion (publicacion_id_publicacion);
+CREATE INDEX IF NOT EXISTS idx_usuario_publicacion_pub ON public.usuario_publicacion (publicacion_id_publicacion);
 
 -- -----------------------------------------------------
 -- 6. Tabla: archivo
@@ -81,7 +81,7 @@ CREATE TABLE IF NOT EXISTS public.archivo (
   publicacion_id_publicacion bigint NOT NULL REFERENCES public.publicacion(id_publicacion) ON DELETE CASCADE
 );
 
-CREATE INDEX idx_archivo_publicacion ON public.archivo (publicacion_id_publicacion);
+CREATE INDEX IF NOT EXISTS idx_archivo_publicacion ON public.archivo (publicacion_id_publicacion);
 
 -- -----------------------------------------------------
 -- 7. Tabla: etiqueta
@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS public.etiqueta_publicacion (
   PRIMARY KEY (etiqueta_id_etiqueta, publicacion_id_publicacion)
 );
 
-CREATE INDEX idx_etiqueta_publicacion_pub ON public.etiqueta_publicacion (publicacion_id_publicacion);
+CREATE INDEX IF NOT EXISTS idx_etiqueta_publicacion_pub ON public.etiqueta_publicacion (publicacion_id_publicacion);
 
 -- -----------------------------------------------------
 -- 9. Tabla: comentario
@@ -123,7 +123,7 @@ CREATE TABLE IF NOT EXISTS public.publicacion_comentario (
   PRIMARY KEY (publicacion_id_publicacion, comentario_id_comentario)
 );
 
-CREATE INDEX idx_publicacion_comentario_com ON public.publicacion_comentario (comentario_id_comentario);
+CREATE INDEX IF NOT EXISTS idx_publicacion_comentario_com ON public.publicacion_comentario (comentario_id_comentario);
 
 -- -----------------------------------------------------
 -- 11. Tabla: usuario_comentario
@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS public.usuario_comentario (
   PRIMARY KEY (usuario_id_usuario, comentario_id_comentario)
 );
 
-CREATE INDEX idx_usuario_comentario_com ON public.usuario_comentario (comentario_id_comentario);
+CREATE INDEX IF NOT EXISTS idx_usuario_comentario_com ON public.usuario_comentario (comentario_id_comentario);
 
 -- -----------------------------------------------------
 -- 12. Tabla: moderador_comentario
@@ -145,7 +145,7 @@ CREATE TABLE IF NOT EXISTS public.moderador_comentario (
   PRIMARY KEY (usuario_id_moderador, comentario_id_comentario)
 );
 
-CREATE INDEX idx_moderador_comentario_com ON public.moderador_comentario (comentario_id_comentario);
+CREATE INDEX IF NOT EXISTS idx_moderador_comentario_com ON public.moderador_comentario (comentario_id_comentario);
 
 -- -----------------------------------------------------
 -- 13. Tabla: me_gusta
@@ -157,7 +157,7 @@ CREATE TABLE IF NOT EXISTS public.me_gusta (
   PRIMARY KEY (usuario_id_usuario, publicacion_id_publicacion)
 );
 
-CREATE INDEX idx_me_gusta_pub ON public.me_gusta (publicacion_id_publicacion);
+CREATE INDEX IF NOT EXISTS idx_me_gusta_pub ON public.me_gusta (publicacion_id_publicacion);
 
 -- -----------------------------------------------------
 -- 14. Tabla: territorio
@@ -170,7 +170,7 @@ CREATE TABLE IF NOT EXISTS public.territorio (
   escuela_id_escuela bigint NOT NULL REFERENCES public.escuela(id_escuela) ON DELETE RESTRICT
 );
 
-CREATE INDEX idx_territorio_escuela ON public.territorio (escuela_id_escuela);
+CREATE INDEX IF NOT EXISTS idx_territorio_escuela ON public.territorio (escuela_id_escuela);
 
 -- -----------------------------------------------------
 -- 15. Tabla: especie
@@ -189,7 +189,7 @@ CREATE TABLE IF NOT EXISTS public.especie (
   escuela_id_escuela bigint NOT NULL REFERENCES public.escuela(id_escuela) ON DELETE RESTRICT
 );
 
-CREATE INDEX idx_especie_escuela ON public.especie (escuela_id_escuela);
+CREATE INDEX IF NOT EXISTS idx_especie_escuela ON public.especie (escuela_id_escuela);
 
 -- -----------------------------------------------------
 -- 16. Tabla: territorio_especie
@@ -200,7 +200,7 @@ CREATE TABLE IF NOT EXISTS public.territorio_especie (
   PRIMARY KEY (territorio_id_territorio, especie_id_especie)
 );
 
-CREATE INDEX idx_territorio_especie_esp ON public.territorio_especie (especie_id_especie);
+CREATE INDEX IF NOT EXISTS idx_territorio_especie_esp ON public.territorio_especie (especie_id_especie);
 
 -- =====================================================
 -- Funciones auxiliares para políticas RLS
@@ -255,11 +255,13 @@ ALTER TABLE public.especie ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.territorio_especie ENABLE ROW LEVEL SECURITY;
 
 -- escuela: lectura pública, escritura solo usuarios activos
+DROP POLICY IF EXISTS "Lectura pública de escuelas" ON public.escuela;
 CREATE POLICY "Lectura pública de escuelas"
   ON public.escuela FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Gestión de escuelas para usuarios activos" ON public.escuela;
 CREATE POLICY "Gestión de escuelas para usuarios activos"
   ON public.escuela FOR ALL
   TO authenticated
@@ -267,11 +269,13 @@ CREATE POLICY "Gestión de escuelas para usuarios activos"
   WITH CHECK (public.es_usuario_activo());
 
 -- usuario: solo usuarios autenticados ven perfiles; cada usuario edita su propio registro
+DROP POLICY IF EXISTS "Usuarios autenticados leen perfiles" ON public.usuario;
 CREATE POLICY "Usuarios autenticados leen perfiles"
   ON public.usuario FOR SELECT
   TO authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuario actualiza su propio perfil" ON public.usuario;
 CREATE POLICY "Usuario actualiza su propio perfil"
   ON public.usuario FOR UPDATE
   TO authenticated
@@ -279,11 +283,13 @@ CREATE POLICY "Usuario actualiza su propio perfil"
   WITH CHECK (id_auth = auth.uid());
 
 -- publicacion: público solo ve estado = 'publicado'; usuarios activos gestionan
+DROP POLICY IF EXISTS "Lectura pública de publicaciones publicadas" ON public.publicacion;
 CREATE POLICY "Lectura pública de publicaciones publicadas"
   ON public.publicacion FOR SELECT
   TO anon, authenticated
   USING (estado = 'publicado' OR public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan publicaciones" ON public.publicacion;
 CREATE POLICY "Usuarios activos gestionan publicaciones"
   ON public.publicacion FOR ALL
   TO authenticated
@@ -291,22 +297,26 @@ CREATE POLICY "Usuarios activos gestionan publicaciones"
   WITH CHECK (public.es_usuario_activo());
 
 -- escuela_publicacion y usuario_publicacion
+DROP POLICY IF EXISTS "Lectura pública de relación escuela_publicacion" ON public.escuela_publicacion;
 CREATE POLICY "Lectura pública de relación escuela_publicacion"
   ON public.escuela_publicacion FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan escuela_publicacion" ON public.escuela_publicacion;
 CREATE POLICY "Usuarios activos gestionan escuela_publicacion"
   ON public.escuela_publicacion FOR ALL
   TO authenticated
   USING (public.es_usuario_activo())
   WITH CHECK (public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Lectura autenticada de relación usuario_publicacion" ON public.usuario_publicacion;
 CREATE POLICY "Lectura autenticada de relación usuario_publicacion"
   ON public.usuario_publicacion FOR SELECT
   TO authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan usuario_publicacion" ON public.usuario_publicacion;
 CREATE POLICY "Usuarios activos gestionan usuario_publicacion"
   ON public.usuario_publicacion FOR ALL
   TO authenticated
@@ -314,6 +324,7 @@ CREATE POLICY "Usuarios activos gestionan usuario_publicacion"
   WITH CHECK (public.es_usuario_activo());
 
 -- archivo: lectura pública si pertenece a publicación publicada
+DROP POLICY IF EXISTS "Lectura pública de archivos de publicaciones publicadas" ON public.archivo;
 CREATE POLICY "Lectura pública de archivos de publicaciones publicadas"
   ON public.archivo FOR SELECT
   TO anon, authenticated
@@ -326,6 +337,7 @@ CREATE POLICY "Lectura pública de archivos de publicaciones publicadas"
     )
   );
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan archivos" ON public.archivo;
 CREATE POLICY "Usuarios activos gestionan archivos"
   ON public.archivo FOR ALL
   TO authenticated
@@ -333,22 +345,26 @@ CREATE POLICY "Usuarios activos gestionan archivos"
   WITH CHECK (public.es_usuario_activo());
 
 -- etiqueta y etiqueta_publicacion
+DROP POLICY IF EXISTS "Lectura pública de etiquetas" ON public.etiqueta;
 CREATE POLICY "Lectura pública de etiquetas"
   ON public.etiqueta FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan etiquetas" ON public.etiqueta;
 CREATE POLICY "Usuarios activos gestionan etiquetas"
   ON public.etiqueta FOR ALL
   TO authenticated
   USING (public.es_usuario_activo())
   WITH CHECK (public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Lectura pública de etiqueta_publicacion" ON public.etiqueta_publicacion;
 CREATE POLICY "Lectura pública de etiqueta_publicacion"
   ON public.etiqueta_publicacion FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan etiqueta_publicacion" ON public.etiqueta_publicacion;
 CREATE POLICY "Usuarios activos gestionan etiqueta_publicacion"
   ON public.etiqueta_publicacion FOR ALL
   TO authenticated
@@ -356,43 +372,51 @@ CREATE POLICY "Usuarios activos gestionan etiqueta_publicacion"
   WITH CHECK (public.es_usuario_activo());
 
 -- comentario y sus relaciones
+DROP POLICY IF EXISTS "Lectura pública de comentarios aprobados" ON public.comentario;
 CREATE POLICY "Lectura pública de comentarios aprobados"
   ON public.comentario FOR SELECT
   TO anon, authenticated
   USING (estado IN ('aprobado', 'publicado') OR public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan comentarios" ON public.comentario;
 CREATE POLICY "Usuarios activos gestionan comentarios"
   ON public.comentario FOR ALL
   TO authenticated
   USING (public.es_usuario_activo())
   WITH CHECK (public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Lectura pública de publicacion_comentario" ON public.publicacion_comentario;
 CREATE POLICY "Lectura pública de publicacion_comentario"
   ON public.publicacion_comentario FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan publicacion_comentario" ON public.publicacion_comentario;
 CREATE POLICY "Usuarios activos gestionan publicacion_comentario"
   ON public.publicacion_comentario FOR ALL
   TO authenticated
   USING (public.es_usuario_activo())
   WITH CHECK (public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Lectura autenticada de usuario_comentario" ON public.usuario_comentario;
 CREATE POLICY "Lectura autenticada de usuario_comentario"
   ON public.usuario_comentario FOR SELECT
   TO authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuarios activos registran su propio usuario_comentario" ON public.usuario_comentario;
 CREATE POLICY "Usuarios activos registran su propio usuario_comentario"
   ON public.usuario_comentario FOR INSERT
   TO authenticated
   WITH CHECK (usuario_id_usuario = public.mi_id_usuario());
 
+DROP POLICY IF EXISTS "Lectura autenticada de moderador_comentario" ON public.moderador_comentario;
 CREATE POLICY "Lectura autenticada de moderador_comentario"
   ON public.moderador_comentario FOR SELECT
   TO authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan moderador_comentario" ON public.moderador_comentario;
 CREATE POLICY "Usuarios activos gestionan moderador_comentario"
   ON public.moderador_comentario FOR ALL
   TO authenticated
@@ -400,49 +424,58 @@ CREATE POLICY "Usuarios activos gestionan moderador_comentario"
   WITH CHECK (public.es_usuario_activo());
 
 -- me_gusta: lectura pública para conteos; cada usuario gestiona su propio me_gusta
+DROP POLICY IF EXISTS "Lectura pública de me_gusta" ON public.me_gusta;
 CREATE POLICY "Lectura pública de me_gusta"
   ON public.me_gusta FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuario da me_gusta" ON public.me_gusta;
 CREATE POLICY "Usuario da me_gusta"
   ON public.me_gusta FOR INSERT
   TO authenticated
   WITH CHECK (usuario_id_usuario = public.mi_id_usuario());
 
+DROP POLICY IF EXISTS "Usuario quita su me_gusta" ON public.me_gusta;
 CREATE POLICY "Usuario quita su me_gusta"
   ON public.me_gusta FOR DELETE
   TO authenticated
   USING (usuario_id_usuario = public.mi_id_usuario());
 
 -- territorio, especie y territorio_especie
+DROP POLICY IF EXISTS "Lectura pública de territorios activos" ON public.territorio;
 CREATE POLICY "Lectura pública de territorios activos"
   ON public.territorio FOR SELECT
   TO anon, authenticated
   USING (estado = 'activo' OR public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan territorios" ON public.territorio;
 CREATE POLICY "Usuarios activos gestionan territorios"
   ON public.territorio FOR ALL
   TO authenticated
   USING (public.es_usuario_activo())
   WITH CHECK (public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Lectura pública de especies activas" ON public.especie;
 CREATE POLICY "Lectura pública de especies activas"
   ON public.especie FOR SELECT
   TO anon, authenticated
   USING (estado = 'activo' OR public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan especies" ON public.especie;
 CREATE POLICY "Usuarios activos gestionan especies"
   ON public.especie FOR ALL
   TO authenticated
   USING (public.es_usuario_activo())
   WITH CHECK (public.es_usuario_activo());
 
+DROP POLICY IF EXISTS "Lectura pública de territorio_especie" ON public.territorio_especie;
 CREATE POLICY "Lectura pública de territorio_especie"
   ON public.territorio_especie FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Usuarios activos gestionan territorio_especie" ON public.territorio_especie;
 CREATE POLICY "Usuarios activos gestionan territorio_especie"
   ON public.territorio_especie FOR ALL
   TO authenticated
