@@ -387,7 +387,7 @@ export const albumes: readonly Album[] = [
     ],
   }),
   album({
-    escuelaId: 'ruca-raqui', id: 'lago-sala', fecha: '2026-08-22', titulo: 'Escribimos el lago en la sala', autoria: 'Equipo de 5.º básico', hojas: 12,
+    escuelaId: 'ruca-raqui', id: 'escribir-lago', fecha: '2026-08-22', titulo: 'Escribimos el lago en la sala', autoria: 'Equipo de 5.º básico', hojas: 12,
     texto: 'Lo que el lago nos inspira, escrito en la sala de clases.',
     foto: imagenes.sala,
     fotos: [
