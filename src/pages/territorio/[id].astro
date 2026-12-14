@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Layout from '@/layouts/Layout.astro';
 import { listarEspecies, listarTerritorios, obtenerEscuela } from '@/data/publico/consultas';
 import type { Territorio } from '@/data/publico/modelos';
+import FichasEspecie from '@/features/territorio/components/FichasEspecie.astro';
 import FloraFauna from '@/features/territorio/components/FloraFauna.astro';
 import PortadaTerritorio from '@/features/territorio/components/PortadaTerritorio.astro';
 import RelatosTerritorio from '@/features/territorio/components/RelatosTerritorio.astro';
@@ -27,6 +28,7 @@ if (!escuela) throw new Error(`El territorio ${territorio.id} no tiene escuela`)
     <RelatosTerritorio {territorio} especies={especies.length} floraFauna="flora-fauna" />
     {especies.length > 0 && <FloraFauna {territorio} {especies} id="flora-fauna" />}
   </main>
+  <FichasEspecie {especies} />
 </Layout>
 
 <style>
