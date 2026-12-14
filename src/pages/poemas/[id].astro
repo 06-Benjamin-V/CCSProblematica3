@@ -1,0 +1,188 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ActionLink from '@/components/ActionLink.astro';
+import Reacciones from '@/components/Reacciones.astro';
+import ReproductorNarracion from '@/components/ReproductorNarracion.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import TarjetaLateral from '@/components/TarjetaLateral.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import UserIcon from '@/components/icons/UserIcon.svg';
+import Layout from '@/layouts/Layout.astro';
+import { listarEscuelas, listarPoemas } from '@/data/publico/consultas';
+import type { Poema } from '@/data/publico/modelos';
+import { fechaCorta } from '@/lib/fechas';
+import { rutas } from '@/lib/rutas';
+
+// Una página por poema: /poemas/agua/, /poemas/aves/…
+export const getStaticPaths = (async () => {
+  const poemas = await listarPoemas();
+  return poemas.map((poema, indice) => ({
+    params: { id: poema.id },
+    props: {
+      poema,
+      // Anterior y siguiente en el orden del listado; los extremos se unen.
+      anterior: poemas[(indice - 1 + poemas.length) % poemas.length]!,
+      siguiente: poemas[(indice + 1) % poemas.length]!,
+      mas: poemas.filter(item => item.escuelaId === poema.escuelaId && item.id !== poema.id).slice(0, 2),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  poema: Poema;
+  anterior: Poema;
+  siguiente: Poema;
+  /** Otros poemas de la misma escuela. */
+  mas: readonly Poema[];
+}
+
+const { poema, anterior, siguiente, mas } = Astro.props;
+const escuela = (await listarEscuelas()).find(item => item.id === poema.escuelaId)!;
+const estrofas = poema.texto.split('\n\n').map(estrofa => estrofa.split('\n'));
+const autoriaCorta = (item: Poema) => (item.curso ? `${item.autoria}, ${item.curso}` : item.autoria);
+---
+<Layout title={`${poema.titulo} · Poemas · Trafkintu Kimün`} description={estrofas[0]?.join(' ') ?? poema.titulo}>
+  <main id="contenido" tabindex="-1">
+    <div class="pagina">
+      <div class="lectura">
+        <ActionLink class="volver" href={rutas.poemas} variant="ghost" data-volver>
+          <ArrowIcon class="back-arrow" aria-hidden="true" /> Todos los poemas
+        </ActionLink>
+
+        <article class="hoja">
+          <SchoolTag escuela={escuela.id} label={escuela.titulo} onImage />
+          <h1>{poema.titulo}</h1>
+          <p class="autoria">
+            <UserIcon aria-hidden="true" />
+            <span>
+              {poema.autoria} · {poema.curso ?? 'Comunidad escolar'} · <time datetime={poema.fecha}>{fechaCorta(poema.fecha, { anio: true })}</time>
+            </span>
+          </p>
+          <div class="poema">
+            {estrofas.map(versos => (
+              <p>{versos.map((verso, indice) => <>{indice > 0 && <br />}{verso}</>)}</p>
+            ))}
+          </div>
+        </article>
+
+        <nav class="vecinos" aria-label="Otros poemas">
+          <a href={rutas.poema(anterior.id)} rel="prev">
+            <span>Poema anterior</span>
+            <strong>{anterior.titulo}</strong>
+          </a>
+          <a href={rutas.poema(siguiente.id)} rel="next">
+            <span>Poema siguiente</span>
+            <strong>{siguiente.titulo}</strong>
+          </a>
+        </nav>
+      </div>
+
+      <div class="lateral">
+        {poema.narracion && (
+          <ReproductorNarracion
+            class="lateral__audio"
+            narracion={poema.narracion}
+            titulo="Escuchar el poema"
+            subtitulo="En voz de la comunidad"
+            nombre="poema"
+          />
+        )}
+        <Reacciones class="lateral__reacciones" clave={`poema:${poema.id}`} hojas={poema.hojas} />
+        {mas.length > 0 && (
+          <TarjetaLateral class="lateral__mas" titulo={`Más de ${escuela.nombreCorto}`} id="mas-titulo">
+            <ul class="mas">
+              {mas.map(item => (
+                <li>
+                  <a href={rutas.poema(item.id)}>{item.titulo}</a>
+                  <span>{autoriaCorta(item)}</span>
+                </li>
+              ))}
+            </ul>
+          </TarjetaLateral>
+        )}
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<script>
+  import { enlazarVolver } from '@/lib/volver';
+
+  enlazarVolver(document.querySelector<HTMLAnchorElement>('[data-volver]'));
+</script>
+
+<style>
+  main:focus { outline: none; }
+
+  .pagina {
+    display: grid;
+    grid-template-columns: minmax(0, 824px) 400px;
+    justify-content: space-between;
+    align-items: start;
+    gap: 56px;
+    max-width: calc(var(--ancho-max) + 2 * var(--margen-pagina));
+    margin-inline: auto;
+    padding: 48px var(--margen-pagina) 80px;
+  }
+  .lectura { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+  .lateral { display: flex; flex-direction: column; gap: 20px; padding-top: 54px; }
+
+  .lectura :global(.volver) { align-self: flex-start; margin: -10px 0 -10px -4px; }
+  .lectura :global(.volver svg) { width: 20px; height: 20px; }
+
+  .hoja {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 28px;
+    padding: 64px 72px;
+    border-radius: 32px;
+    background: var(--arena-100);
+  }
+  h1 {
+    margin: 0;
+    color: var(--titulo);
+    font: 600 clamp(2rem, 1.5rem + 2vw, 3rem) / 1.1 var(--fuente);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .autoria { display: flex; align-items: flex-start; gap: 10px; margin: -8px 0 0; color: var(--texto-suave); font: var(--texto-pequeno); }
+  .autoria :global(svg) { flex: none; width: 18px; height: 18px; margin-top: 2px; }
+
+  .poema { display: flex; flex-direction: column; gap: 1.75em; color: var(--texto); font: italic 400 1.3125rem / 1.75 var(--fuente); }
+  .poema p { margin: 0; }
+
+  .vecinos { display: flex; justify-content: space-between; gap: 24px; }
+  .vecinos a { display: flex; flex-direction: column; gap: 4px; color: var(--titulo); text-decoration: none; }
+  .vecinos a:last-child { text-align: right; }
+  .vecinos span { color: var(--texto-suave); font: var(--texto-meta); }
+  .vecinos strong { font: var(--texto-tarjeta); }
+  .vecinos a:hover strong { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+
+  .mas { display: flex; flex-direction: column; align-self: stretch; margin: 0; padding: 0; list-style: none; }
+  .mas li { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; border-top: 1px solid var(--linea); }
+  .mas li:last-child { padding-bottom: 0; }
+  .mas a { color: var(--titulo); font: var(--texto-control); text-decoration: none; }
+  .mas a:hover { text-decoration: underline; text-underline-offset: .15em; }
+  .mas span { color: var(--texto-suave); font: var(--texto-meta); }
+
+  /* Una columna, en el orden del diseño móvil: poema, audio, reacciones,
+     anterior y siguiente, y más poemas de la escuela. */
+  @media (max-width: 64rem) {
+    .pagina { display: flex; flex-direction: column; align-items: stretch; gap: 20px; }
+    .lectura, .lateral { display: contents; }
+    .lectura :global(.volver) { order: 1; margin-bottom: 0; }
+    .hoja { order: 2; }
+    .lateral :global(.lateral__audio) { order: 3; }
+    .lateral :global(.lateral__reacciones) { order: 4; }
+    .vecinos { order: 5; margin-block: 8px; }
+    .lateral :global(.lateral__mas) { order: 6; }
+  }
+  @media (max-width: 40rem) {
+    .pagina { padding: 16px 20px 56px; }
+    .hoja { gap: 20px; padding: 28px 24px; border-radius: var(--radio-l); }
+    h1 { font-size: 1.875rem; }
+    .poema { font-size: 1.1875rem; }
+    .vecinos strong { font-size: 1.0625rem; }
+  }
+</style>

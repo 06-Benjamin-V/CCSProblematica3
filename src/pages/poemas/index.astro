@@ -1,0 +1,61 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { listarEscuelas, listarPoemas } from '@/data/publico/consultas';
+import ListadoPoemas from '@/features/poemas/components/ListadoPoemas.astro';
+import PoemasQueridos from '@/features/poemas/components/PoemasQueridos.astro';
+
+const [escuelas, poemas] = await Promise.all([listarEscuelas(), listarPoemas()]);
+const queridos = poemas.toSorted((a, b) => b.hojas - a.hojas).slice(0, 6);
+const bajada = 'Poemas, relatos y memorias de ambas comunidades. Cada texto puede leerse y escucharse con la voz de quien lo escribió.';
+---
+<Layout title="Poemas · Trafkintu Kimün" description={bajada} header="over-image">
+  <main id="contenido" tabindex="-1">
+    <div class="portada">
+      <header class="encabezado">
+        <h1>Poemas</h1>
+        <p>{bajada}</p>
+      </header>
+      {queridos.length > 0 && <PoemasQueridos poemas={queridos} />}
+    </div>
+
+    <div class="todos">
+      <ListadoPoemas {escuelas} {poemas} />
+    </div>
+  </main>
+</Layout>
+
+<style>
+  main:focus { outline: none; }
+
+  /* Fondo oscuro bajo la cabecera transparente; el alto de la cabecera sigue su
+     mismo corte (SiteHeader). */
+  .portada {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    padding: 0 0 40px;
+    background: var(--tinta-950);
+    color: #fff;
+  }
+  .encabezado {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: min(100% - 2 * var(--margen-pagina), var(--ancho-max));
+    margin: 160px auto 0;
+  }
+  h1 { margin: 0; font: var(--texto-display); letter-spacing: var(--tracking-display); }
+  .encabezado p { max-width: 32em; margin: 0; color: var(--arena-200); font: var(--texto-lead); }
+  @container (max-width: 1279.98px) or (max-width: 67em) {
+    .encabezado { margin-top: 104px; }
+  }
+
+  .todos { padding: 64px 0 112px; }
+
+  @media (max-width: 40rem) {
+    .portada { gap: 28px; padding-bottom: 28px; }
+    .encabezado { gap: 10px; }
+    .todos { padding: 40px 0 56px; }
+  }
+</style>

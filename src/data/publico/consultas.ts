@@ -1,5 +1,5 @@
 import { albumes, comentarios, escuelas, especies, poemas, portada, publicaciones, territorios } from './mock';
-import type { Album, Comentario, Contenido, Escuela, EscuelaId, Especie, Portada, Publicacion, Territorio, TerritorioId } from './modelos';
+import type { Album, Comentario, Contenido, Poema, Escuela, EscuelaId, Especie, Portada, Publicacion, Territorio, TerritorioId } from './modelos';
 
 // Las consultas son asíncronas para que reemplazar los datos de ejemplo por
 // Supabase no obligue a cambiar las páginas que las usan.
@@ -41,8 +41,11 @@ export async function listarComentarios(publicacionId: string): Promise<readonly
     .toSorted((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
-export async function listarPoemas() {
-  return poemas;
+/** Poemas del más reciente al más antiguo; opcionalmente de una sola escuela. */
+export async function listarPoemas({ escuelaId }: { escuelaId?: EscuelaId } = {}): Promise<readonly Poema[]> {
+  return poemas
+    .filter(item => !escuelaId || item.escuelaId === escuelaId)
+    .toSorted((a, b) => b.fecha.localeCompare(a.fecha));
 }
 
 /** Álbumes del más reciente al más antiguo; opcionalmente de una sola escuela. */

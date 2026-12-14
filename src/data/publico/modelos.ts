@@ -111,9 +111,20 @@ export interface Comentario {
   readonly respondeA?: string;
 }
 
+/** Poema o relato breve. `texto` lleva el poema completo: un verso por línea y las estrofas separadas por una línea en blanco. */
 export interface Poema extends FichaPublica {
   readonly tipo: 'poemas';
   readonly escuelaId: EscuelaId;
+  /** Fecha de publicación en formato ISO (AAAA-MM-DD). */
+  readonly fecha: string;
+  /** Quién lo escribió, por ejemplo «Josefa M.», «Autoría colectiva» o «Anónimo». */
+  readonly autoria: string;
+  /** Curso, por ejemplo «6.º básico»; sin él, el poema es de la comunidad escolar. */
+  readonly curso?: string;
+  /** El poema leído en voz de la comunidad. */
+  readonly narracion?: Narracion;
+  /** Hojas (reacciones anónimas) recibidas. */
+  readonly hojas: number;
 }
 
 /** Fotografía de un álbum: el `alt` de la foto es la descripción que se puede escuchar. */

@@ -1,0 +1,131 @@
+---
+import EmptyState from '@/components/EmptyState.astro';
+import Paginacion from '@/components/Paginacion.astro';
+import PoemCard from '@/components/PoemCard.astro';
+import SearchBar from '@/components/SearchBar.astro';
+import Selector from '@/components/Selector.astro';
+import type { Escuela, Poema } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  escuelas: readonly Escuela[];
+  /** Poemas de ambas escuelas, del más reciente al más antiguo. */
+  poemas: readonly Poema[];
+}
+
+const { escuelas, poemas } = Astro.props;
+
+const tipoAutoria = (poema: Poema) =>
+  poema.autoria === 'Autoría colectiva' ? 'colectiva' : poema.autoria === 'Anónimo' ? 'anonima' : 'individual';
+
+const opcionesEscuela = [
+  { valor: 'ambas', etiqueta: 'ambas' },
+  ...escuelas.map(escuela => ({ valor: escuela.id, etiqueta: escuela.nombreCorto })),
+];
+const opcionesAutoria = [
+  { valor: 'toda', etiqueta: 'toda' },
+  { valor: 'colectiva', etiqueta: 'colectiva' },
+  { valor: 'individual', etiqueta: 'individual' },
+  { valor: 'anonima', etiqueta: 'anónima' },
+];
+const nombreEscuela = (id: string) => escuelas.find(escuela => escuela.id === id)?.titulo ?? '';
+const contar = (total: number) => `${total} ${total === 1 ? 'poema' : 'poemas'}`;
+---
+<section class="listado" aria-labelledby="todos-titulo" data-listado>
+  <h2 id="todos-titulo">Todos los poemas</h2>
+
+  <SearchBar
+    id="buscar-poemas"
+    label="Buscar poemas"
+    placeholder="Buscar poemas por título o verso"
+    placeholderCorto="Buscar poemas"
+    action={rutas.poemas}
+  >
+    <Selector slot="filtros" id="filtro-escuela" etiqueta="Escuela" opciones={opcionesEscuela} variante="borde" alinear="inicio" data-filtro="escuela" />
+    <Selector slot="filtros" id="filtro-autoria" etiqueta="Autoría" opciones={opcionesAutoria} variante="borde" data-filtro="autoria" />
+  </SearchBar>
+
+  <!-- El diseño no muestra el conteo; se anuncia a quien usa lector de pantalla. -->
+  <p class="conteo" role="status" data-conteo>{contar(poemas.length)}</p>
+
+  <ul class="grilla" data-grilla>
+    {poemas.map(poema => (
+      <li
+        data-escuela={poema.escuelaId}
+        data-autoria={tipoAutoria(poema)}
+        data-busqueda={[poema.titulo, poema.texto, poema.autoria, poema.curso, nombreEscuela(poema.escuelaId)].join(' ')}
+      >
+        <PoemCard {poema} />
+      </li>
+    ))}
+  </ul>
+
+  <EmptyState
+    titulo="No hay poemas con estos filtros"
+    texto="Prueba con otras palabras o mira los poemas de ambas escuelas."
+    hidden={poemas.length > 0}
+  />
+
+  <!-- Sin JavaScript se muestran todos; con él, de a 6 por página. -->
+  <Paginacion class="paginacion" label="Páginas de poemas" data-paginacion />
+</section>
+
+<script>
+  import { ListadoFiltrable } from '@/lib/listado';
+  import { Paginacion } from '@/lib/paginacion';
+
+  const listado = document.querySelector<HTMLElement>('[data-listado]');
+  if (listado) {
+    const filtro = (clave: string) => listado.querySelector<HTMLElement>(`[data-filtro="${clave}"]`)!;
+    new ListadoFiltrable({
+      raiz: listado,
+      items: [...listado.querySelectorAll<HTMLLIElement>('[data-grilla] > li')],
+      filtros: [
+        { clave: 'escuela', selector: filtro('escuela'), todos: 'ambas' },
+        { clave: 'autoria', selector: filtro('autoria'), todos: 'toda' },
+      ],
+      paginacion: new Paginacion(listado.querySelector<HTMLElement>('[data-paginacion]')!, { porPagina: 6, ancla: listado }),
+      contar: total => `${total} ${total === 1 ? 'poema' : 'poemas'}`,
+    });
+  }
+</script>
+
+<style>
+  .listado {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: min(100% - 2 * var(--margen-pagina), var(--ancho-max));
+    margin-inline: auto;
+    scroll-margin-top: 120px;
+  }
+  h2 { margin: 0; color: var(--titulo); font: var(--texto-h2); letter-spacing: var(--tracking-h2); }
+
+  .conteo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .grilla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grilla > [hidden] { display: none; }
+  :global(html[data-lectura="true"]) .grilla { grid-template-columns: 1fr; }
+
+  @media (max-width: 64rem) {
+    .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 40rem) {
+    .listado { gap: 20px; }
+    .grilla { grid-template-columns: 1fr; gap: 16px; }
+  }
+</style>

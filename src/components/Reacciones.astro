@@ -1,0 +1,23 @@
+---
+import BotonCompartir from '@/components/BotonCompartir.astro';
+import ReaccionHoja from '@/components/ReaccionHoja.astro';
+import TarjetaLateral from '@/components/TarjetaLateral.astro';
+
+interface Props {
+  /** Contenido al que se deja la hoja, por ejemplo «publicacion:humedal». */
+  clave: string;
+  hojas: number;
+  class?: string;
+}
+
+// «¿Te gustó?»: dejar una hoja y copiar el enlace de la página.
+const { clave, hojas, class: className } = Astro.props;
+---
+<TarjetaLateral titulo="¿Te gustó?" id="reacciones-titulo" class:list={['reacciones', className]}>
+  <ReaccionHoja class="reacciones__boton" {clave} {hojas} />
+  <BotonCompartir class="reacciones__boton" />
+</TarjetaLateral>
+
+<style>
+  :global(.reacciones) :global(.reacciones__boton) { width: 100%; }
+</style>

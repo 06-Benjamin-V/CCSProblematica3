@@ -1,0 +1,160 @@
+---
+import Button from '@/components/Button.astro';
+import PoemCard from '@/components/PoemCard.astro';
+import ChevronIcon from '@/components/icons/ChevronIcon.svg';
+import type { Poema } from '@/data/publico/modelos';
+
+interface Props {
+  /** Poemas ordenados de más a menos hojas. */
+  poemas: readonly Poema[];
+}
+
+// «Los más queridos»: carrusel horizontal sobre el fondo oscuro. Se recorre
+// deslizando, con las flechas o con Tab por las tarjetas; el texto «1–3 de 6»
+// anuncia la posición.
+const { poemas } = Astro.props;
+---
+<section class="queridos" aria-labelledby="queridos-titulo" data-carrusel>
+  <div class="queridos__controles">
+    <h2 id="queridos-titulo">Los más queridos</h2>
+    <div class="queridos__flechas">
+      <p class="queridos__posicion" aria-live="polite" data-carrusel-posicion></p>
+      <Button variant="light" iconOnly class="queridos__flecha" aria-label="Poemas anteriores" disabled data-carrusel-anterior>
+        <ChevronIcon class="back-arrow" aria-hidden="true" />
+      </Button>
+      <Button variant="light" iconOnly class="queridos__flecha" aria-label="Poemas siguientes" data-carrusel-siguiente>
+        <ChevronIcon aria-hidden="true" />
+      </Button>
+    </div>
+  </div>
+
+  <ul class="queridos__pista" data-carrusel-pista>
+    {poemas.map(poema => (
+      <li><PoemCard {poema} fondo="arena" /></li>
+    ))}
+  </ul>
+
+  <div class="queridos__indicadores" aria-hidden="true" data-carrusel-indicadores></div>
+</section>
+
+<script>
+  for (const carrusel of document.querySelectorAll<HTMLElement>('[data-carrusel]')) {
+    const pista = carrusel.querySelector<HTMLElement>('[data-carrusel-pista]')!;
+    const tarjetas = [...pista.children] as HTMLElement[];
+    const anterior = carrusel.querySelector<HTMLButtonElement>('[data-carrusel-anterior]')!;
+    const siguiente = carrusel.querySelector<HTMLButtonElement>('[data-carrusel-siguiente]')!;
+    const posicion = carrusel.querySelector<HTMLElement>('[data-carrusel-posicion]')!;
+    const indicadores = carrusel.querySelector<HTMLElement>('[data-carrusel-indicadores]')!;
+    const total = tarjetas.length;
+
+    // Cuántas tarjetas caben enteras y cuál es la primera visible.
+    const medir = () => {
+      const paso = tarjetas.length > 1 ? tarjetas[1]!.offsetLeft - tarjetas[0]!.offsetLeft : pista.clientWidth;
+      const visibles = Math.max(1, Math.floor((pista.clientWidth + 1) / paso) || 1);
+      const primera = Math.min(total - 1, Math.round(pista.scrollLeft / paso));
+      return { paso, visibles, primera };
+    };
+
+    let ultimo = '';
+    const pintar = () => {
+      const { visibles, primera } = medir();
+      const final = Math.min(total, primera + visibles);
+      // Con el ajuste por tarjeta puede sobrar un poco de pista: basta con que la última se vea entera.
+      const alFinal = tarjetas.at(-1)!.getBoundingClientRect().right <= pista.getBoundingClientRect().right + 2;
+      const texto = visibles === 1 ? `${primera + 1} de ${total}` : `${primera + 1}–${alFinal ? total : final} de ${total}`;
+      if (texto !== ultimo) posicion.textContent = ultimo = texto;
+      anterior.disabled = pista.scrollLeft <= 2;
+      siguiente.disabled = alFinal;
+
+      const grupos = Math.ceil(total / visibles);
+      const actual = alFinal ? grupos - 1 : Math.floor(primera / visibles);
+      if (indicadores.children.length !== grupos) {
+        indicadores.replaceChildren(...Array.from({ length: grupos }, () => document.createElement('span')));
+      }
+      [...indicadores.children].forEach((punto, n) => punto.toggleAttribute('data-actual', n === actual));
+    };
+
+    const mover = (direccion: 1 | -1) => {
+      const { paso, visibles } = medir();
+      const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      pista.scrollBy({ left: direccion * paso * visibles, behavior: reducido ? 'auto' : 'smooth' });
+    };
+    anterior.addEventListener('click', () => mover(-1));
+    siguiente.addEventListener('click', () => mover(1));
+
+    let espera = 0;
+    pista.addEventListener('scroll', () => {
+      cancelAnimationFrame(espera);
+      espera = requestAnimationFrame(pintar);
+    }, { passive: true });
+    new ResizeObserver(pintar).observe(pista);
+    pintar();
+  }
+</script>
+
+<style>
+  .queridos { display: flex; flex-direction: column; gap: 24px; }
+
+  .queridos__controles {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: min(100% - 2 * var(--margen-pagina), var(--ancho-max));
+    margin-inline: auto;
+  }
+  .queridos__controles h2 { margin: 0; color: #fff; font: var(--texto-h3); letter-spacing: -0.01em; }
+  .queridos__flechas { display: flex; align-items: center; gap: 8px; }
+  .queridos__posicion { margin: 0 4px 0 0; color: var(--arena-200); font: var(--texto-pequeno); font-variant-numeric: tabular-nums; }
+  .queridos :global(.queridos__flecha svg) { width: 20px; height: 20px; }
+  .queridos :global(.queridos__flecha:disabled) {
+    border-color: #ffffff59;
+    background: #ffffff2e;
+    color: #fff;
+    opacity: .6;
+    cursor: default;
+  }
+
+  /* La pista empieza alineada con el contenido y se sale por la derecha. */
+  .queridos__pista {
+    --inicio: max(var(--margen-pagina), (100% - var(--ancho-max)) / 2);
+    display: grid;
+    grid-auto-columns: 420px;
+    grid-auto-flow: column;
+    gap: 24px;
+    margin: 0;
+    padding: 4px var(--margen-pagina) 8px var(--inicio);
+    overflow-x: auto;
+    list-style: none;
+    scroll-padding-inline: var(--inicio);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .queridos__pista::-webkit-scrollbar { display: none; }
+  .queridos__pista > li { scroll-snap-align: start; }
+
+  .queridos__indicadores {
+    display: flex;
+    gap: 8px;
+    width: min(100% - 2 * var(--margen-pagina), var(--ancho-max));
+    margin-inline: auto;
+  }
+  .queridos__indicadores :global(span) {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: #ffffff4d;
+    transition: width 200ms ease, background-color 200ms ease;
+  }
+  .queridos__indicadores :global(span[data-actual]) { width: 28px; background: #fff; }
+
+  @media (max-width: 40rem) {
+    .queridos { gap: 16px; }
+    .queridos__flechas :global(.queridos__flecha) { display: none; }
+    .queridos__posicion { display: none; }
+    .queridos__pista { grid-auto-columns: min(300px, 80vw); gap: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .queridos__indicadores :global(span) { transition: none; }
+  }
+</style>

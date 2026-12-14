@@ -8,25 +8,37 @@ import { reloj } from '@/lib/duracion';
 
 interface Props {
   narracion: Narracion;
+  /** Título de la tarjeta, por ejemplo «Escuchar el poema». */
+  titulo?: string;
+  subtitulo?: string;
+  /** Qué se escucha, para los nombres de los controles («narración», «poema»). */
+  nombre?: string;
   class?: string;
 }
 
-// R360 / Reproductor compacto: narración de la comunidad (RF-20). El audio se
-// carga al presionar reproducir; la duración viene de los datos para mostrarla antes.
-const { narracion, class: className } = Astro.props;
+// R360 / Reproductor compacto: narración de la comunidad (RF-20) de un artículo
+// o un poema. El audio se carga al presionar reproducir; la duración viene de los
+// datos para mostrarla antes.
+const {
+  narracion,
+  titulo = 'Escuchar',
+  subtitulo = 'Narración de la comunidad',
+  nombre = 'narración',
+  class: className,
+} = Astro.props;
 const total = reloj(narracion.duracionSegundos);
 ---
-<section class:list={['reproductor', className]} aria-labelledby="narracion-titulo" data-reproductor>
+<section class:list={['reproductor', className]} aria-labelledby="narracion-titulo" data-reproductor data-nombre={nombre}>
   <audio src={narracion.src} preload="none" data-audio></audio>
 
   <div class="reproductor__encabezado">
     <AudioIcon class="reproductor__icono" aria-hidden="true" />
-    <h2 id="narracion-titulo">Escuchar</h2>
-    <p>Narración de la comunidad</p>
+    <h2 id="narracion-titulo">{titulo}</h2>
+    <p>{subtitulo}</p>
   </div>
 
   <div class="reproductor__control">
-    <button type="button" class="reproducir" aria-label="Reproducir narración" data-reproducir>
+    <button type="button" class="reproducir" aria-label={`Reproducir ${nombre}`} data-reproducir>
       <PlayIcon class="reproducir__play" aria-hidden="true" />
       <PauseIcon class="reproducir__pausa" aria-hidden="true" />
     </button>
@@ -37,7 +49,7 @@ const total = reloj(narracion.duracionSegundos);
         max={narracion.duracionSegundos}
         step="1"
         value="0"
-        aria-label="Posición de la narración"
+        aria-label={`Posición: ${nombre}`}
         aria-valuetext={`0:00 de ${total}`}
         style="--avance: 0%"
         data-posicion
@@ -63,7 +75,10 @@ const total = reloj(narracion.duracionSegundos);
 </section>
 
 <script>
+  import { enlazarDesplegables } from '@/lib/desplegar';
   import { reloj } from '@/lib/duracion';
+
+  enlazarDesplegables();
 
   const velocidades = [1, 1.25, 1.5, 0.75];
 
@@ -74,6 +89,7 @@ const total = reloj(narracion.duracionSegundos);
     const actual = raiz.querySelector<HTMLElement>('[data-actual]')!;
     const total = raiz.querySelector<HTMLElement>('[data-total]')!;
     const velocidad = raiz.querySelector<HTMLButtonElement>('[data-velocidad]')!;
+    const nombre = raiz.dataset.nombre ?? 'narración';
     let arrastrando = false;
 
     const pintar = (segundos: number) => {
@@ -87,11 +103,11 @@ const total = reloj(narracion.duracionSegundos);
     boton.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
     audio.addEventListener('play', () => {
       raiz.dataset.sonando = '';
-      boton.setAttribute('aria-label', 'Pausar narración');
+      boton.setAttribute('aria-label', `Pausar ${nombre}`);
     });
     audio.addEventListener('pause', () => {
       delete raiz.dataset.sonando;
-      boton.setAttribute('aria-label', 'Reproducir narración');
+      boton.setAttribute('aria-label', `Reproducir ${nombre}`);
     });
     audio.addEventListener('loadedmetadata', () => {
       if (!Number.isFinite(audio.duration)) return;

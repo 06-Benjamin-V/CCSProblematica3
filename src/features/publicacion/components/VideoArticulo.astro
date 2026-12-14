@@ -48,6 +48,10 @@ const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
 </figure>
 
 <script>
+  import { enlazarDesplegables } from '@/lib/desplegar';
+
+  enlazarDesplegables();
+
   for (const raiz of document.querySelectorAll<HTMLElement>('[data-video]')) {
     const portada = raiz.querySelector<HTMLButtonElement>('[data-video-cargar]')!;
     const plantilla = raiz.querySelector<HTMLTemplateElement>('[data-video-plantilla]')!;

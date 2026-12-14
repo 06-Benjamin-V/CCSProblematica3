@@ -1,0 +1,29 @@
+---
+interface Props {
+  titulo: string;
+  /** id del título, para nombrar la sección. */
+  id: string;
+  class?: string;
+}
+
+// Tarjeta blanca de las columnas laterales (artículo, poema): título corto y contenido.
+const { titulo, id, class: className } = Astro.props;
+---
+<section class:list={['tarjeta-lateral', className]} aria-labelledby={id}>
+  <h2 {id}>{titulo}</h2>
+  <slot />
+</section>
+
+<style>
+  .tarjeta-lateral {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 24px;
+    border-radius: var(--radio-l);
+    background: #fff;
+    box-shadow: var(--elevacion-1);
+  }
+  h2 { margin: 0; color: var(--texto); font: var(--texto-control); }
+</style>
