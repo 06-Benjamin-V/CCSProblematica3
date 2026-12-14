@@ -18,7 +18,7 @@ const { variante = 'texto', fondo = 'claro', class: className } = Astro.props;
   type="button"
   class:list={[
     'compartir',
-    variante === 'texto' ? 'boton boton--secondary' : `compartir--icono compartir--${fondo}`,
+    variante === 'texto' ? 'boton boton--secondary' : `compartir--icono boton boton--icono boton--${fondo === 'claro' ? 'secondary' : 'vidrio'}`,
     className,
   ]}
   aria-label={variante === 'icono' ? 'Compartir: copiar enlace' : undefined}
@@ -63,22 +63,8 @@ const { variante = 'texto', fondo = 'claro', class: className } = Astro.props;
   .compartir[data-copiado] :global(.compartir__icono) { display: none; }
   .compartir[data-copiado] :global(.compartir__listo) { display: block; color: var(--verde-700); }
 
-  .compartir--icono {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border-radius: 50%;
-    cursor: pointer;
-  }
   .compartir--icono :global(svg) { width: 22px; height: 22px; }
-  .compartir--claro { border: 1px solid var(--piedra-200); background: #fff; color: var(--texto); }
-  .compartir--claro:hover { background: var(--arena-100); }
-  .compartir--vidrio { border: 1px solid #ffffff59; background: #ffffff2e; color: #fff; }
-  .compartir--vidrio:hover { background: #ffffff45; }
-  .compartir--vidrio[data-copiado] :global(.compartir__listo) { color: #fff; }
+  .compartir.boton--vidrio[data-copiado] :global(.compartir__listo) { color: #fff; }
 
   .compartir__aviso {
     position: absolute;
