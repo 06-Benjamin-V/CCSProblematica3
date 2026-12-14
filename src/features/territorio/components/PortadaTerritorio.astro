@@ -1,0 +1,82 @@
+---
+import Photo from '@/components/Photo.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import type { Escuela, Territorio } from '@/data/publico/modelos';
+
+interface Props {
+  territorio: Territorio;
+  escuela: Escuela;
+}
+
+const { territorio, escuela } = Astro.props;
+---
+<section class="portada" aria-labelledby="territorio-titulo">
+  <Photo
+    class="portada__foto"
+    photo={territorio.portada}
+    widths={[640, 960, 1280, 1920]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    decorative
+  />
+  <div class="velo" aria-hidden="true"></div>
+
+  <div class="identidad">
+    <SchoolTag escuela={escuela.id} label={`Territorio de la ${escuela.titulo}`} onImage />
+    <h1 id="territorio-titulo">{territorio.titulo}</h1>
+    <p class="bajada">{territorio.bajada}</p>
+  </div>
+</section>
+
+<style>
+  .portada {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: 640px;
+    overflow: hidden;
+    background: var(--tinta-950);
+    color: #fff;
+  }
+  .portada :global(.portada__foto), .velo {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .portada :global(.portada__foto) { object-fit: cover; }
+  .velo {
+    background: linear-gradient(180deg, rgb(25 23 20 / 45%) 0%, rgb(25 23 20 / 5%) 35%, rgb(25 23 20 / 25%) 60%, rgb(25 23 20 / 85%) 100%);
+  }
+  :global(html[data-contraste="alto"]) .velo { background: rgb(25 23 20 / var(--velo-foto)); }
+
+  .identidad {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    max-width: calc(820px + 2 * var(--margen-pagina));
+    padding: 128px var(--margen-pagina) 56px;
+  }
+  h1 {
+    margin: 0;
+    font: var(--texto-display);
+    letter-spacing: var(--tracking-display);
+  }
+  .bajada {
+    max-width: 32em;
+    margin: 0;
+    color: #ffffffe6;
+    font: var(--texto-lead);
+  }
+
+  @media (max-width: 40rem) {
+    .portada { min-height: 480px; }
+    .identidad { gap: 12px; padding: 96px 20px 28px; }
+    .identidad :global(.etiqueta) { white-space: normal; }
+  }
+</style>

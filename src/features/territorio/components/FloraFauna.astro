@@ -1,0 +1,139 @@
+---
+import ActionLink from '@/components/ActionLink.astro';
+import CreditoFoto from '@/components/CreditoFoto.astro';
+import Photo from '@/components/Photo.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import type { Especie, Territorio } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  territorio: Territorio;
+  especies: readonly Especie[];
+  id: string;
+}
+
+// Tarjetas de flora y fauna. Cada una abre su ficha (FichasEspecie); sin
+// JavaScript, el enlace lleva a la misma página con ?ficha=.
+const { territorio, especies, id } = Astro.props;
+const primera = especies[0];
+---
+<section {id} class="flora-fauna" aria-labelledby={`${id}-titulo`}>
+  <div class="flora-fauna__contenido">
+    <header class="encabezado">
+      <div>
+        <h2 id={`${id}-titulo`}>Flora y fauna del {territorio.entorno}</h2>
+        <p>Especies que habitan el {territorio.entorno}.</p>
+      </div>
+      {primera && (
+        <ActionLink class="encabezado__accion" href={rutas.especie(territorio.id, primera.id)} variant="ghost" data-ficha={primera.id}>
+          Ver todas las fichas <ArrowIcon aria-hidden="true" />
+        </ActionLink>
+      )}
+    </header>
+
+    <ul class="tarjetas">
+      {especies.map(especie => (
+        <li>
+          <a class="ficha" href={rutas.especie(territorio.id, especie.id)} data-ficha={especie.id} data-ficha-tarjeta>
+            <div class="ficha__foto">
+              <Photo photo={especie.foto} widths={[300, 600]} sizes="(max-width: 40rem) 45vw, (max-width: 64rem) 30vw, 260px" decorative />
+              <CreditoFoto credito={especie.foto.credito} />
+            </div>
+            <span class="ficha__clase">{especie.clase}</span>
+            <h3>{especie.nombreComun}</h3>
+            <p class="ficha__cientifico">{especie.nombreCientifico}</p>
+            <p class="ficha__resumen">{especie.resumen}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .flora-fauna {
+    padding: 72px var(--margen-pagina) 112px;
+    background: var(--verde-100);
+    scroll-margin-top: 64px;
+  }
+  .flora-fauna__contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: var(--ancho-max);
+    margin-inline: auto;
+  }
+
+  .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
+  .encabezado h2 {
+    margin: 0 0 8px;
+    color: var(--verde-900);
+    font: var(--texto-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  .encabezado p { margin: 0; color: var(--texto); font: 400 1.0625rem / 1.65 var(--fuente); }
+  .encabezado :global(.encabezado__accion svg) { width: 20px; height: 20px; }
+
+  .tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tarjetas li { display: flex; }
+
+  .ficha {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px;
+    border-radius: var(--radio-l);
+    background: #fff;
+    color: var(--texto);
+    text-decoration: none;
+    transition: box-shadow 160ms ease;
+  }
+  .ficha:hover { box-shadow: var(--elevacion-2); }
+  .ficha:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
+
+  .ficha__foto {
+    position: relative;
+    align-self: stretch;
+    height: 180px;
+    overflow: hidden;
+    border-radius: var(--radio-m);
+    background: var(--arena-100);
+  }
+  .ficha__foto :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .ficha__clase {
+    padding: 3px 10px;
+    border-radius: var(--radio-pildora);
+    background: var(--arena-100);
+    font: var(--texto-etiqueta);
+  }
+  h3 { margin: 0; font: var(--texto-tarjeta); letter-spacing: -0.005em; }
+  .ficha__cientifico { margin: 0; color: var(--texto-suave); font: 400 1rem / 1.5 var(--fuente); }
+  .ficha__resumen { margin: 0; font: var(--texto-pequeno); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ficha { transition: none; }
+  }
+
+  @media (max-width: 40rem) {
+    .flora-fauna { padding: 32px 20px 48px; }
+    .flora-fauna__contenido { gap: 20px; }
+    .encabezado :global(.encabezado__accion) { order: 1; }
+    .tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .ficha { gap: 8px; padding: 10px 10px 16px; border-radius: 20px; }
+    .ficha__foto { height: 112px; border-radius: 12px; }
+    .ficha__foto :global(.credito) { display: none; }
+    .ficha__cientifico, .ficha__resumen { font: var(--texto-meta); }
+    .ficha__clase { padding: 2px 8px; }
+    h3 { font-size: 1rem; }
+  }
+</style>
