@@ -1,0 +1,45 @@
+---
+import type { EscuelaId } from '@/data/publico/modelos';
+
+interface Props {
+  escuela: EscuelaId;
+  /** Texto visible; por defecto, el nombre corto de la escuela. */
+  label?: string;
+  /** Fondo blanco translúcido para leerse sobre una fotografía. */
+  onImage?: boolean;
+  /** Punto de color de la escuela; se omite cuando la etiqueta lleva ícono. */
+  dot?: boolean;
+}
+
+const nombres: Record<EscuelaId, string> = {
+  'monte-verde': 'Monte Verde',
+  'ruca-raqui': 'Ruca Raqui',
+};
+
+const { escuela, label = nombres[escuela], onImage = false, dot = true } = Astro.props;
+---
+<span class:list={['etiqueta', `etiqueta--${escuela}`, { 'etiqueta--imagen': onImage, 'etiqueta--punto': dot }]}><slot name="icon" />{label}</span>
+
+<style>
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 5px 10px;
+    border-radius: var(--radio-pildora);
+    font: var(--texto-etiqueta);
+    white-space: nowrap;
+  }
+  .etiqueta--ruca-raqui { background: var(--arena-100); color: var(--terracota-900); }
+  .etiqueta--monte-verde { background: var(--verde-100); color: var(--verde-900); }
+  .etiqueta--imagen { background: #ffffffeb; }
+  .etiqueta--punto::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+</style>

@@ -1,0 +1,51 @@
+import { albumes, escuelas, especies, poemas, portada, publicaciones, territorios } from './mock';
+import type { Contenido, Escuela, EscuelaId, Especie, Portada, Publicacion, Territorio, TerritorioId } from './modelos';
+
+// Las consultas son asíncronas para que reemplazar los datos de ejemplo por
+// Supabase no obligue a cambiar las páginas que las usan.
+
+const contenidos: readonly Contenido[] = [...escuelas, ...publicaciones, ...poemas, ...albumes];
+
+const porFechaDescendente = (a: Publicacion, b: Publicacion) => b.fecha.localeCompare(a.fecha);
+
+export async function obtenerPortada(): Promise<Portada> {
+  return portada;
+}
+
+export async function listarContenidos(): Promise<readonly Contenido[]> {
+  return contenidos;
+}
+
+export async function listarEscuelas(): Promise<readonly Escuela[]> {
+  return escuelas;
+}
+
+export async function obtenerEscuela(id: EscuelaId): Promise<Escuela | undefined> {
+  return escuelas.find(item => item.id === id);
+}
+
+/** Publicaciones más recientes primero; opcionalmente de una sola escuela. */
+export async function listarPublicaciones(
+  { escuelaId, limite }: { escuelaId?: EscuelaId; limite?: number } = {},
+): Promise<readonly Publicacion[]> {
+  const lista = publicaciones
+    .filter(item => !escuelaId || item.escuelaId === escuelaId)
+    .toSorted(porFechaDescendente);
+  return limite === undefined ? lista : lista.slice(0, limite);
+}
+
+export async function listarPoemas() {
+  return poemas;
+}
+
+export async function listarAlbumes() {
+  return albumes;
+}
+
+export async function listarTerritorios(): Promise<readonly Territorio[]> {
+  return territorios;
+}
+
+export async function listarEspecies(territorioId: TerritorioId): Promise<readonly Especie[]> {
+  return especies.filter(item => item.territorioId === territorioId);
+}

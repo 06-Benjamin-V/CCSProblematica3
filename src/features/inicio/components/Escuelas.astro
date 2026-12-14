@@ -1,0 +1,133 @@
+---
+import ActionLink from '@/components/ActionLink.astro';
+import Photo from '@/components/Photo.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import type { Escuela } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  escuelas: readonly Escuela[];
+}
+
+const { escuelas } = Astro.props;
+---
+<section id="escuelas" class="seccion" aria-labelledby="escuelas-titulo">
+  <header class="seccion__encabezado">
+    <h2 id="escuelas-titulo">Dos escuelas, dos voces</h2>
+    <p>Cada comunidad tiene un espacio propio para compartir desde su territorio.</p>
+  </header>
+  <ul class="tarjetas">
+    {escuelas.map(escuela => (
+      <li class="tarjeta">
+        <Photo
+          class="tarjeta__foto"
+          photo={escuela.foto}
+          widths={[480, 720, 1120]}
+          sizes="(max-width: 48rem) calc(100vw - 40px), 640px"
+          data-decorativa
+        />
+        <div class="tarjeta__contenido">
+          <SchoolTag escuela={escuela.id} label={escuela.lugar} onImage />
+          <h3>{escuela.titulo}</h3>
+          <p>
+            {escuela.totales.publicaciones} publicaciones · {escuela.totales.fotografias} fotografías · {escuela.totales.poemas} poemas
+          </p>
+          <ActionLink
+            class="tarjeta__enlace"
+            href={rutas.escuela(escuela.id)}
+            variant="light"
+            aria-label={`Visitar la ${escuela.titulo}`}
+          >Visitar la escuela <ArrowIcon aria-hidden="true" /></ActionLink>
+        </div>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  /* La cabecera es fija: el ancla #escuelas no debe quedar tapada. */
+  .seccion { scroll-margin-top: 104px; }
+  .seccion__encabezado h2 {
+    margin: 0;
+    color: var(--titulo);
+    font: var(--texto-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  .seccion__encabezado p {
+    max-width: 620px;
+    margin: 12px 0 0;
+    color: var(--texto-suave);
+    font: var(--texto-cuerpo);
+  }
+
+  .tarjetas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  :global(html[data-lectura="true"]) .tarjetas { grid-template-columns: 1fr; }
+
+  .tarjeta {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: 560px;
+    overflow: hidden;
+    border-radius: var(--radio-xl);
+    background: var(--tinta-950);
+    color: #fff;
+  }
+  .tarjeta :global(.tarjeta__foto) {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 400ms ease;
+  }
+  .tarjeta::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(180deg, #19171400 0%, #1917141a 45%, #191714d9 100%);
+  }
+  :global(html[data-contraste="alto"]) .tarjeta::before { background: rgb(25 23 20 / var(--velo-foto)); }
+  .tarjeta:hover :global(.tarjeta__foto) { scale: 1.03; }
+
+  .tarjeta__contenido {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 32px;
+  }
+  h3 {
+    margin: 0;
+    font: var(--texto-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  .tarjeta__contenido p { margin: 0 0 8px; color: #ffffffe0; font: var(--texto-pequeno); }
+
+  /* Toda la tarjeta lleva a la escuela, con un único enlace accesible. */
+  .tarjeta :global(.tarjeta__enlace)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (max-width: 48rem) {
+    .tarjetas { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+    .tarjeta { min-height: 380px; }
+    .tarjeta__contenido { gap: 10px; padding: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta :global(.tarjeta__foto) { transition: none; }
+  }
+</style>

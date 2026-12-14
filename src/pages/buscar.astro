@@ -2,9 +2,25 @@
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import SearchField from '@/components/SearchField.astro';
 import Layout from '@/layouts/Layout.astro';
-import { contenidos, publicaciones, albumes } from '@/features/inicio/data/contenidos';
+import { listarContenidos } from '@/data/publico/consultas';
+import { rutas } from '@/lib/rutas';
+
+const contenidos = await listarContenidos();
 ---
-<Layout title="Buscar · Trafkintu Kimün"><main id="contenido" class="wrap detail" tabindex="-1"><a href="/"><ArrowIcon aria-hidden="true" class="back-arrow" /> Volver al inicio</a><h1>Buscar contenidos</h1><label for="consulta">Escuelas, publicaciones, poemas y álbumes</label><SearchField id="consulta" /><p role="status" id="resultado"></p><ul>{contenidos.map(p => <li data-tipo={publicaciones.includes(p)?'publicaciones':albumes.includes(p)?'albumes':'otros'}><a href={'/contenido/'+p.id+'/'}>{p.titulo}</a></li>)}</ul></main></Layout>
+<Layout title="Buscar · Trafkintu Kimün">
+  <main id="contenido" class="wrap detail" tabindex="-1">
+    <a href={rutas.inicio}><ArrowIcon aria-hidden="true" class="back-arrow" /> Volver al inicio</a>
+    <h1>Buscar contenidos</h1>
+    <label for="consulta">Escuelas, publicaciones, poemas y álbumes</label>
+    <SearchField id="consulta" />
+    <p role="status" id="resultado"></p>
+    <ul>
+      {contenidos.map(item => (
+        <li data-tipo={item.tipo}><a href={rutas.contenido(item.id)}>{item.titulo}</a></li>
+      ))}
+    </ul>
+  </main>
+</Layout>
 <script>
 const input = document.querySelector<HTMLInputElement>('#consulta')!;
 const params = new URLSearchParams(location.search);

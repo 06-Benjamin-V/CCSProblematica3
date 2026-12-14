@@ -1,9 +1,24 @@
 ---
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import Photo from '@/components/Photo.astro';
 import Layout from '@/layouts/Layout.astro';
-import SiteFooter from '@/components/layout/SiteFooter.astro';
-import { contenidos } from '@/features/inicio/data/contenidos';
-export function getStaticPaths() { return contenidos.map(item => ({ params: { id: item.id }, props: { item } })); }
-const { item } = Astro.props;
+import { listarContenidos } from '@/data/publico/consultas';
+import type { Contenido } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+export async function getStaticPaths() {
+  const contenidos = await listarContenidos();
+  return contenidos.map(item => ({ params: { id: item.id }, props: { item } }));
+}
+
+const { item } = Astro.props as { item: Contenido };
 ---
-<Layout title={item.titulo+' · Trafkintu Kimün'}><main id="contenido" class="wrap detail" tabindex="-1"><a href="/"><ArrowIcon aria-hidden="true" class="back-arrow" /> Volver al inicio</a><p>{item.etiqueta}</p><h1>{item.titulo}</h1>{item.foto && <img src={item.foto} alt=""/>}<p class="versos">{item.texto}</p></main><SiteFooter/></Layout>
+<Layout title={`${item.titulo} · Trafkintu Kimün`}>
+  <main id="contenido" class="wrap detail" tabindex="-1">
+    <a href={rutas.inicio}><ArrowIcon aria-hidden="true" class="back-arrow" /> Volver al inicio</a>
+    <p>{item.etiqueta}</p>
+    <h1>{item.titulo}</h1>
+    {item.foto && <Photo photo={item.foto} widths={[480, 880, 1320]} sizes="(max-width: 55rem) 90vw, 880px" />}
+    <p class="versos">{item.texto}</p>
+  </main>
+</Layout>

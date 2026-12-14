@@ -14,7 +14,7 @@ const { viewport = false, tone = 'light', ...attributes } = Astro.props;
 <style is:global>
   html,
   [data-scrollbar] {
-    --scroll-thumb: var(--verde);
+    --scroll-thumb: var(--accion);
     --scroll-track: #e8e2d8;
     scrollbar-color: var(--scroll-thumb) var(--scroll-track);
   }
@@ -24,8 +24,8 @@ const { viewport = false, tone = 'light', ...attributes } = Astro.props;
     --scroll-track: #393c34;
   }
 
-  html.high-contrast,
-  html.high-contrast [data-scrollbar] {
+  html[data-contraste="alto"],
+  html[data-contraste="alto"] [data-scrollbar] {
     --scroll-thumb: #222;
     --scroll-track: #fff;
   }

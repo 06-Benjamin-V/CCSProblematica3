@@ -1,0 +1,36 @@
+/* Efectos de «Preferencias de lectura». Los atributos los pone src/lib/preferencias.ts. */
+html[data-texto="125"] { font-size: 125%; }
+html[data-texto="150"] { font-size: 150%; }
+html[data-texto="175"] { font-size: 175%; }
+
+html[data-contraste="alto"] {
+  --superficie: #fff;
+  --texto: #000;
+  --texto-suave: #1f1a17;
+  --titulo: #3d0f00;
+  --linea: #2a231f;
+  --accion: #1f4a0c;
+  --accion-hover: #163708;
+  --arena-100: #fff;
+  --piedra-200: #2a231f;
+  --velo-foto: 0.92;
+}
+
+/* Valores de WCAG 1.4.12: deben ganar sobre los estilos de cada componente. */
+html[data-espaciado="amplio"] :is(p, li, dd, label, a, h1, h2, h3, span) {
+  line-height: 1.9 !important;
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+
+html[data-lectura="true"] :is(p, li, dd) { line-height: 1.9 !important; }
+html[data-lectura="true"] [data-decorativa] { display: none !important; }
+
+html[data-movimiento="reducido"] *,
+html[data-movimiento="reducido"] *::before,
+html[data-movimiento="reducido"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
