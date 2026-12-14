@@ -10,11 +10,12 @@ interface Props {
 
 const { escuela, territorio } = Astro.props;
 
-// Secciones del perfil. Fotografías, Poemas y Territorio llevan por ahora a sus
-// páginas generales (ver lib/rutas); «Sobre la escuela» baja a la ficha lateral.
+// Secciones del perfil. Fotografías abre la galería filtrada por la escuela;
+// Poemas y Territorio llevan por ahora a sus páginas generales (ver lib/rutas)
+// y «Sobre la escuela» baja a la ficha lateral.
 const pestanas = [
   { etiqueta: 'Publicaciones', href: '#publicaciones', cantidad: escuela.totales.publicaciones, actual: true },
-  { etiqueta: 'Fotografías', href: rutas.galeria, cantidad: escuela.totales.fotografias },
+  { etiqueta: 'Fotografías', href: rutas.galeriaDe(escuela.id), cantidad: escuela.totales.fotografias },
   { etiqueta: 'Poemas', href: rutas.poemas, cantidad: escuela.totales.poemas },
   { etiqueta: 'Territorio', href: rutas.territorio(territorio.nombre) },
   { etiqueta: 'Sobre la escuela', href: '#sobre-la-escuela' },
