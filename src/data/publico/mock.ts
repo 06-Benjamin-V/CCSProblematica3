@@ -6,7 +6,7 @@ import orillaLagoBudi from '@/assets/fotos/orilla-lago-budi.webp';
 import paisajeLagoBudi from '@/assets/fotos/paisaje-lago-budi.webp';
 import paisajeVegasChivilcan from '@/assets/fotos/paisaje-vegas-chivilcan.webp';
 import visitaRuka from '@/assets/fotos/visita-ruka.webp';
-import type { Album, Escuela, Especie, Poema, Portada, Publicacion, Territorio } from './modelos';
+import type { Album, BloqueArticulo, Comentario, Escuela, Especie, Poema, Portada, Publicacion, Territorio } from './modelos';
 
 // Datos de ejemplo para el desarrollo del sitio público.
 
@@ -102,6 +102,51 @@ export const escuelas: readonly Escuela[] = [
   },
 ];
 
+// Cuerpos de ejemplo. La narración lee la bajada y el cuerpo, así que su
+// transcripción se arma con el mismo texto.
+const cuerpoHumedal: readonly BloqueArticulo[] = [
+  { tipo: 'parrafo', texto: 'Durante nuestra salida compartimos preguntas sobre el agua, las aves y las plantas del humedal. Cada observación abrió una conversación entre estudiantes y encargados de la escuela.' },
+  { tipo: 'subtitulo', texto: 'Aprender desde lo que nos rodea' },
+  { tipo: 'parrafo', texto: 'Este espacio reúne lo que la comunidad decidió compartir: experiencias que pueden encontrarse con las de la otra escuela, sin perder su origen ni su sentido.' },
+  { tipo: 'parrafo', texto: 'Caminamos en silencio durante algunos minutos. Así aparecieron sonidos que antes no notábamos: el viento entre los juncos, el agua que corre bajo las piedras y el llamado de un trile escondido.' },
+  { tipo: 'cita', texto: 'Antes de hablar, el humedal nos pidió escuchar.', autor: 'Estudiante de 5.º básico' },
+  {
+    tipo: 'video',
+    video: {
+      titulo: 'Recorrido junto al humedal',
+      src: '/media/ejemplos/recorrido-humedal.mp4',
+      subtitulos: '/media/ejemplos/recorrido-humedal.vtt',
+      portada: { src: paisajeVegasChivilcan, alt: '' },
+      duracionSegundos: 24,
+      transcripcion: [
+        'Caminamos por el borde del estero, mirando dónde crecen los juncos.',
+        'Desde la loma se ve todo el humedal de Vegas de Chivilcán.',
+        'Más adelante encontramos un islote donde descansan las aves.',
+        'Cerramos el recorrido escuchando el humedal en silencio.',
+      ],
+    },
+  },
+  { tipo: 'parrafo', texto: 'Las fotografías y los relatos conservan su escuela y su autoría. Si quieres reutilizarlos, consulta primero a la comunidad que los compartió.' },
+];
+
+const cuerpoMemorias: readonly BloqueArticulo[] = [
+  { tipo: 'parrafo', texto: 'Desde Isla Huapi, las familias de nuestra escuela recuerdan cómo se cruzaba el lago antes de que llegaran los caminos. Cada relato trae nombres de lugares, de botes y de personas que siguen presentes.' },
+  { tipo: 'subtitulo', texto: 'Escuchar a los mayores' },
+  { tipo: 'parrafo', texto: 'Los estudiantes prepararon preguntas y las llevaron a sus casas. Las respuestas volvieron a la sala convertidas en mapas, dibujos y pequeñas grabaciones.' },
+  { tipo: 'cita', texto: 'El lago nos une; no es lo que nos separa.', autor: 'Apoderada de la comunidad' },
+  { tipo: 'parrafo', texto: 'Compartimos estas memorias con la Escuela Reducción Monte Verde para seguir conversando sobre el agua que cuida cada territorio.' },
+];
+
+const cuerpoCisnes: readonly BloqueArticulo[] = [
+  { tipo: 'parrafo', texto: 'Una mañana de octubre salimos a la orilla con binoculares, cuadernos y mucha paciencia. Nuestro objetivo era contar los cisnes de cuello negro que llegan al lago.' },
+  { tipo: 'subtitulo', texto: 'Contar sin molestar' },
+  { tipo: 'parrafo', texto: 'Aprendimos a mantener distancia, a hablar en voz baja y a anotar solo lo que veíamos. Al final contamos treinta y dos cisnes, además de taguas y garzas.' },
+  { tipo: 'parrafo', texto: 'Repetiremos el conteo en primavera para comparar los registros y compartirlos con la otra escuela.' },
+];
+
+const textoDe = (cuerpo: readonly BloqueArticulo[]) =>
+  cuerpo.flatMap(bloque => (bloque.tipo === 'video' ? [] : [bloque.texto]));
+
 export const publicaciones: readonly Publicacion[] = [
   {
     tipo: 'publicaciones',
@@ -112,8 +157,17 @@ export const publicaciones: readonly Publicacion[] = [
     titulo: 'Aprender a escuchar el humedal',
     etiqueta: 'Monte Verde · Experiencias',
     texto: 'Una salida pedagógica para observar, conversar y reconocer la vida que nos rodea: aves, juncos y el agua que guarda memoria.',
-    narracionMinutos: 4,
     foto: { src: esteroHumedal, alt: 'Estero de aguas claras entre pastizales dorados y cerros' },
+    bajada: 'Una salida pedagógica para observar, conversar y reconocer la vida que nos rodea.',
+    autoria: 'Equipo de 5.º básico',
+    pieFoto: 'El territorio nos invita a observar con atención. Fotografía: Escuela Reducción Monte Verde.',
+    cuerpo: cuerpoHumedal,
+    narracion: {
+      src: '/media/ejemplos/narracion-humedal.m4a',
+      duracionSegundos: 62,
+      transcripcion: ['Una salida pedagógica para observar, conversar y reconocer la vida que nos rodea.', ...textoDe(cuerpoHumedal)],
+    },
+    hojas: 24,
   },
   {
     tipo: 'publicaciones',
@@ -124,8 +178,16 @@ export const publicaciones: readonly Publicacion[] = [
     titulo: 'Voces y memorias del Lago Budi',
     etiqueta: 'Ruca Raqui · Cultura',
     texto: 'Nuestra comunidad comparte una mirada desde Isla Huapi.',
-    narracionMinutos: 5,
     foto: { src: orillaLagoBudi, alt: 'Lancha detenida junto a la orilla del Lago Budi' },
+    autoria: 'Equipo de 6.º básico',
+    pieFoto: 'La orilla del Lago Budi, cerca de Isla Huapi. Fotografía: Escuela Ruca Raqui.',
+    cuerpo: cuerpoMemorias,
+    narracion: {
+      src: '/media/ejemplos/narracion-memorias.m4a',
+      duracionSegundos: 45,
+      transcripcion: ['Nuestra comunidad comparte una mirada desde Isla Huapi.', ...textoDe(cuerpoMemorias)],
+    },
+    hojas: 31,
   },
   {
     tipo: 'publicaciones',
@@ -137,6 +199,7 @@ export const publicaciones: readonly Publicacion[] = [
     etiqueta: 'Monte Verde · Cultura',
     texto: 'Una jornada para escuchar y aprender en comunidad.',
     foto: { src: visitaRuka, alt: 'Estudiantes escuchan a un guía junto a figuras de madera y una ruka' },
+    hojas: 12,
   },
   {
     tipo: 'publicaciones',
@@ -147,8 +210,16 @@ export const publicaciones: readonly Publicacion[] = [
     titulo: 'Lo que aprendimos contando cisnes',
     etiqueta: 'Ruca Raqui · Biodiversidad',
     texto: 'Registro de una mañana de observación en el lago.',
-    narracionMinutos: 3,
     foto: { src: isloteAves, alt: 'Islote con vegetación y aves volando sobre el lago' },
+    autoria: 'Equipo de 4.º básico',
+    pieFoto: 'Uno de los islotes donde descansan las aves. Fotografía: Escuela Ruca Raqui.',
+    cuerpo: cuerpoCisnes,
+    narracion: {
+      src: '/media/ejemplos/narracion-cisnes.m4a',
+      duracionSegundos: 37,
+      transcripcion: ['Registro de una mañana de observación en el lago.', ...textoDe(cuerpoCisnes)],
+    },
+    hojas: 18,
   },
   {
     tipo: 'publicaciones',
@@ -160,6 +231,7 @@ export const publicaciones: readonly Publicacion[] = [
     etiqueta: 'Monte Verde · Huerta',
     texto: 'Un intercambio de semillas y de cuidados.',
     foto: { src: escuelaMonteVerde, alt: 'Estudiantes y docentes reunidos bajo el alero de la Escuela Reducción Monte Verde' },
+    hojas: 9,
   },
   {
     tipo: 'publicaciones',
@@ -171,6 +243,7 @@ export const publicaciones: readonly Publicacion[] = [
     etiqueta: 'Monte Verde · Salidas',
     texto: 'Registros de nuestra salida al territorio.',
     foto: { src: esteroHumedal, alt: 'Estero de aguas claras entre pastizales dorados y cerros' },
+    hojas: 7,
   },
   {
     tipo: 'publicaciones',
@@ -182,6 +255,43 @@ export const publicaciones: readonly Publicacion[] = [
     etiqueta: 'Ruca Raqui · Experiencias',
     texto: 'Relatos que nacieron después de una salida.',
     foto: { src: escuelaRucaRaqui, alt: 'Estudiantes de la Escuela Ruca Raqui escribiendo en la sala de clases' },
+    hojas: 15,
+  },
+];
+
+export const comentarios: readonly Comentario[] = [
+  {
+    id: 'c1',
+    publicacionId: 'humedal',
+    escuelaId: 'ruca-raqui',
+    cargo: 'Encargada',
+    fecha: '2026-12-12T15:20:00-03:00',
+    texto: 'En nuestro territorio también escuchamos primero el agua. ¿Qué aves reconocieron durante la visita?',
+  },
+  {
+    id: 'c2',
+    publicacionId: 'humedal',
+    escuelaId: 'monte-verde',
+    cargo: 'Encargado',
+    fecha: '2026-12-13T10:05:00-03:00',
+    texto: 'Reconocimos trile y garza. Compartiremos un registro de las especies que observamos.',
+    respondeA: 'c1',
+  },
+  {
+    id: 'c3',
+    publicacionId: 'humedal',
+    escuelaId: 'ruca-raqui',
+    cargo: 'Encargado',
+    fecha: '2026-12-13T18:40:00-03:00',
+    texto: 'Nos gustaría hacer la misma caminata en silencio junto al lago y compartir lo que escuchemos.',
+  },
+  {
+    id: 'c4',
+    publicacionId: 'memorias',
+    escuelaId: 'monte-verde',
+    cargo: 'Encargada',
+    fecha: '2026-12-10T12:00:00-03:00',
+    texto: 'Gracias por compartir estas memorias. En Temuco también hay relatos sobre cómo se cruzaba el humedal.',
   },
 ];
 

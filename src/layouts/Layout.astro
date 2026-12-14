@@ -44,7 +44,7 @@ const {
 	<body>
 		<Scrollbar viewport />
 		<a class="skip-link" href="#contenido">Saltar al contenido</a>
-		<SiteHeader />
+		<SiteHeader clara={header === 'default'} />
 		{header === 'default' && <div class="espacio-cabecera" aria-hidden="true"><div></div></div>}
 		<slot />
 		<SiteFooter />

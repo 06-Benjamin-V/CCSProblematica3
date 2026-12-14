@@ -1,0 +1,31 @@
+---
+interface Props {
+  titulo: string;
+  bajada?: string;
+}
+
+// Encabezado de las páginas sin portada: título y bajada.
+const { titulo, bajada } = Astro.props;
+---
+<header class="encabezado">
+  <h1>{titulo}</h1>
+  {bajada && <p class="bajada">{bajada}</p>}
+</header>
+
+<style>
+  .encabezado { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+
+  h1 {
+    margin: 0;
+    color: var(--titulo);
+    font: 600 clamp(2rem, 1.5rem + 2vw, 3rem) / 1.1 var(--fuente);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .bajada { max-width: 40em; margin: 0; color: var(--texto-suave); font: var(--texto-lead); letter-spacing: -0.005em; }
+
+  @media (max-width: 40rem) {
+    .encabezado { gap: 10px; }
+    h1 { font-size: 2rem; }
+  }
+</style>

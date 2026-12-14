@@ -5,6 +5,7 @@ import SchoolTag from '@/components/SchoolTag.astro';
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import AudioIcon from '@/components/icons/AudioIcon.svg';
 import type { Publicacion } from '@/data/publico/modelos';
+import { minutos } from '@/lib/duracion';
 import { fechaCorta } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
 
@@ -32,9 +33,9 @@ const [destacada, ...notas] = Astro.props.publicaciones;
             widths={[400, 720, 1080, 1440]}
             sizes="(max-width: 64rem) calc(100vw - 40px), 760px"
           />
-          {destacada.narracionMinutos && (
+          {destacada.narracion && (
             <span class="insignia">
-              <AudioIcon aria-hidden="true" /> Con narración · {destacada.narracionMinutos} min
+              <AudioIcon aria-hidden="true" /> Con narración · {minutos(destacada.narracion.duracionSegundos)} min
             </span>
           )}
         </div>
@@ -42,7 +43,7 @@ const [destacada, ...notas] = Astro.props.publicaciones;
           <SchoolTag escuela={destacada.escuelaId} />
           <span>{destacada.categoria} · <time datetime={destacada.fecha}>{fechaCorta(destacada.fecha, { anio: true })}</time></span>
         </div>
-        <h3><a class="enlace-tarjeta" href={rutas.contenido(destacada.id)}>{destacada.titulo}</a></h3>
+        <h3><a class="enlace-tarjeta" href={rutas.publicacion(destacada.id)}>{destacada.titulo}</a></h3>
         <p class="destacada__resumen">{destacada.texto}</p>
       </article>
 
@@ -62,7 +63,7 @@ const [destacada, ...notas] = Astro.props.publicaciones;
                 <SchoolTag escuela={nota.escuelaId} />
                 <span>{nota.categoria} · <time datetime={nota.fecha}>{fechaCorta(nota.fecha)}</time></span>
               </div>
-              <h3><a class="enlace-tarjeta" href={rutas.contenido(nota.id)}>{nota.titulo}</a></h3>
+              <h3><a class="enlace-tarjeta" href={rutas.publicacion(nota.id)}>{nota.titulo}</a></h3>
             </div>
           </li>
         ))}

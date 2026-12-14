@@ -1,0 +1,176 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import ChevronIcon from '@/components/icons/ChevronIcon.svg';
+
+export interface OpcionSelector {
+  readonly valor: string;
+  readonly etiqueta: string;
+}
+
+type Props = HTMLAttributes<'div'> & {
+  /** Identificador base; la lista de opciones usa `${id}-opciones`. */
+  id: string;
+  /** Texto antes del valor elegido, por ejemplo «Ordenar» o «Escuela». */
+  etiqueta: string;
+  opciones: readonly OpcionSelector[];
+  /** Valor elegido al cargar; por defecto, la primera opción. */
+  valor?: string;
+  /** «texto»: sin borde, como «Ordenar». «borde»: píldora blanca, como los filtros. */
+  variante?: 'texto' | 'borde';
+  /** Lado hacia el que se alinea el menú. */
+  alinear?: 'inicio' | 'fin';
+};
+
+// Selector R360: botón que abre un menú desplegable con el valor elegido, con
+// el mismo comportamiento que los submenús de la cabecera. Al elegir avisa con
+// el evento «selector:cambio» (detail = valor); para fijar un valor desde fuera
+// se le envía «selector:asignar» (detail = valor), que no vuelve a avisar.
+const {
+  id,
+  etiqueta,
+  opciones,
+  valor = opciones[0]?.valor,
+  variante = 'texto',
+  alinear = 'fin',
+  class: className,
+  ...atributos
+} = Astro.props;
+const elegida = opciones.find(opcion => opcion.valor === valor) ?? opciones[0];
+---
+<div
+  class:list={['selector', `selector--${variante}`, `selector--${alinear}`, className]}
+  data-selector
+  data-valor={elegida?.valor}
+  {...atributos}
+>
+  <button type="button" class="selector__boton" aria-expanded="false" aria-controls={`${id}-opciones`} id={id}>
+    {etiqueta}: <span data-selector-etiqueta>{elegida?.etiqueta}</span>
+    <ChevronIcon class="selector__flecha" aria-hidden="true" />
+  </button>
+  <ul id={`${id}-opciones`} class="selector__opciones" aria-label={etiqueta} hidden>
+    {opciones.map(opcion => (
+      <li>
+        <button type="button" data-valor={opcion.valor} aria-pressed={opcion.valor === elegida?.valor ? 'true' : 'false'}>{opcion.etiqueta}</button>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-selector]')) {
+    const boton = raiz.querySelector<HTMLButtonElement>('.selector__boton')!;
+    const etiqueta = raiz.querySelector<HTMLElement>('[data-selector-etiqueta]')!;
+    const opciones = raiz.querySelector<HTMLUListElement>('.selector__opciones')!;
+    const botones = [...opciones.querySelectorAll<HTMLButtonElement>('[data-valor]')];
+
+    const abrir = (abierto: boolean) => {
+      boton.setAttribute('aria-expanded', String(abierto));
+      opciones.hidden = !abierto;
+    };
+
+    const elegir = (valor: string) => {
+      const opcion = botones.find(item => item.dataset.valor === valor);
+      if (!opcion) return false;
+      for (const item of botones) item.setAttribute('aria-pressed', String(item === opcion));
+      etiqueta.textContent = opcion.textContent;
+      raiz.dataset.valor = valor;
+      return true;
+    };
+
+    boton.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
+    for (const opcion of botones) {
+      opcion.addEventListener('click', () => {
+        const cambio = raiz.dataset.valor !== opcion.dataset.valor;
+        elegir(opcion.dataset.valor!);
+        abrir(false);
+        boton.focus();
+        if (cambio) raiz.dispatchEvent(new CustomEvent('selector:cambio', { detail: opcion.dataset.valor }));
+      });
+    }
+    raiz.addEventListener('selector:asignar', evento => elegir((evento as CustomEvent<string>).detail));
+    raiz.addEventListener('focusout', evento => {
+      if (!(evento.relatedTarget instanceof Node && raiz.contains(evento.relatedTarget))) abrir(false);
+    });
+    document.addEventListener('click', evento => {
+      if (!(evento.target instanceof Node && raiz.contains(evento.target))) abrir(false);
+    });
+    document.addEventListener('keydown', evento => {
+      if (evento.key === 'Escape' && boton.getAttribute('aria-expanded') === 'true') {
+        abrir(false);
+        boton.focus();
+      }
+    });
+  }
+</script>
+
+<style>
+  .selector { position: relative; flex: none; }
+  .selector[hidden] { display: none; }
+
+  .selector__boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--radio-pildora);
+    background: transparent;
+    color: var(--texto);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .selector--texto .selector__boton { padding: 0 12px 0 16px; font: var(--texto-pequeno); }
+  .selector--texto .selector__boton:hover,
+  .selector--texto .selector__boton[aria-expanded="true"] { background: var(--arena-100); }
+
+  .selector--borde .selector__boton {
+    min-height: 50px;
+    padding: 0 14px 0 18px;
+    border: 1px solid var(--piedra-200);
+    background: #fff;
+    font: var(--texto-control);
+  }
+  .selector--borde .selector__boton:hover,
+  .selector--borde .selector__boton[aria-expanded="true"] { background: var(--arena-100); }
+
+  .selector :global(.selector__flecha) { width: 16px; height: 16px; margin-left: 4px; rotate: 90deg; transition: rotate 160ms ease; }
+  [aria-expanded="true"] > :global(.selector__flecha) { rotate: -90deg; }
+
+  .selector__opciones { margin: 0; padding: 0; list-style: none; }
+  .selector__opciones:not([hidden]) {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 8px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 100%;
+    padding: 6px;
+    border: 1px solid var(--arena-200);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--elevacion-2);
+  }
+  .selector--fin .selector__opciones { right: 0; }
+  .selector--inicio .selector__opciones { left: 0; }
+
+  .selector__opciones button {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: var(--radio-s);
+    background: transparent;
+    color: var(--texto);
+    font: var(--texto-pequeno);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .selector__opciones button:hover { background: var(--arena-100); }
+  .selector__opciones [aria-pressed="true"] { background: var(--arena-100); color: var(--titulo); font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .selector :global(.selector__flecha) { transition: none; }
+  }
+</style>

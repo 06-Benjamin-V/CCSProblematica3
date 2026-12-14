@@ -1,0 +1,215 @@
+---
+import AudioIcon from '@/components/icons/AudioIcon.svg';
+import PauseIcon from '@/components/icons/PauseIcon.svg';
+import PlayIcon from '@/components/icons/PlayIcon.svg';
+import TranscriptIcon from '@/components/icons/TranscriptIcon.svg';
+import type { Narracion } from '@/data/publico/modelos';
+import { reloj } from '@/lib/duracion';
+
+interface Props {
+  narracion: Narracion;
+  class?: string;
+}
+
+// R360 / Reproductor compacto: narración de la comunidad (RF-20). El audio se
+// carga al presionar reproducir; la duración viene de los datos para mostrarla antes.
+const { narracion, class: className } = Astro.props;
+const total = reloj(narracion.duracionSegundos);
+---
+<section class:list={['reproductor', className]} aria-labelledby="narracion-titulo" data-reproductor>
+  <audio src={narracion.src} preload="none" data-audio></audio>
+
+  <div class="reproductor__encabezado">
+    <AudioIcon class="reproductor__icono" aria-hidden="true" />
+    <h2 id="narracion-titulo">Escuchar</h2>
+    <p>Narración de la comunidad</p>
+  </div>
+
+  <div class="reproductor__control">
+    <button type="button" class="reproducir" aria-label="Reproducir narración" data-reproducir>
+      <PlayIcon class="reproducir__play" aria-hidden="true" />
+      <PauseIcon class="reproducir__pausa" aria-hidden="true" />
+    </button>
+    <div class="progreso">
+      <input
+        type="range"
+        min="0"
+        max={narracion.duracionSegundos}
+        step="1"
+        value="0"
+        aria-label="Posición de la narración"
+        aria-valuetext={`0:00 de ${total}`}
+        style="--avance: 0%"
+        data-posicion
+      />
+      <div class="progreso__tiempos">
+        <span data-actual>0:00</span>
+        <span data-total>{total}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="reproductor__opciones">
+    <button type="button" class="velocidad" aria-label="Velocidad de reproducción: 1×" data-velocidad>Velocidad 1×</button>
+    <button type="button" class="boton boton--ghost" aria-expanded="false" aria-controls="narracion-transcripcion" data-desplegar>
+      <TranscriptIcon aria-hidden="true" />
+      <span data-desplegar-texto data-abierto="Ocultar transcripción">Ver transcripción</span>
+    </button>
+  </div>
+
+  <div id="narracion-transcripcion" class="transcripcion" hidden>
+    {narracion.transcripcion.map(parrafo => <p>{parrafo}</p>)}
+  </div>
+</section>
+
+<script>
+  import { reloj } from '@/lib/duracion';
+
+  const velocidades = [1, 1.25, 1.5, 0.75];
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-reproductor]')) {
+    const audio = raiz.querySelector<HTMLAudioElement>('[data-audio]')!;
+    const boton = raiz.querySelector<HTMLButtonElement>('[data-reproducir]')!;
+    const posicion = raiz.querySelector<HTMLInputElement>('[data-posicion]')!;
+    const actual = raiz.querySelector<HTMLElement>('[data-actual]')!;
+    const total = raiz.querySelector<HTMLElement>('[data-total]')!;
+    const velocidad = raiz.querySelector<HTMLButtonElement>('[data-velocidad]')!;
+    let arrastrando = false;
+
+    const pintar = (segundos: number) => {
+      const maximo = Number(posicion.max) || 1;
+      posicion.value = String(segundos);
+      posicion.style.setProperty('--avance', `${(segundos / maximo) * 100}%`);
+      actual.textContent = reloj(segundos);
+      posicion.setAttribute('aria-valuetext', `${reloj(segundos)} de ${total.textContent}`);
+    };
+
+    boton.addEventListener('click', () => (audio.paused ? audio.play() : audio.pause()));
+    audio.addEventListener('play', () => {
+      raiz.dataset.sonando = '';
+      boton.setAttribute('aria-label', 'Pausar narración');
+    });
+    audio.addEventListener('pause', () => {
+      delete raiz.dataset.sonando;
+      boton.setAttribute('aria-label', 'Reproducir narración');
+    });
+    audio.addEventListener('loadedmetadata', () => {
+      if (!Number.isFinite(audio.duration)) return;
+      posicion.max = String(Math.round(audio.duration));
+      total.textContent = reloj(audio.duration);
+    });
+    audio.addEventListener('timeupdate', () => {
+      if (!arrastrando) pintar(audio.currentTime);
+    });
+    audio.addEventListener('ended', () => pintar(0));
+
+    posicion.addEventListener('input', () => {
+      arrastrando = true;
+      pintar(Number(posicion.value));
+    });
+    posicion.addEventListener('change', () => {
+      arrastrando = false;
+      // Sin metadatos todavía, el audio empieza a cargarse al moverse.
+      audio.currentTime = Number(posicion.value);
+    });
+
+    velocidad.addEventListener('click', () => {
+      const siguiente = velocidades[(velocidades.indexOf(audio.playbackRate) + 1) % velocidades.length]!;
+      audio.playbackRate = siguiente;
+      const texto = `${String(siguiente).replace('.', ',')}×`;
+      velocidad.textContent = `Velocidad ${texto}`;
+      velocidad.setAttribute('aria-label', `Velocidad de reproducción: ${texto}`);
+    });
+  }
+</script>
+
+<style>
+  .reproductor {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border-radius: var(--radio-l);
+    background: #fff;
+    box-shadow: var(--elevacion-1);
+  }
+
+  .reproductor__encabezado { display: flex; align-items: center; gap: 10px; }
+  .reproductor__encabezado :global(.reproductor__icono) { flex: none; width: 22px; height: 22px; color: var(--texto); }
+  .reproductor__encabezado h2 { flex: 1; margin: 0; color: var(--texto); font: var(--texto-control); }
+  .reproductor__encabezado p { margin: 0; color: var(--texto-suave); font: var(--texto-meta); }
+
+  .reproductor__control { display: flex; align-items: center; gap: 14px; }
+  .reproducir {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--terracota-900);
+    color: #fff;
+    cursor: pointer;
+  }
+  .reproducir:hover { background: #4a1200; }
+  .reproducir :global(svg) { width: 24px; height: 24px; }
+  .reproducir :global(.reproducir__play) { margin-left: 3px; }
+  .reproducir :global(.reproducir__pausa),
+  [data-sonando] .reproducir :global(.reproducir__play) { display: none; }
+  [data-sonando] .reproducir :global(.reproducir__pausa) { display: block; }
+
+  .progreso { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+  .progreso__tiempos { display: flex; justify-content: space-between; color: var(--texto-suave); font: var(--texto-meta); font-variant-numeric: tabular-nums; }
+
+  /* Barra de 6 px con área táctil más alta. */
+  input[type="range"] {
+    width: 100%;
+    height: 20px;
+    margin: -7px 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(var(--terracota-900), var(--terracota-900)) 0 / var(--avance) 100% no-repeat, var(--arena-200);
+  }
+  input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--arena-200); }
+  input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--terracota-900); }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 14px;
+    height: 14px;
+    margin-top: -4px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--terracota-900);
+    appearance: none;
+  }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--terracota-900); }
+
+  .reproductor__opciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .velocidad {
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radio-pildora);
+    background: var(--arena-100);
+    color: var(--texto);
+    font: var(--texto-etiqueta);
+    cursor: pointer;
+  }
+  .velocidad:hover { background: var(--arena-150); }
+  .reproductor__opciones .boton :global(svg) { width: 20px; height: 20px; }
+
+  .transcripcion {
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 16px;
+    border-radius: var(--radio-m);
+    background: var(--arena-100);
+  }
+  .transcripcion p { margin: 0; color: var(--texto); font: var(--texto-pequeno); }
+  .transcripcion p + p { margin-top: 12px; }
+</style>

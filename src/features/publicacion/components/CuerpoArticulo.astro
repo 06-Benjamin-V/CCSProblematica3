@@ -1,0 +1,49 @@
+---
+import type { BloqueArticulo } from '@/data/publico/modelos';
+import VideoArticulo from './VideoArticulo.astro';
+
+interface Props {
+  bloques: readonly BloqueArticulo[];
+}
+
+// Cuerpo del artículo en columna de lectura: párrafos, subtítulos, citas y videos.
+const { bloques } = Astro.props;
+---
+<div class="cuerpo">
+  {bloques.map((bloque, indice) => {
+    switch (bloque.tipo) {
+      case 'parrafo':
+        return <p>{bloque.texto}</p>;
+      case 'subtitulo':
+        return <h2>{bloque.texto}</h2>;
+      case 'cita':
+        return (
+          <figure class="cita">
+            <blockquote><p>“{bloque.texto}”</p></blockquote>
+            <figcaption>{bloque.autor}</figcaption>
+          </figure>
+        );
+      case 'video':
+        return <VideoArticulo video={bloque.video} id={`video-${indice}`} />;
+    }
+  })}
+</div>
+
+<style>
+  .cuerpo { display: flex; flex-direction: column; gap: 28px; }
+
+  p { margin: 0; color: var(--texto); font: 400 1.1875rem / 1.75 var(--fuente); letter-spacing: -0.002em; }
+  h2 { margin: 8px 0 -8px; color: var(--titulo); font: var(--texto-h3); letter-spacing: -0.01em; }
+
+  .cita { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 28px; border-left: 3px solid var(--terracota-900); }
+  .cita blockquote { margin: 0; }
+  .cita p { color: var(--titulo); font: italic 400 1.3125rem / 1.75 var(--fuente); }
+  .cita figcaption { color: var(--texto-suave); font: var(--texto-meta); }
+
+  @media (max-width: 40rem) {
+    .cuerpo { gap: 22px; }
+    p { font-size: 1.0625rem; }
+    .cita { padding-left: 20px; }
+    .cita p { font-size: 1.1875rem; }
+  }
+</style>

@@ -1,0 +1,144 @@
+---
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import LockIcon from '@/components/icons/LockIcon.svg';
+import type { Comentario, Escuela } from '@/data/publico/modelos';
+import { fechaCorta } from '@/lib/fechas';
+
+interface Props {
+  comentarios: readonly Comentario[];
+  escuelas: readonly Escuela[];
+}
+
+// Conversación entre escuelas: solo los encargados comentan. El público la lee
+// y ve cómo ingresar; las respuestas van bajo el comentario que responden.
+const { comentarios, escuelas } = Astro.props;
+
+const raiz = comentarios.filter(comentario => !comentario.respondeA);
+const respuestas = (id: string) => comentarios.filter(comentario => comentario.respondeA === id);
+const escuela = (id: Comentario['escuelaId']) => escuelas.find(item => item.id === id);
+const iniciales = (id: Comentario['escuelaId']) => (id === 'monte-verde' ? 'MV' : 'RR');
+const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(comentario.id) }));
+---
+<section class="conversacion" aria-labelledby="conversacion-titulo">
+  <div class="conversacion__encabezado">
+    <h2 id="conversacion-titulo">Conversación entre escuelas</h2>
+    <span class="cantidad" aria-label={`${comentarios.length} comentarios`}>{comentarios.length}</span>
+  </div>
+
+  {comentarios.length === 0 && <p class="vacia">Todavía no hay comentarios. Las escuelas pueden iniciar la conversación.</p>}
+
+  {hilo.length > 0 && (
+    <ol class="comentarios">
+      {hilo.map(({ comentario, respuestas }) => (
+        <li>
+          <article class="comentario">
+            <span class:list={['avatar', `avatar--${comentario.escuelaId}`]} aria-hidden="true">{iniciales(comentario.escuelaId)}</span>
+            <div class="comentario__contenido">
+              <p class="comentario__autor">
+                <strong>{comentario.cargo} · {escuela(comentario.escuelaId)?.titulo}</strong>
+                <span> · <time datetime={comentario.fecha} data-relativa>{fechaCorta(comentario.fecha, { anio: true })}</time></span>
+              </p>
+              <p class="comentario__texto">{comentario.texto}</p>
+            </div>
+          </article>
+          {respuestas.length > 0 && (
+            <ol class="respuestas">
+              {respuestas.map(respuesta => (
+                <li>
+                  <article class="comentario">
+                    <span class:list={['avatar', `avatar--${respuesta.escuelaId}`]} aria-hidden="true">{iniciales(respuesta.escuelaId)}</span>
+                    <div class="comentario__contenido">
+                      <p class="comentario__autor">
+                        <strong>{respuesta.cargo} · {escuela(respuesta.escuelaId)?.titulo}</strong>
+                        <span> · <time datetime={respuesta.fecha} data-relativa>{fechaCorta(respuesta.fecha, { anio: true })}</time></span>
+                      </p>
+                      <p class="comentario__texto">{respuesta.texto}</p>
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))}
+    </ol>
+  )}
+
+  <p class="participar">
+    <LockIcon class="participar__candado" aria-hidden="true" />
+    <span>¿Eres encargado de una escuela?</span>
+    <!-- Abre el mismo aviso que «Acceso para encargados» del pie de página. -->
+    <button type="button" class="boton boton--ghost" aria-haspopup="dialog" aria-controls="acceso-encargados" data-ingresar>
+      Ingresar para comentar <ArrowIcon aria-hidden="true" />
+    </button>
+  </p>
+</section>
+
+<script>
+  document.querySelector('[data-ingresar]')?.addEventListener('click', () =>
+    document.querySelector<HTMLDialogElement>('#acceso-encargados')?.showModal(),
+  );
+
+  // Fechas relativas («Hace 2 días») calculadas al abrir la página, porque el
+  // sitio se genera de antemano. Sin JavaScript queda la fecha corta.
+  const relativa = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
+  const unidades: [Intl.RelativeTimeFormatUnit, number][] = [
+    ['year', 31_536_000], ['month', 2_592_000], ['week', 604_800], ['day', 86_400], ['hour', 3_600], ['minute', 60],
+  ];
+  for (const tiempo of document.querySelectorAll<HTMLTimeElement>('time[data-relativa]')) {
+    const segundos = (new Date(tiempo.dateTime).getTime() - Date.now()) / 1000;
+    if (!Number.isFinite(segundos)) continue;
+    const [unidad, valor] = unidades.find(([, valor]) => Math.abs(segundos) >= valor) ?? ['minute', 60];
+    const texto = relativa.format(Math.round(segundos / valor), unidad);
+    tiempo.title = tiempo.textContent ?? '';
+    tiempo.textContent = texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+</script>
+
+<style>
+  .conversacion { display: flex; flex-direction: column; gap: 24px; }
+
+  .conversacion__encabezado { display: flex; align-items: center; gap: 12px; }
+  h2 { margin: 0; color: var(--titulo); font: var(--texto-h2); letter-spacing: var(--tracking-h2); }
+  .cantidad {
+    padding: 2px 10px;
+    border-radius: var(--radio-pildora);
+    background: var(--arena-100);
+    color: var(--texto-suave);
+    font: var(--texto-etiqueta);
+  }
+
+  .vacia { margin: 0; color: var(--texto-suave); font: var(--texto-cuerpo); }
+
+  .comentarios,
+  .respuestas { display: flex; flex-direction: column; gap: 24px; margin: 0; padding: 0; list-style: none; }
+  .respuestas { margin-top: 24px; padding-left: 60px; }
+
+  .comentario { display: flex; align-items: flex-start; gap: 16px; }
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font: var(--texto-etiqueta);
+  }
+  .avatar--ruca-raqui { background: var(--arena-100); color: var(--terracota-900); }
+  .avatar--monte-verde { background: var(--verde-100); color: var(--verde-900); }
+
+  .comentario__contenido { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+  .comentario__autor { margin: 0; color: var(--texto-suave); font: var(--texto-meta); }
+  .comentario__autor strong { color: var(--texto); font: var(--texto-control); }
+  .comentario__texto { margin: 0; color: var(--texto); font: var(--texto-cuerpo); }
+
+  .participar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
+  .participar :global(.participar__candado) { width: 18px; height: 18px; }
+  .participar .boton :global(svg) { width: 20px; height: 20px; }
+
+  @media (max-width: 40rem) {
+    .respuestas { padding-left: 28px; }
+    .comentario { gap: 12px; }
+    .avatar { width: 40px; height: 40px; }
+  }
+</style>
