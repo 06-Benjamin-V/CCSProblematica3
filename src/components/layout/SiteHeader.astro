@@ -15,12 +15,14 @@ interface Props {
 
 const { clara = false } = Astro.props;
 
-// Sección y enlace de la página actual; una sección con submenú queda marcada
-// cuando la página es una de sus opciones (por ejemplo, la de una escuela).
+// Sección y enlace de la página actual. Una sección queda marcada cuando la
+// página es una de sus opciones (la de una escuela) o está dentro de ella (un
+// artículo bajo /publicaciones/); en ese caso el enlace lleva aria-current="true".
 const sinBarraFinal = (ruta: string) => ruta.replace(/(.)\/$/, '$1');
 const ruta = sinBarraFinal(Astro.url.pathname);
 const esActual = (href?: string) => href !== undefined && sinBarraFinal(href) === ruta;
-const actual = secciones.find(seccion => esActual(seccion.href) || seccion.submenu?.some(enlace => esActual(enlace.href)))?.id;
+const estaDentro = (href?: string) => href !== undefined && href !== '/' && ruta.startsWith(`${sinBarraFinal(href)}/`);
+const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(seccion.href) || seccion.submenu?.some(enlace => esActual(enlace.href)))?.id;
 ---
 <header class="cabecera" data-cabecera data-clara={clara ? '' : undefined}>
   <div class="cabecera__fondo">
@@ -48,7 +50,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || seccion.subme
             </li>
           ) : (
             <li>
-              <a class="nav__item" href={seccion.href} aria-current={seccion.id === actual ? 'page' : undefined}>{seccion.etiqueta}</a>
+              <a class="nav__item" href={seccion.href} aria-current={esActual(seccion.href) ? 'page' : seccion.id === actual ? 'true' : undefined}>{seccion.etiqueta}</a>
             </li>
           ))}
         </ul>
@@ -61,7 +63,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || seccion.subme
           aria-label="Buscar contenidos"
           aria-expanded="false"
           aria-controls="busqueda-consulta"
-          aria-keyshortcuts="/"
+          aria-keyshortcuts='/'
         ><SearchIcon aria-hidden="true" /></button>
         <input
           id="busqueda-consulta"
@@ -110,7 +112,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || seccion.subme
         </li>
       ) : (
         <li>
-          <a class="menu__item" href={seccion.href} aria-current={seccion.id === actual ? 'page' : undefined}>{seccion.etiqueta}</a>
+          <a class="menu__item" href={seccion.href} aria-current={esActual(seccion.href) ? 'page' : seccion.id === actual ? 'true' : undefined}>{seccion.etiqueta}</a>
         </li>
       ))}
     </ul>
