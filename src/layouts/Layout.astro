@@ -1,16 +1,20 @@
 ---
 import '@/styles/global.css';
 import ReadingPreferences from '@/components/layout/ReadingPreferences.astro';
+import SiteHeader from '@/components/layout/SiteHeader.astro';
 import Scrollbar from '@/components/layout/Scrollbar.astro';
 
 interface Props {
   title?: string;
   description?: string;
+  /** La portada pone la cabecera sobre su fotografía; las demás páginas dejan su espacio. */
+  header?: 'over-image' | 'default';
 }
 
 const {
   title = 'Trafkintu Kimün',
   description = 'Intercambio recíproco de saberes entre comunidades escolares.',
+  header = 'default',
 } = Astro.props;
 ---
 
@@ -39,7 +43,16 @@ const {
 	<body>
 		<Scrollbar viewport />
 		<a class="skip-link" href="#contenido">Saltar al contenido</a>
+		<SiteHeader />
+		{header === 'default' && <div class="espacio-cabecera" aria-hidden="true"></div>}
 		<slot />
 		<ReadingPreferences />
 	</body>
 </html>
+
+<style>
+	.espacio-cabecera { height: 96px; }
+	@media (max-width: 79.999rem) {
+		.espacio-cabecera { height: 64px; }
+	}
+</style>

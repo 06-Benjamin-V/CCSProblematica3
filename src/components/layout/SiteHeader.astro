@@ -1,68 +1,471 @@
 ---
+import { Image } from 'astro:assets';
+import bandurria from '@/assets/marca/bandurria.webp';
+import ChevronIcon from '@/components/icons/ChevronIcon.svg';
+import CloseIcon from '@/components/icons/CloseIcon.svg';
 import MenuIcon from '@/components/icons/MenuIcon.svg';
-import SiteNav from './SiteNav.astro';
-import Scrollbar from './Scrollbar.astro';
-import SearchField from '@/components/SearchField.astro';
-import Button from '@/components/Button.astro';
-import SearchIcon from '../icons/SearchIcon.svg';
-import UserIcon from '../icons/UserIcon.svg';
+import SearchIcon from '@/components/icons/SearchIcon.svg';
+import TextSizeIcon from '@/components/icons/TextSizeIcon.svg';
+import { rutas, secciones } from '@/lib/rutas';
+
+const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
 ---
-<header class="site-header">
-  <a class="brand" href="/"><img src="/media/icon/LogoBandurria-ajustado.webp" alt="" /> Trafkintu Kimün</a>
-  <Button class="menu-toggle" aria-expanded="false" aria-controls="site-menu"><MenuIcon aria-hidden="true" /> Menú</Button>
-  <Scrollbar id="site-menu" tone="dark">
-    <SiteNav />
-    <div class="header-tools">
-      <div class="header-search">
-        <Button iconOnly class="search-trigger" type="button" aria-label="Buscar contenidos" aria-expanded="false" aria-controls="header-search-form"><SearchIcon aria-hidden="true" /></Button>
-        <form id="header-search-form" action="/buscar/" role="search" inert>
-          <SearchField name="q"  aria-label="Buscar contenidos" placeholder="Buscar contenidos…" />
-        </form>
-      </div>
-      <Button id="abrir-acceso"><UserIcon aria-hidden="true" /> Encargados</Button>
-    </div>
-  </Scrollbar>
+<header class="cabecera" data-cabecera>
+  <div class="barra">
+    <a class="marca" href={rutas.inicio}>
+      <Image src={bandurria} alt="" width={34} height={34} densities={[1, 2]} loading="eager" />
+      <span>Trafkintu Kimün</span>
+    </a>
+
+    <nav class="nav" aria-label="Principal">
+      <ul class="nav__lista">
+        {secciones.map(seccion => seccion.submenu ? (
+          <li class="nav__grupo">
+            <button
+              type="button"
+              class="nav__item"
+              aria-expanded="false"
+              aria-controls={`submenu-${seccion.id}`}
+              data-submenu
+            >{seccion.etiqueta}<ChevronIcon class="nav__flecha" aria-hidden="true" /></button>
+            <ul id={`submenu-${seccion.id}`} class="submenu" aria-label={seccion.etiqueta} hidden>
+              {seccion.submenu.map(enlace => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+            </ul>
+          </li>
+        ) : (
+          <li>
+            <a class="nav__item" href={seccion.href} aria-current={seccion.id === actual ? 'page' : undefined}>{seccion.etiqueta}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <form class="busqueda" action={rutas.buscar} role="search" data-busqueda>
+      <button
+        type="button"
+        class="busqueda__boton"
+        aria-label="Buscar contenidos"
+        aria-expanded="false"
+        aria-controls="busqueda-consulta"
+        aria-keyshortcuts="/"
+      ><SearchIcon aria-hidden="true" /></button>
+      <input
+        id="busqueda-consulta"
+        name="q"
+        type="search"
+        placeholder="Buscar contenidos…"
+        aria-label="Buscar contenidos"
+        autocomplete="off"
+        inert
+      />
+    </form>
+
+    <a class="vidrio" href={rutas.buscar} aria-label="Buscar contenidos"><SearchIcon aria-hidden="true" /></a>
+    <button type="button" class="vidrio" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="menu-movil" data-abrir-menu>
+      <MenuIcon aria-hidden="true" />
+    </button>
+  </div>
 </header>
-<dialog id="acceso-escolar" aria-labelledby="titulo-acceso">
-  <h2 id="titulo-acceso">Acceso para encargados</h2>
-  <p>El acceso escolar estará disponible al conectar las cuentas de las escuelas.</p>
-  <form method="dialog"><Button type="submit" autofocus>Cerrar</Button></form>
+
+<dialog id="menu-movil" class="menu" aria-label="Menú">
+  <div class="menu__barra">
+    <a class="marca marca--menu" href={rutas.inicio}>
+      <Image src={bandurria} alt="" width={34} height={34} densities={[1, 2]} />
+      <span>Trafkintu Kimün</span>
+    </a>
+    <form method="dialog">
+      <button class="menu__cerrar" aria-label="Cerrar menú"><CloseIcon aria-hidden="true" /></button>
+    </form>
+  </div>
+  <nav aria-label="Principal">
+    <ul class="menu__lista">
+      {secciones.map(seccion => seccion.submenu ? (
+        <li>
+          <span class="menu__item" id={`menu-${seccion.id}`}>{seccion.etiqueta}</span>
+          <ul class="menu__submenu" aria-labelledby={`menu-${seccion.id}`}>
+            {seccion.submenu.map(enlace => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+          </ul>
+        </li>
+      ) : (
+        <li>
+          <a class="menu__item" href={seccion.href} aria-current={seccion.id === actual ? 'page' : undefined}>{seccion.etiqueta}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="menu__pie">
+    <button type="button" class="menu__preferencias" data-abrir-preferencias>
+      <TextSizeIcon aria-hidden="true" width="20" height="20" />
+      Preferencias de lectura
+    </button>
+  </div>
 </dialog>
+
 <script>
-const search = document.querySelector<HTMLElement>('.header-search')!;
-const trigger = search.querySelector('button')!;
-const form = search.querySelector('form')!;
-function showSearch(open: boolean) {
-  trigger.setAttribute('aria-expanded', String(open));
-  form.inert = !open;
-}
-search.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') showSearch(true); });
-search.addEventListener('pointerleave', () => { if (!search.matches(':focus-within')) showSearch(false); });
-trigger.addEventListener('click', () => { showSearch(true); form.querySelector('input')?.focus(); });
-search.addEventListener('focusout', event => {
-  if (!(event.relatedTarget instanceof Node && search.contains(event.relatedTarget))) showSearch(false);
-});
-search.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && !form.inert) { event.stopPropagation(); trigger.focus(); showSearch(false); }
-});
-const acceso = document.querySelector<HTMLDialogElement>('#acceso-escolar');
-const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
-const header = toggle.closest('header')!;
-function closeMenu() { toggle.setAttribute('aria-expanded', 'false'); showSearch(false); }
-toggle.addEventListener('click', () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true')));
-header.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-document.addEventListener('click', event => {
-  if (event.target instanceof Node && !header.contains(event.target)) closeMenu();
-});
-document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-    closeMenu();
-    toggle.focus();
+  const cabecera = document.querySelector<HTMLElement>('[data-cabecera]')!;
+  const botonesSubmenu = [...cabecera.querySelectorAll<HTMLButtonElement>('[data-submenu]')];
+  const busqueda = cabecera.querySelector<HTMLFormElement>('[data-busqueda]')!;
+  const botonBusqueda = busqueda.querySelector('button')!;
+  const consulta = busqueda.querySelector('input')!;
+  const menu = document.querySelector<HTMLDialogElement>('#menu-movil')!;
+  const escritorio = matchMedia('(min-width: 80rem)');
+
+  function mostrarSubmenu(boton: HTMLButtonElement, abierto: boolean) {
+    boton.setAttribute('aria-expanded', String(abierto));
+    document.getElementById(boton.getAttribute('aria-controls')!)!.hidden = !abierto;
   }
-});
-acceso?.addEventListener('close', () => {
-  if (toggle.offsetWidth) { closeMenu(); toggle.focus(); }
-});
-window.matchMedia('(max-width: 64rem)').addEventListener('change', closeMenu);
-document.querySelector('#abrir-acceso')?.addEventListener('click', () => acceso?.showModal());
+
+  function cerrarSubmenus(excepto?: HTMLButtonElement) {
+    for (const boton of botonesSubmenu) if (boton !== excepto) mostrarSubmenu(boton, false);
+  }
+
+  function mostrarBusqueda(abierta: boolean) {
+    botonBusqueda.setAttribute('aria-expanded', String(abierta));
+    consulta.inert = !abierta;
+    if (abierta) {
+      cerrarSubmenus();
+      consulta.focus();
+    }
+  }
+
+  for (const boton of botonesSubmenu) {
+    const grupo = boton.parentElement!;
+    grupo.addEventListener('focusout', evento => {
+      if (!(evento.relatedTarget instanceof Node && grupo.contains(evento.relatedTarget))) mostrarSubmenu(boton, false);
+    });
+    boton.addEventListener('click', () => {
+      const abrir = boton.getAttribute('aria-expanded') !== 'true';
+      cerrarSubmenus(boton);
+      mostrarSubmenu(boton, abrir);
+      if (abrir) mostrarBusqueda(false);
+    });
+  }
+
+  botonBusqueda.addEventListener('click', () => {
+    if (consulta.inert) mostrarBusqueda(true);
+    else if (consulta.value.trim()) busqueda.requestSubmit();
+    else mostrarBusqueda(false);
+  });
+
+  busqueda.addEventListener('focusout', evento => {
+    const destino = evento.relatedTarget;
+    if (!(destino instanceof Node && busqueda.contains(destino)) && !consulta.value) mostrarBusqueda(false);
+  });
+
+  document.addEventListener('click', evento => {
+    if (!(evento.target instanceof Node && cabecera.contains(evento.target))) cerrarSubmenus();
+  });
+
+  document.addEventListener('keydown', evento => {
+    if (evento.key === 'Escape') {
+      const abierto = botonesSubmenu.find(boton => boton.getAttribute('aria-expanded') === 'true');
+      if (abierto) {
+        cerrarSubmenus();
+        abierto.focus();
+      } else if (!consulta.inert) {
+        consulta.value = '';
+        mostrarBusqueda(false);
+        botonBusqueda.focus();
+      }
+      return;
+    }
+    const escribiendo = evento.target instanceof HTMLElement
+      && evento.target.closest('input, textarea, select, [contenteditable="true"]');
+    if (evento.key === '/' && !escribiendo && !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
+      evento.preventDefault();
+      if (escritorio.matches) mostrarBusqueda(true);
+      else location.assign(busqueda.action);
+    }
+  });
+
+  cabecera.querySelector('[data-abrir-menu]')!.addEventListener('click', () => menu.showModal());
+  menu.addEventListener('click', evento => {
+    if ((evento.target as Element).closest('a, [data-abrir-preferencias]')) menu.close();
+  });
+  escritorio.addEventListener('change', () => {
+    menu.close();
+    cerrarSubmenus();
+  });
+
+  // Sobre la portada la barra móvil es transparente; al bajar gana fondo para leerse.
+  let pendiente = false;
+  const actualizarFondo = () => {
+    cabecera.toggleAttribute('data-solida', scrollY > 24);
+    pendiente = false;
+  };
+  addEventListener('scroll', () => {
+    if (!pendiente) {
+      pendiente = true;
+      requestAnimationFrame(actualizarFondo);
+    }
+  }, { passive: true });
+  actualizarFondo();
 </script>
+
+<style>
+  .cabecera {
+    position: fixed;
+    z-index: 10;
+    inset: 0 0 auto;
+    padding: 16px 40px;
+    color: #fff;
+    pointer-events: none;
+  }
+  .barra {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    height: 58px;
+    padding: 6px 6px 6px 16px;
+    border: 1px solid #ffffff2e;
+    border-radius: var(--radio-pildora);
+    background: #1917146b;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+  }
+  html[data-contraste="alto"] .barra { background: var(--tinta-950); border-color: #fff; }
+
+  .marca {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    justify-self: start;
+    margin-right: auto;
+    color: inherit;
+    font: var(--texto-tarjeta);
+    letter-spacing: -0.005em;
+    text-decoration: none;
+  }
+  .marca img { width: 34px; height: 34px; object-fit: contain; }
+
+  .nav__lista, .submenu, .menu__lista, .menu__submenu {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nav__lista { display: flex; align-items: center; gap: 2px; }
+  .nav__item {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: var(--radio-pildora);
+    background: transparent;
+    color: inherit;
+    font: var(--texto-pequeno);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .nav__item:hover { background: #ffffff1f; }
+  .nav__item[aria-current] { background: #ffffff33; font-weight: 600; }
+  .nav__item[aria-expanded="true"] { background: #ffffff33; }
+  .nav__flecha { width: 16px; height: 16px; margin-left: 4px; rotate: 90deg; transition: rotate 160ms ease; }
+  [aria-expanded="true"] > .nav__flecha { rotate: -90deg; }
+
+  /* Menú desplegable bajo la opción, con el mismo vidrio de la barra. */
+  .nav__grupo { position: relative; }
+  .submenu:not([hidden]) {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 100%;
+    padding: 6px;
+    border: 1px solid #ffffff2e;
+    border-radius: 20px;
+    background: #191714e6;
+    box-shadow: var(--elevacion-2);
+  }
+  .submenu a {
+    display: block;
+    padding: 10px 14px;
+    border-radius: var(--radio-s);
+    color: inherit;
+    font: var(--texto-pequeno);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .submenu a:hover { background: #ffffff1f; }
+
+  .busqueda {
+    display: flex;
+    flex: none;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-self: end;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    border-radius: var(--radio-pildora);
+    transition: width 220ms ease, background-color 220ms ease;
+  }
+  .busqueda:has([aria-expanded="true"]) {
+    width: 240px;
+    background: #ffffff29;
+    box-shadow: inset 0 0 0 1px #ffffff80;
+  }
+  .busqueda__boton {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .busqueda input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    height: 44px;
+    padding: 0 0 0 18px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: var(--texto-meta);
+    outline: none;
+    box-shadow: none;
+    opacity: 0;
+  }
+  .busqueda input:not([inert]) { opacity: 1; }
+  .busqueda input::placeholder { color: #ffffffd9; }
+  .busqueda input::-webkit-search-cancel-button { appearance: none; }
+  .busqueda:focus-within { box-shadow: inset 0 0 0 1px #ffffffa6; }
+
+  .vidrio {
+    display: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #ffffff59;
+    border-radius: 50%;
+    background: #ffffff2e;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  @media (max-width: 79.999rem) {
+    .cabecera { padding: 10px 16px; transition: background-color 200ms ease; }
+    .cabecera[data-solida] {
+      background: #191714e0;
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
+    .barra {
+      display: flex;
+      height: auto;
+      min-height: 44px;
+      gap: 8px;
+      padding: 0;
+      border: 0;
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .marca { font-size: 1.125rem; }
+    .nav, .busqueda { display: none; }
+    .vidrio { display: grid; }
+  }
+
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--superficie);
+    color: var(--texto);
+  }
+  .menu::backdrop { background: var(--superficie); }
+  .menu nav { display: block; }
+  .menu__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+  .marca--menu { color: var(--titulo); font-size: 1.125rem; }
+  .menu__cerrar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--piedra-200);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--texto);
+    cursor: pointer;
+  }
+  .menu__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 20px 20px;
+  }
+  .menu__item {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 16px;
+    border-radius: var(--radio-s);
+    color: var(--texto);
+    font: 600 1.1875rem / 1.2 var(--fuente);
+    text-decoration: none;
+  }
+  a.menu__item:hover { background: var(--arena-100); }
+  .menu__item[aria-current] { background: var(--arena-100); color: var(--titulo); }
+  .menu__submenu {
+    display: flex;
+    gap: 4px;
+    margin: 0 8px 8px;
+    padding: 4px;
+    border: 1px solid var(--arena-200);
+    border-radius: var(--radio-pildora);
+    background: var(--arena-150);
+  }
+  .menu__submenu li { flex: 1; min-width: 0; }
+  .menu__submenu a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: var(--radio-pildora);
+    color: var(--texto);
+    font: var(--texto-pequeno);
+    text-align: center;
+    text-decoration: none;
+  }
+  .menu__submenu a:hover { background: #ffffffb3; }
+  .menu__pie { padding: 16px 20px 20px; }
+  .menu__preferencias {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--titulo);
+    font: var(--texto-control);
+    cursor: pointer;
+  }
+  .menu__preferencias svg { color: var(--texto); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .busqueda, .cabecera { transition: none; }
+  }
+</style>

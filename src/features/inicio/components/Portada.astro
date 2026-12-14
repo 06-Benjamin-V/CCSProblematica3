@@ -4,7 +4,6 @@ import PauseIcon from '@/components/icons/PauseIcon.svg';
 import PlayIcon from '@/components/icons/PlayIcon.svg';
 import Button from '@/components/Button.astro';
 import ChevronIcon from '@/components/icons/ChevronIcon.svg';
-import SiteHeader from '@/components/layout/SiteHeader.astro';
 import ActionLink from '@/components/ActionLink.astro';
 import { presentacion } from '../data/contenidos';
 import LocationIcon from '@/components/icons/LocationIcon.svg';
@@ -22,7 +21,7 @@ const paisajes = [
   <div class="paisajes" aria-hidden="true">
     {paisajes.map((p, i) => <img class:list={[i === 0 && 'visible']} src={'/media/inicio/'+p.foto+'.webp'} alt="" fetchpriority={i === 0 ? 'high' : 'auto'} />)}
   </div>
-  <SiteHeader/><div class="wrap hero-content">
+  <div class="wrap hero-content">
   <div class="map-links">
     {mapas.map(({ nombre, href }) => (
       <a class="tag" {href} aria-label={`Ver Escuela ${nombre} en Google Maps`}>
