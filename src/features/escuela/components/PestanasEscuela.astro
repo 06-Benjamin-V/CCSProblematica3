@@ -1,5 +1,5 @@
 ---
-import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import ChevronIcon from '@/components/icons/ChevronIcon.svg';
 import type { Escuela, Territorio } from '@/data/publico/modelos';
 import { rutas } from '@/lib/rutas';
 
@@ -19,6 +19,11 @@ const pestanas = [
   { etiqueta: 'Territorio', href: rutas.territorio(territorio.nombre) },
   { etiqueta: 'Sobre la escuela', href: '#sobre-la-escuela' },
 ];
+
+const ordenes = [
+  { valor: 'recientes', etiqueta: 'Más recientes' },
+  { valor: 'antiguas', etiqueta: 'Más antiguas' },
+];
 ---
 <div class="pestanas">
   <nav aria-label={`Secciones de ${escuela.nombreCorto}`}>
@@ -35,15 +40,58 @@ const pestanas = [
   </nav>
 
   <!-- El orden se aplica con JavaScript (PublicacionesEscuela); sin él queda oculto. -->
+  <!-- Mismo desplegable de la cabecera, con los colores claros del menú. -->
   <div class="orden" hidden data-orden>
-    <label for="orden-publicaciones">Ordenar:</label>
-    <select id="orden-publicaciones">
-      <option value="recientes">Más recientes</option>
-      <option value="antiguas">Más antiguas</option>
-    </select>
-    <ArrowIcon class="orden__flecha" aria-hidden="true" />
+    <button type="button" class="orden__boton" aria-expanded="false" aria-controls="orden-opciones" data-orden-boton>
+      Ordenar: <span data-orden-etiqueta>{ordenes[0].etiqueta}</span>
+      <ChevronIcon class="orden__flecha" aria-hidden="true" />
+    </button>
+    <ul id="orden-opciones" class="orden__opciones" aria-label="Ordenar publicaciones" hidden>
+      {ordenes.map((orden, i) => (
+        <li>
+          <button type="button" data-valor={orden.valor} aria-pressed={i === 0 ? 'true' : 'false'}>{orden.etiqueta}</button>
+        </li>
+      ))}
+    </ul>
   </div>
 </div>
+
+<script>
+  const orden = document.querySelector<HTMLElement>('[data-orden]');
+  if (orden) {
+    const boton = orden.querySelector<HTMLButtonElement>('[data-orden-boton]')!;
+    const etiqueta = orden.querySelector<HTMLElement>('[data-orden-etiqueta]')!;
+    const opciones = orden.querySelector<HTMLUListElement>('.orden__opciones')!;
+
+    const abrir = (abierto: boolean) => {
+      boton.setAttribute('aria-expanded', String(abierto));
+      opciones.hidden = !abierto;
+    };
+
+    boton.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
+    for (const opcion of opciones.querySelectorAll<HTMLButtonElement>('[data-valor]')) {
+      opcion.addEventListener('click', () => {
+        for (const otra of opciones.querySelectorAll('[data-valor]')) otra.setAttribute('aria-pressed', String(otra === opcion));
+        etiqueta.textContent = opcion.textContent;
+        abrir(false);
+        boton.focus();
+        orden.dispatchEvent(new CustomEvent('orden:cambio', { detail: opcion.dataset.valor }));
+      });
+    }
+    orden.addEventListener('focusout', evento => {
+      if (!(evento.relatedTarget instanceof Node && orden.contains(evento.relatedTarget))) abrir(false);
+    });
+    document.addEventListener('click', evento => {
+      if (!(evento.target instanceof Node && orden.contains(evento.target))) abrir(false);
+    });
+    document.addEventListener('keydown', evento => {
+      if (evento.key === 'Escape' && boton.getAttribute('aria-expanded') === 'true') {
+        abrir(false);
+        boton.focus();
+      }
+    });
+  }
+</script>
 
 <style>
   .pestanas {
@@ -86,31 +134,60 @@ const pestanas = [
   }
   a[aria-current] .cantidad { background: var(--titulo); color: #fff; }
 
-  .orden {
-    position: relative;
-    display: flex;
-    flex: none;
+  .orden { position: relative; flex: none; }
+  .orden[hidden] { display: none; }
+  .orden__boton {
+    display: inline-flex;
     align-items: center;
     gap: 4px;
+    min-height: 44px;
+    padding: 0 12px 0 16px;
+    border: 0;
+    border-radius: var(--radio-pildora);
+    background: transparent;
     color: var(--texto);
     font: var(--texto-pequeno);
-  }
-  .orden[hidden] { display: none; }
-  select {
-    min-height: 44px;
-    padding: 0 26px 0 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    appearance: none;
+    white-space: nowrap;
     cursor: pointer;
   }
-  .orden :global(.orden__flecha) {
+  .orden__boton:hover, .orden__boton[aria-expanded="true"] { background: var(--arena-100); }
+  .orden :global(.orden__flecha) { width: 16px; height: 16px; margin-left: 4px; rotate: 90deg; transition: rotate 160ms ease; }
+  [aria-expanded="true"] > :global(.orden__flecha) { rotate: -90deg; }
+
+  .orden__opciones { margin: 0; padding: 0; list-style: none; }
+  .orden__opciones:not([hidden]) {
     position: absolute;
+    z-index: 5;
+    top: calc(100% + 8px);
     right: 0;
-    rotate: 90deg;
-    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 100%;
+    padding: 6px;
+    border: 1px solid var(--arena-200);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--elevacion-2);
+  }
+  .orden__opciones button {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: var(--radio-s);
+    background: transparent;
+    color: var(--texto);
+    font: var(--texto-pequeno);
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .orden__opciones button:hover { background: var(--arena-100); }
+  .orden__opciones [aria-pressed="true"] { background: var(--arena-100); color: var(--titulo); font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orden :global(.orden__flecha) { transition: none; }
   }
 
   @media (max-width: 40rem) {

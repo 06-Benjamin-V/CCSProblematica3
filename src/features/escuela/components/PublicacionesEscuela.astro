@@ -49,7 +49,6 @@ const { escuela, publicaciones } = Astro.props;
     const anterior = paginacion.querySelector<HTMLButtonElement>('[data-anterior]')!;
     const siguiente = paginacion.querySelector<HTMLButtonElement>('[data-siguiente]')!;
     const orden = document.querySelector<HTMLElement>('[data-orden]');
-    const selector = orden?.querySelector('select');
 
     const total = Math.ceil(items.length / POR_PAGINA);
     let actual = 1;
@@ -89,10 +88,10 @@ const { escuela, publicaciones } = Astro.props;
       paginacion.hidden = false;
     }
 
-    if (orden && selector && items.length > 1) {
+    if (orden && items.length > 1) {
       orden.hidden = false;
-      selector.addEventListener('change', () => {
-        const signo = selector.value === 'antiguas' ? 1 : -1;
+      orden.addEventListener('orden:cambio', evento => {
+        const signo = (evento as CustomEvent<string>).detail === 'antiguas' ? 1 : -1;
         items
           .toSorted((a, b) => signo * a.dataset.fecha!.localeCompare(b.dataset.fecha!))
           .forEach(item => grilla.append(item));
