@@ -1,1 +1,187 @@
-<footer><div class="wrap foot-grid"><div><a class="brand" href="/"><img src="/media/icon/LogoBandurria-ajustado.webp" alt="" /> Trafkintu Kimün</a><p>Intercambio recíproco de saberes entre la Escuela Reducción Monte Verde y la Escuela Ruca Raqui.</p></div><div><strong>Explorar</strong><a href="/#publicaciones">Publicaciones</a><a href="/#poemas">Poemas</a><a href="/#galeria">Galería</a></div><div><strong>Escuelas</strong><a href="/contenido/monte-verde/">Monte Verde</a><a href="/contenido/ruca-raqui/">Ruca Raqui</a></div></div><small class="wrap">© 2026 Trafkintu Kimün · Comunidades escolares</small></footer>
+---
+import { Image } from 'astro:assets';
+import bandurria from '@/assets/marca/bandurria.webp';
+import Button from '@/components/Button.astro';
+import LockIcon from '@/components/icons/LockIcon.svg';
+import { rutas } from '@/lib/rutas';
+
+// Sin href, el elemento se muestra como texto hasta que exista su página.
+interface Elemento {
+  etiqueta: string;
+  href?: string;
+  preferencias?: boolean;
+}
+
+const columnas: { titulo: string; elementos: Elemento[] }[] = [
+  {
+    titulo: 'Explorar',
+    elementos: [
+      { etiqueta: 'Escuelas', href: rutas.escuelas },
+      { etiqueta: 'Publicaciones', href: rutas.publicaciones },
+      { etiqueta: 'Galería', href: rutas.galeria },
+      { etiqueta: 'Poemas', href: rutas.poemas },
+      { etiqueta: 'Territorio' },
+    ],
+  },
+  {
+    titulo: 'Escuelas',
+    elementos: [
+      { etiqueta: 'Monte Verde · Temuco', href: rutas.escuela('monte-verde') },
+      { etiqueta: 'Ruca Raqui · Isla Huapi', href: rutas.escuela('ruca-raqui') },
+      { etiqueta: 'Contacto institucional' },
+    ],
+  },
+  {
+    titulo: 'Accesibilidad',
+    elementos: [
+      { etiqueta: 'Preferencias de lectura', preferencias: true },
+      { etiqueta: 'Declaración de accesibilidad' },
+      { etiqueta: 'Acuerdo de convivencia' },
+      { etiqueta: 'Privacidad' },
+    ],
+  },
+];
+---
+<footer class="pie">
+  <div class="pie__columnas">
+    <div class="pie__marca">
+      <p class="pie__nombre"><Image src={bandurria} alt="" width={34} height={34} densities={[1, 2]} />Trafkintu Kimün</p>
+      <p>Intercambio recíproco de saberes entre la Escuela Reducción Monte Verde y la Escuela Ruca Raqui. Un espacio educativo y cultural sin fines comerciales.</p>
+    </div>
+    {columnas.map(columna => (
+      <nav class="pie__columna" aria-label={columna.titulo}>
+        <p class="pie__titulo">{columna.titulo}</p>
+        <ul>
+          {columna.elementos.map(({ etiqueta, href, preferencias }) => (
+            <li>
+              {preferencias
+                ? <button type="button" class="pie__enlace" data-abrir-preferencias>{etiqueta}</button>
+                : href
+                  ? <a class="pie__enlace" {href}>{etiqueta}</a>
+                  : <span class="pie__pendiente">{etiqueta}</span>}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <div class="pie__base">
+    <small>© 2026 Trafkintu Kimün · Contenidos de cada comunidad escolar</small>
+    <button type="button" class="pie__acceso" aria-haspopup="dialog" aria-controls="acceso-encargados" data-abrir-acceso>
+      <LockIcon aria-hidden="true" /> Acceso para encargados
+    </button>
+  </div>
+</footer>
+
+<dialog id="acceso-encargados" class="aviso" aria-labelledby="acceso-titulo">
+  <h2 id="acceso-titulo">Acceso para encargados</h2>
+  <p>El acceso para encargados estará disponible cuando se conecten las cuentas de las escuelas.</p>
+  <form method="dialog"><Button variant="primary" type="submit" autofocus>Entendido</Button></form>
+</dialog>
+
+<script>
+  const aviso = document.querySelector<HTMLDialogElement>('#acceso-encargados')!;
+  document.querySelector('[data-abrir-acceso]')!.addEventListener('click', () => aviso.showModal());
+  aviso.addEventListener('click', evento => {
+    if (evento.target === aviso) aviso.close();
+  });
+</script>
+
+<style>
+  .pie {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    padding: 80px var(--margen-pagina) 40px;
+    background: var(--tinta-950);
+    color: #fff;
+  }
+  .pie__columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: 40px;
+  }
+  .pie__marca p:not(.pie__nombre) {
+    max-width: 380px;
+    margin: 16px 0 0;
+    color: var(--arena-200);
+    font: var(--texto-pequeno);
+  }
+  .pie__nombre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font: 600 1.5rem / 1.3 var(--fuente);
+    letter-spacing: -0.01em;
+  }
+  .pie__nombre img { width: 34px; height: 34px; }
+  .pie__columna { display: block; }
+  .pie__titulo { margin: 0 0 16px; color: var(--arena-200); font: var(--texto-etiqueta); }
+  .pie ul { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .pie__enlace, .pie__pendiente { font: var(--texto-pequeno); }
+  .pie__enlace {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .pie__enlace:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .pie__pendiente { color: #ffffffa6; }
+  .pie__base {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid #ffffff24;
+    font: var(--texto-meta);
+  }
+  /* Deja libre la esquina del botón flotante de accesibilidad. */
+  @media (min-width: 40.001rem) {
+    .pie__base { padding-right: 96px; }
+  }
+  .pie__base small { font: inherit; color: var(--arena-200); }
+  .pie__acceso {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: var(--texto-meta);
+    cursor: pointer;
+  }
+  .pie__acceso:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+  .aviso {
+    width: min(100% - 40px, 440px);
+    padding: 32px;
+    border: 0;
+    border-radius: var(--radio-l);
+    background: var(--superficie);
+    color: var(--texto);
+    box-shadow: var(--elevacion-3);
+  }
+  .aviso::backdrop { background: #19171499; }
+  .aviso h2 { margin: 0; color: var(--titulo); font: var(--texto-h3); letter-spacing: -0.01em; }
+  .aviso p { margin: 12px 0 24px; color: var(--texto-suave); font: var(--texto-pequeno); }
+  .aviso form { display: flex; justify-content: flex-end; }
+
+  @media (max-width: 64rem) {
+    .pie__columnas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pie__marca { grid-column: 1 / -1; }
+  }
+  @media (max-width: 40rem) {
+    .pie { gap: 40px; padding-top: 56px; padding-bottom: 104px; }
+    .pie__columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+    .pie__columna:last-child { grid-column: 1 / -1; }
+    .pie__base { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  }
+</style>

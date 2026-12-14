@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import ReadingPreferences from '@/components/layout/ReadingPreferences.astro';
+import SiteFooter from '@/components/layout/SiteFooter.astro';
 import SiteHeader from '@/components/layout/SiteHeader.astro';
 import Scrollbar from '@/components/layout/Scrollbar.astro';
 
@@ -46,6 +47,7 @@ const {
 		<SiteHeader />
 		{header === 'default' && <div class="espacio-cabecera" aria-hidden="true"></div>}
 		<slot />
+		<SiteFooter />
 		<ReadingPreferences />
 	</body>
 </html>

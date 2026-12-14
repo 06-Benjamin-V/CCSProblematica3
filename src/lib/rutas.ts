@@ -19,6 +19,7 @@ const buscar = (parametros: Record<string, string>) => `/buscar/?${new URLSearch
 
 export const rutas = {
   inicio: '/',
+  escuelas: '/#escuelas',
   buscar: '/buscar/',
   escuela: (id: string) => `/contenido/${id}/`,
   contenido: (id: string) => `/contenido/${id}/`,

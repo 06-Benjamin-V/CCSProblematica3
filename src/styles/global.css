@@ -87,7 +87,7 @@ nav a:hover { text-decoration: underline; }
 .block:last-child { padding-bottom: clamp(3rem, 7vw, 7.5rem); }
 h2 { font-size: clamp(1.65rem, 2.65vw, 2.6rem); color: var(--accent); letter-spacing: -.04em; }
 h3 { line-height: 1.15; }
-.schools, .news, .gallery, .foot-grid { display: grid; gap: 1.4rem; }
+.schools, .news, .gallery { display: grid; gap: 1.4rem; }
 .schools { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 2rem; }
 .foto-card { display: grid; align-items: end; overflow: hidden; border-radius: 1.5rem; color: white; background: #25231e; position: relative; isolation: isolate; text-decoration: none; }
 .foto-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
@@ -108,7 +108,7 @@ h3 { line-height: 1.15; }
 .news-row { display: flex; align-items: center; gap: 1rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #cec6bd; }
 .news-row img { width: 25%; aspect-ratio: 1; border-radius: 1rem; object-fit: cover; }
 .news-row h3 { margin-top: .4rem; }
-.poemas, footer { background: #1a1715; color: white; }
+.poemas { background: #1a1715; color: white; }
 .poemas { padding-block: clamp(3rem,7vw,7rem); }
 .poemas h2 { color: white; }
 .rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(80%, 25rem); gap: 20px; overflow-x: auto; padding: .4rem .3rem 1rem; scroll-snap-type: x proximity; }
@@ -117,10 +117,6 @@ h3 { line-height: 1.15; }
 .versos { white-space: pre-line; }
 .gallery { grid-template-rows: repeat(2,clamp(11rem,17vw,17rem)); }
 .gallery > :first-child { grid-row: span 2; }
-footer { padding-block: 4rem 2rem; }
-.foot-grid { grid-template-columns: 2fr repeat(2,1fr); }
-footer a { display: block; margin-block: .6rem; }
-footer small { display: block; border-top: 1px solid #625a54; padding-top: 1.5rem; margin-top: 2rem; }
 .detail { max-width: 55rem; padding-block: 4rem; }
 .detail h1 { margin-block: 2rem; }
 .detail input { display: block; padding: .8rem; width: 100%; margin-top: 1rem; }
@@ -130,11 +126,9 @@ footer small { display: block; border-top: 1px solid #625a54; padding-top: 1.5re
   .schools, .news, .gallery { grid-template-columns: 1fr; }
   .gallery { grid-template-rows: none; }
   .gallery > .foto-card { grid-row: auto; min-height: 15rem; }
-  .foot-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 420px) {
   .wrap { width: 91%; }
-  .foot-grid { grid-template-columns: 1fr; }
   .hero h1 { font-size: 2.8rem; }
 }
 @media (max-width: 64rem) {
