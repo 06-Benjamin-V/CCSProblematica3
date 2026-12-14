@@ -1,0 +1,50 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { listarEscuelas, listarPublicaciones, listarTerritorios } from '@/data/publico/consultas';
+import LateralEscuela from '@/features/escuela/components/LateralEscuela.astro';
+import PestanasEscuela from '@/features/escuela/components/PestanasEscuela.astro';
+import PortadaEscuela from '@/features/escuela/components/PortadaEscuela.astro';
+import PublicacionesEscuela from '@/features/escuela/components/PublicacionesEscuela.astro';
+
+const ID = 'monte-verde';
+
+const [escuelas, territorios, publicaciones] = await Promise.all([
+  listarEscuelas(),
+  listarTerritorios(),
+  listarPublicaciones({ escuelaId: ID }),
+]);
+const escuela = escuelas.find(item => item.id === ID)!;
+const otra = escuelas.find(item => item.id !== ID);
+const territorio = territorios.find(item => item.id === escuela.territorioId)!;
+---
+<Layout title={`${escuela.titulo} · Trafkintu Kimün`} description={escuela.presentacion} header="over-image">
+  <main id="contenido" tabindex="-1">
+    <PortadaEscuela {escuela} {territorio} />
+    <PestanasEscuela {escuela} {territorio} />
+    <div class="cuerpo">
+      <PublicacionesEscuela {escuela} {publicaciones} />
+      <LateralEscuela {escuela} {otra} />
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .cuerpo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+    gap: 64px;
+    max-width: calc(var(--ancho-max) + 2 * var(--margen-pagina));
+    margin-inline: auto;
+    padding: 64px var(--margen-pagina) 96px;
+  }
+  main:focus { outline: none; }
+  :global(html[data-lectura="true"]) .cuerpo { grid-template-columns: 1fr; }
+
+  @media (max-width: 64rem) {
+    .cuerpo { grid-template-columns: 1fr; gap: 48px; }
+  }
+  @media (max-width: 40rem) {
+    .cuerpo { gap: 32px; padding: 24px 20px 56px; }
+  }
+</style>
