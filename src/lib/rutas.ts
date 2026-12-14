@@ -23,7 +23,7 @@ export const rutas = {
   buscar: '/buscar/',
   escuela: (id: string) => `/escuelas/${id}/`,
   contenido: (id: string) => `/contenido/${id}/`,
-  publicaciones: buscar({ tipo: 'publicaciones' }),
+  publicaciones: '/publicaciones/',
   galeria: buscar({ tipo: 'albumes' }),
   poemas: buscar({ tipo: 'poemas' }),
   territorio: (nombre: string) => buscar({ q: nombre }),

@@ -50,10 +50,13 @@ export interface Escuela extends FichaPublica {
   };
 }
 
+export const categoriasPublicacion = ['Experiencias', 'Cultura', 'Biodiversidad', 'Huerta', 'Salidas'] as const;
+export type CategoriaPublicacion = (typeof categoriasPublicacion)[number];
+
 export interface Publicacion extends FichaPublica {
   readonly tipo: 'publicaciones';
   readonly escuelaId: EscuelaId;
-  readonly categoria: 'Experiencias' | 'Cultura' | 'Biodiversidad' | 'Huerta' | 'Salidas';
+  readonly categoria: CategoriaPublicacion;
   /** Fecha de publicación en formato ISO (AAAA-MM-DD). */
   readonly fecha: string;
   readonly foto: Foto;

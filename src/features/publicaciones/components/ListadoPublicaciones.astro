@@ -1,0 +1,212 @@
+---
+import Paginacion from '@/components/Paginacion.astro';
+import PublicationCard from '@/components/PublicationCard.astro';
+import SearchBar from '@/components/SearchBar.astro';
+import Selector from '@/components/Selector.astro';
+import DocumentIcon from '@/components/icons/DocumentIcon.svg';
+import { categoriasPublicacion, type Escuela, type Publicacion } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  escuelas: readonly Escuela[];
+  /** Publicaciones de ambas escuelas, de la más reciente a la más antigua. */
+  publicaciones: readonly Publicacion[];
+}
+
+const { escuelas, publicaciones } = Astro.props;
+
+const opcionesEscuela = [
+  { valor: 'ambas', etiqueta: 'ambas' },
+  ...escuelas.map(escuela => ({ valor: escuela.id, etiqueta: escuela.nombreCorto })),
+];
+const opcionesCategoria = [
+  { valor: 'todas', etiqueta: 'todas' },
+  ...categoriasPublicacion.map(categoria => ({ valor: categoria, etiqueta: categoria })),
+];
+
+const nombreEscuela = (id: string) => escuelas.find(escuela => escuela.id === id)?.titulo ?? '';
+const contar = (total: number) => `${total} ${total === 1 ? 'publicación' : 'publicaciones'}`;
+---
+<section class="listado" aria-label="Listado de publicaciones" data-listado>
+  <SearchBar
+    id="buscar-publicaciones"
+    label="Buscar publicaciones"
+    placeholder="Buscar por título, tema o palabra clave"
+    placeholderCorto="Buscar publicaciones"
+    action={rutas.publicaciones}
+  >
+    <Selector slot="filtros" id="filtro-escuela" etiqueta="Escuela" opciones={opcionesEscuela} variante="borde" alinear="inicio" data-filtro="escuela" />
+    <Selector slot="filtros" id="filtro-categoria" etiqueta="Categoría" opciones={opcionesCategoria} variante="borde" data-filtro="categoria" />
+  </SearchBar>
+
+  <p class="conteo" role="status" data-conteo>{contar(publicaciones.length)}</p>
+
+  <ul class="grilla" data-grilla>
+    {publicaciones.map(publicacion => (
+      <li
+        data-escuela={publicacion.escuelaId}
+        data-categoria={publicacion.categoria}
+        data-busqueda={[publicacion.titulo, publicacion.texto, publicacion.categoria, nombreEscuela(publicacion.escuelaId)].join(' ')}
+      >
+        <PublicationCard {publicacion} headingLevel={2} />
+      </li>
+    ))}
+  </ul>
+
+  <div class="vacio" hidden={publicaciones.length > 0} data-vacio>
+    <span class="vacio__icono"><DocumentIcon aria-hidden="true" /></span>
+    <h2>No hay publicaciones con estos filtros</h2>
+    <p>Prueba con otra categoría o mira las publicaciones de ambas escuelas.</p>
+    <button type="button" class="boton boton--secondary" data-quitar>Quitar filtros</button>
+  </div>
+
+  <!-- Sin JavaScript se muestran todas; con él, de a 6 por página. -->
+  <Paginacion class="paginacion" label="Páginas de publicaciones" data-paginacion />
+</section>
+
+<script>
+  import { Paginacion } from '@/lib/paginacion';
+
+  // Búsqueda y filtros en el navegador sobre las tarjetas ya renderizadas.
+  // El estado se guarda en la URL (?q=&escuela=&categoria=) para poder compartirlo.
+  const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  const contar = (total: number) => `${total} ${total === 1 ? 'publicación' : 'publicaciones'}`;
+
+  const listado = document.querySelector<HTMLElement>('[data-listado]');
+  if (listado) {
+    const formulario = listado.querySelector<HTMLFormElement>('[data-barra-busqueda]')!;
+    const campo = formulario.querySelector<HTMLInputElement>('input[name="q"]')!;
+    const filtroEscuela = listado.querySelector<HTMLElement>('[data-filtro="escuela"]')!;
+    const filtroCategoria = listado.querySelector<HTMLElement>('[data-filtro="categoria"]')!;
+    const conteo = listado.querySelector<HTMLElement>('[data-conteo]')!;
+    const vacio = listado.querySelector<HTMLElement>('[data-vacio]')!;
+    const items = [...listado.querySelectorAll<HTMLLIElement>('[data-grilla] > li')];
+    const paginacion = new Paginacion(listado.querySelector<HTMLElement>('[data-paginacion]')!, { porPagina: 6, ancla: listado });
+
+    const estado = { q: '', escuela: 'ambas', categoria: 'todas' };
+
+    const aplicar = () => {
+      const palabras = normalizar(estado.q).split(/\s+/).filter(Boolean);
+      const visibles = items.filter(item => {
+        const coincide =
+          (estado.escuela === 'ambas' || item.dataset.escuela === estado.escuela) &&
+          (estado.categoria === 'todas' || item.dataset.categoria === estado.categoria) &&
+          palabras.every(palabra => normalizar(item.dataset.busqueda ?? '').includes(palabra));
+        item.hidden = !coincide;
+        return coincide;
+      });
+      conteo.textContent = contar(visibles.length);
+      vacio.hidden = visibles.length > 0;
+      paginacion.actualizar(visibles);
+
+      const url = new URL(location.href);
+      for (const [clave, valor, defecto] of [['q', estado.q.trim(), ''], ['escuela', estado.escuela, 'ambas'], ['categoria', estado.categoria, 'todas']]) {
+        if (valor === defecto) url.searchParams.delete(clave);
+        else url.searchParams.set(clave, valor);
+      }
+      history.replaceState(null, '', url);
+    };
+
+    const asignar = (selector: HTMLElement, valor: string) =>
+      selector.dispatchEvent(new CustomEvent('selector:asignar', { detail: valor }));
+
+    // Estado inicial desde la URL, ignorando valores que no existen.
+    const parametros = new URLSearchParams(location.search);
+    const valido = (selector: HTMLElement, valor: string | null) =>
+      valor !== null && selector.querySelector(`[data-valor="${CSS.escape(valor)}"]`) !== null;
+    estado.q = parametros.get('q') ?? '';
+    campo.value = estado.q;
+    if (valido(filtroEscuela, parametros.get('escuela'))) estado.escuela = parametros.get('escuela')!;
+    if (valido(filtroCategoria, parametros.get('categoria'))) estado.categoria = parametros.get('categoria')!;
+    asignar(filtroEscuela, estado.escuela);
+    asignar(filtroCategoria, estado.categoria);
+    aplicar();
+
+    formulario.addEventListener('submit', evento => {
+      evento.preventDefault();
+      estado.q = campo.value;
+      aplicar();
+    });
+    // Al vaciar el campo se vuelve a mostrar todo sin tener que pulsar «Buscar».
+    campo.addEventListener('input', () => {
+      if (campo.value === '' && estado.q !== '') {
+        estado.q = '';
+        aplicar();
+      }
+    });
+    filtroEscuela.addEventListener('selector:cambio', evento => {
+      estado.escuela = (evento as CustomEvent<string>).detail;
+      aplicar();
+    });
+    filtroCategoria.addEventListener('selector:cambio', evento => {
+      estado.categoria = (evento as CustomEvent<string>).detail;
+      aplicar();
+    });
+    vacio.querySelector('[data-quitar]')!.addEventListener('click', () => {
+      Object.assign(estado, { q: '', escuela: 'ambas', categoria: 'todas' });
+      campo.value = '';
+      asignar(filtroEscuela, 'ambas');
+      asignar(filtroCategoria, 'todas');
+      aplicar();
+      campo.focus();
+    });
+  }
+</script>
+
+<style>
+  .listado { scroll-margin-top: 120px; }
+
+  .conteo {
+    margin: 32px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--linea);
+    color: var(--texto-suave);
+    font: var(--texto-meta);
+  }
+
+  .grilla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 56px 32px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grilla > [hidden] { display: none; }
+  :global(html[data-lectura="true"]) .grilla { grid-template-columns: 1fr; }
+
+  .vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 64px 20px 32px;
+    text-align: center;
+  }
+  .vacio[hidden] { display: none; }
+  .vacio__icono {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--arena-100);
+    color: var(--texto-suave);
+  }
+  .vacio h2 { margin: 0; color: var(--titulo); font: 600 1.75rem / 1.25 var(--fuente); letter-spacing: -0.01em; text-wrap: balance; }
+  .vacio p { max-width: 32em; margin: 0 0 12px; color: var(--texto-suave); font: var(--texto-cuerpo); }
+
+  .listado :global(.paginacion) { margin-top: 56px; }
+
+  @media (max-width: 64rem) {
+    .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; }
+  }
+  @media (max-width: 40rem) {
+    .conteo { margin-top: 20px; }
+    .grilla { grid-template-columns: 1fr; gap: 32px; margin-top: 20px; }
+    .vacio { padding-top: 40px; }
+    .vacio h2 { font-size: 1.375rem; }
+    .listado :global(.paginacion) { margin-top: 32px; }
+  }
+</style>
