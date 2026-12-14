@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Photo from '@/components/Photo.astro';
 import PublicationCard from '@/components/PublicationCard.astro';
 import SchoolTag from '@/components/SchoolTag.astro';
+import ActionLink from '@/components/ActionLink.astro';
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import Layout from '@/layouts/Layout.astro';
 import { listarComentarios, listarEscuelas, listarPublicaciones } from '@/data/publico/consultas';
@@ -47,13 +48,9 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
     <div class="articulo">
       <div class="lectura">
         <header class="encabezado">
-          <nav aria-label="Ruta de navegación">
-            <ol class="migas">
-              <li><a href={rutas.inicio}>Inicio</a></li>
-              <li><a href={rutas.publicaciones}>Publicaciones</a></li>
-              <li><a href={`${rutas.publicaciones}?categoria=${encodeURIComponent(publicacion.categoria)}`}>{publicacion.categoria}</a></li>
-            </ol>
-          </nav>
+          <ActionLink class="volver" href={rutas.publicaciones} variant="ghost" data-volver>
+            <ArrowIcon class="back-arrow" aria-hidden="true" /> Volver a publicaciones
+          </ActionLink>
           <p class="procedencia">
             <SchoolTag escuela={escuela.id} label={escuela.titulo} />
             <span>{publicacion.categoria}</span>
@@ -109,6 +106,20 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
 </Layout>
 
 <script>
+  // «Volver» regresa al listado tal como se dejó (filtros y posición) si se
+  // llegó desde ahí; si no, el enlace lleva al listado completo.
+  const volver = document.querySelector<HTMLAnchorElement>('[data-volver]');
+  const anterior = document.referrer ? new URL(document.referrer) : null;
+  if (volver && anterior?.origin === location.origin && anterior.pathname === new URL(volver.href).pathname) {
+    volver.href = anterior.href;
+    volver.addEventListener('click', evento => {
+      if (history.length > 1) {
+        evento.preventDefault();
+        history.back();
+      }
+    });
+  }
+
   // Botones que muestran u ocultan un panel (transcripciones).
   for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-desplegar]')) {
     const panel = document.getElementById(boton.getAttribute('aria-controls') ?? '');
@@ -141,11 +152,8 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
   .lateral { display: flex; flex-direction: column; gap: 20px; }
 
   .encabezado { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
-  .migas { display: flex; flex-wrap: wrap; margin: 0; padding: 0; font: var(--texto-meta); list-style: none; }
-  .migas li + li::before { content: '/'; margin-inline: 8px; color: var(--piedra-200); }
-  .migas a { color: var(--texto-suave); text-underline-offset: .2em; }
-  .migas li:last-child a { color: var(--texto); font: var(--texto-etiqueta); text-decoration: none; }
-  .migas li:last-child a:hover { text-decoration: underline; }
+  .volver { margin: -10px 0 -10px -4px; }
+  .volver :global(svg) { width: 20px; height: 20px; }
   .procedencia { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; color: var(--texto-suave); font: var(--texto-etiqueta); }
   h1 {
     margin: 0;
