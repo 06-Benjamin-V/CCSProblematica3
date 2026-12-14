@@ -1,13 +1,37 @@
 ---
-import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import Layout from '@/layouts/Layout.astro';
+import { listarEscuelas, listarPublicaciones } from '@/data/publico/consultas';
+import Escuelas from '@/features/inicio/components/Escuelas.astro';
 import Portada from '@/features/inicio/components/Portada.astro';
-import FotoCard from '@/features/inicio/components/FotoCard.astro';
-import Poemas from '@/features/inicio/components/Poemas.astro';
-import { escuelas, publicaciones, albumes } from '@/features/inicio/data/contenidos';
-const [principal,...otras] = publicaciones;
+import UltimasPublicaciones from '@/features/inicio/components/UltimasPublicaciones.astro';
+
+const [escuelas, publicaciones] = await Promise.all([
+  listarEscuelas(),
+  listarPublicaciones({ limite: 4 }),
+]);
 ---
-<Layout header="over-image"><main id="contenido" tabindex="-1"><Portada/><div class="wrap">
-<section id="escuelas" class="block"><h2>Dos escuelas, dos voces</h2><p>Cada comunidad tiene un espacio propio para compartir desde su territorio.</p><div class="schools">{escuelas.map(item => <FotoCard {item} escuela/>)}</div></section>
-<section id="publicaciones" class="block"><div class="section-head"><h2>Lo último de las escuelas</h2><a href="/buscar/?tipo=publicaciones">Ver todas las publicaciones <ArrowIcon aria-hidden="true" /></a></div><div class="news"><a class="lead" href={'/contenido/'+principal.id+'/'}><img src={principal.foto} alt="" loading="lazy"/><small>{principal.etiqueta}</small><h3>{principal.titulo}</h3><p>{principal.texto}</p></a><div>{otras.map(p => <a class="news-row" href={'/contenido/'+p.id+'/'}><img src={p.foto} alt="" loading="lazy"/><div><small>{p.etiqueta}</small><h3>{p.titulo}</h3></div></a>)}</div></div></section></div>
-<Poemas/><div class="wrap"><section id="territorio" class="block"><div id="galeria" class="section-head"><div><h2>Miradas del territorio</h2><p>Álbumes con el relato de quienes tomaron cada fotografía.</p></div><a href="/buscar/?tipo=albumes">Ir a la galería <ArrowIcon aria-hidden="true" /></a></div><div class="gallery">{albumes.map(item => <FotoCard {item}/>)}</div></section></div></main></Layout>
+<Layout header="over-image">
+  <main id="contenido" tabindex="-1">
+    <Portada />
+    <div class="secciones">
+      <Escuelas {escuelas} />
+      <UltimasPublicaciones {publicaciones} />
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .secciones {
+    display: flex;
+    flex-direction: column;
+    gap: 120px;
+    max-width: calc(var(--ancho-max) + 2 * var(--margen-pagina));
+    margin-inline: auto;
+    padding: 120px var(--margen-pagina);
+  }
+  main:focus { outline: none; }
+
+  @media (max-width: 40rem) {
+    .secciones { gap: 64px; padding-block: 56px 72px; }
+  }
+</style>
