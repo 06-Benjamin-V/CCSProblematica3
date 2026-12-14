@@ -8,6 +8,13 @@ import SearchIcon from '@/components/icons/SearchIcon.svg';
 import TextSizeIcon from '@/components/icons/TextSizeIcon.svg';
 import { rutas, secciones } from '@/lib/rutas';
 
+interface Props {
+  /** Barra blanca para las páginas sin fotografía de portada. */
+  clara?: boolean;
+}
+
+const { clara = false } = Astro.props;
+
 // Sección y enlace de la página actual; una sección con submenú queda marcada
 // cuando la página es una de sus opciones (por ejemplo, la de una escuela).
 const sinBarraFinal = (ruta: string) => ruta.replace(/(.)\/$/, '$1');
@@ -15,7 +22,7 @@ const ruta = sinBarraFinal(Astro.url.pathname);
 const esActual = (href?: string) => href !== undefined && sinBarraFinal(href) === ruta;
 const actual = secciones.find(seccion => esActual(seccion.href) || seccion.submenu?.some(enlace => esActual(enlace.href)))?.id;
 ---
-<header class="cabecera" data-cabecera>
+<header class="cabecera" data-cabecera data-clara={clara ? '' : undefined}>
   <div class="cabecera__fondo">
     <div class="barra">
       <a class="marca" href={rutas.inicio}>
@@ -385,6 +392,28 @@ const actual = secciones.find(seccion => esActual(seccion.href) || seccion.subme
     cursor: pointer;
   }
 
+  /* Variante clara: barra blanca y texto oscuro sobre las páginas sin portada. */
+  .cabecera[data-clara] { color: var(--texto); }
+  .cabecera[data-clara] .barra {
+    border-color: transparent;
+    background: #fffffff0;
+    box-shadow: 0 0 0 1px #2a231f0f, 0 4px 8px -2px #2a231f0f, 0 24px 56px -16px #2a231f47;
+  }
+  html[data-contraste="alto"] .cabecera[data-clara] .barra { background: #fff; border-color: var(--tinta-900); }
+  .cabecera[data-clara] .marca { color: var(--titulo); }
+  .cabecera[data-clara] .nav__item:hover { background: var(--arena-100); }
+  .cabecera[data-clara] .nav__item[aria-current],
+  .cabecera[data-clara] .nav__item[data-actual],
+  .cabecera[data-clara] .nav__item[aria-expanded="true"] { background: var(--arena-100); color: var(--titulo); }
+  .cabecera[data-clara] .submenu:not([hidden]) { border-color: var(--arena-200); background: #fff; }
+  .cabecera[data-clara] .submenu a:hover,
+  .cabecera[data-clara] .submenu a[aria-current] { background: var(--arena-100); }
+  .cabecera[data-clara] .submenu a[aria-current] { color: var(--titulo); }
+  .cabecera[data-clara] .busqueda:has([aria-expanded="true"]) { background: var(--arena-100); box-shadow: inset 0 0 0 1px var(--piedra-200); }
+  .cabecera[data-clara] .busqueda:focus-within { box-shadow: inset 0 0 0 1px var(--piedra-700); }
+  .cabecera[data-clara] .busqueda input::placeholder { color: var(--texto-suave); }
+  .cabecera[data-clara] .vidrio { border-color: var(--piedra-200); background: #fff; color: var(--texto); }
+
   /* Compacta bajo 1280px o cuando el texto agrandado ya no cabe en la barra (67em). */
   @container cabecera (max-width: 1279.98px) or (max-width: 67em) {
     .cabecera__fondo { padding: 10px 16px; transition: background-color 200ms ease; }
@@ -404,6 +433,15 @@ const actual = secciones.find(seccion => esActual(seccion.href) || seccion.subme
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+    .cabecera[data-clara] .cabecera__fondo,
+    .cabecera[data-clara][data-solida] .cabecera__fondo {
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--linea);
+      background: #fff;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .cabecera[data-clara] .barra { box-shadow: none; }
     .marca { font-size: 1.125rem; }
     .nav, .busqueda { display: none; }
     .vidrio { display: grid; }
