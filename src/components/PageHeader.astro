@@ -4,16 +4,24 @@ interface Props {
   bajada?: string;
 }
 
-// Encabezado de las páginas sin portada: título y bajada.
+// Encabezado de las páginas sin portada: título y bajada. Bajo la bajada se
+// pueden agregar datos (slot por defecto) y a la derecha, acciones (slot «acciones»).
 const { titulo, bajada } = Astro.props;
+const conAcciones = Astro.slots.has('acciones');
 ---
-<header class="encabezado">
-  <h1>{titulo}</h1>
-  {bajada && <p class="bajada">{bajada}</p>}
+<header class:list={['encabezado', { 'encabezado--acciones': conAcciones }]}>
+  <div class="encabezado__texto">
+    <h1>{titulo}</h1>
+    {bajada && <p class="bajada">{bajada}</p>}
+    <slot />
+  </div>
+  {conAcciones && <div class="encabezado__acciones"><slot name="acciones" /></div>}
 </header>
 
 <style>
-  .encabezado { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .encabezado__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
+  .encabezado--acciones { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px 64px; }
+  .encabezado__acciones { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 12px; }
 
   h1 {
     margin: 0;
@@ -22,10 +30,14 @@ const { titulo, bajada } = Astro.props;
     letter-spacing: -0.025em;
     text-wrap: balance;
   }
-  .bajada { max-width: 40em; margin: 0; color: var(--texto-suave); font: var(--texto-lead); letter-spacing: -0.005em; }
+  .bajada { max-width: 34em; margin: 0; color: var(--texto-suave); font: var(--texto-lead); letter-spacing: -0.005em; }
+  .encabezado:not(.encabezado--acciones) .bajada { max-width: 40em; }
 
+  @media (max-width: 64rem) {
+    .encabezado--acciones { flex-direction: column; align-items: stretch; }
+  }
   @media (max-width: 40rem) {
-    .encabezado { gap: 10px; }
+    .encabezado__texto { gap: 10px; }
     h1 { font-size: 2rem; }
   }
 </style>

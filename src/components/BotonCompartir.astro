@@ -1,0 +1,77 @@
+---
+import CheckIcon from '@/components/icons/CheckIcon.svg';
+import ShareIcon from '@/components/icons/ShareIcon.svg';
+
+interface Props {
+  /** «texto»: botón con «Compartir». «icono»: solo el ícono, para barras de acciones. */
+  variante?: 'texto' | 'icono';
+  /** Estilo del botón de ícono: blanco o de vidrio sobre fondo oscuro. */
+  fondo?: 'claro' | 'vidrio';
+  class?: string;
+}
+
+// Copia el enlace de la página (o el de data-compartir-url, si se fija desde
+// fuera) y confirma con «Enlace copiado».
+const { variante = 'texto', fondo = 'claro', class: className } = Astro.props;
+---
+<button
+  type="button"
+  class:list={[
+    'compartir',
+    variante === 'texto' ? 'boton boton--secondary' : `compartir--icono boton boton--icono boton--${fondo === 'claro' ? 'secondary' : 'vidrio'}`,
+    className,
+  ]}
+  aria-label={variante === 'icono' ? 'Compartir: copiar enlace' : undefined}
+  data-compartir
+>
+  <ShareIcon class="compartir__icono" aria-hidden="true" />
+  <CheckIcon class="compartir__listo" aria-hidden="true" />
+  {variante === 'texto' && <span data-compartir-texto>Compartir</span>}
+</button>
+<span class="compartir__aviso" role="status" data-compartir-aviso></span>
+
+<script>
+  for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-compartir]')) {
+    const texto = boton.querySelector<HTMLElement>('[data-compartir-texto]');
+    // El aviso va fuera del botón para no cambiar su nombre accesible.
+    const aviso = boton.nextElementSibling as HTMLElement;
+    let espera: number | undefined;
+
+    boton.addEventListener('click', async () => {
+      let copiado = true;
+      try {
+        await navigator.clipboard.writeText(boton.dataset.compartirUrl ?? location.href);
+      } catch {
+        copiado = false;
+      }
+      if (texto) texto.textContent = copiado ? 'Enlace copiado' : 'No se pudo copiar';
+      aviso.textContent = copiado ? 'Enlace copiado al portapapeles' : 'No se pudo copiar el enlace';
+      boton.toggleAttribute('data-copiado', copiado);
+      clearTimeout(espera);
+      espera = window.setTimeout(() => {
+        if (texto) texto.textContent = 'Compartir';
+        aviso.textContent = '';
+        boton.removeAttribute('data-copiado');
+      }, 2500);
+    });
+  }
+</script>
+
+<style>
+  .compartir :global(svg) { flex: none; width: 20px; height: 20px; }
+  .compartir :global(.compartir__listo),
+  .compartir[data-copiado] :global(.compartir__icono) { display: none; }
+  .compartir[data-copiado] :global(.compartir__listo) { display: block; color: var(--verde-700); }
+
+  .compartir--icono :global(svg) { width: 22px; height: 22px; }
+  .compartir.boton--vidrio[data-copiado] :global(.compartir__listo) { color: #fff; }
+
+  .compartir__aviso {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

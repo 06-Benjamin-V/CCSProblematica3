@@ -25,7 +25,10 @@ export const rutas = {
   contenido: (id: string) => `/contenido/${id}/`,
   publicacion: (id: string) => `/publicaciones/${id}/`,
   publicaciones: '/publicaciones/',
-  galeria: buscar({ tipo: 'albumes' }),
+  galeria: '/galeria/',
+  album: (id: string) => `/galeria/${id}/`,
+  /** Galería filtrada por una escuela. */
+  galeriaDe: (escuelaId: string) => `/galeria/?${new URLSearchParams({ escuela: escuelaId })}`,
   poemas: buscar({ tipo: 'poemas' }),
   territorio: (nombre: string) => buscar({ q: nombre }),
 } as const;

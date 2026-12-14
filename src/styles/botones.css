@@ -31,6 +31,9 @@
 .boton--danger { background: #8a1c12; color: #fff; }
 .boton--overlay { background: #292b29; color: #fff; }
 .boton--overlay:hover { background: #3a3d39; }
+/* Sobre fondos oscuros o fotografías, como el visor de la galería. */
+.boton--vidrio { background: #ffffff2e; color: #fff; border-color: #ffffff59; }
+.boton--vidrio:hover { background: #ffffff45; }
 
 @media (prefers-reduced-motion: reduce) {
   .boton { transition: none; }

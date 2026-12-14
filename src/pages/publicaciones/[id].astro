@@ -106,19 +106,9 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
 </Layout>
 
 <script>
-  // «Volver» regresa al listado tal como se dejó (filtros y posición) si se
-  // llegó desde ahí; si no, el enlace lleva al listado completo.
-  const volver = document.querySelector<HTMLAnchorElement>('[data-volver]');
-  const anterior = document.referrer ? new URL(document.referrer) : null;
-  if (volver && anterior?.origin === location.origin && anterior.pathname === new URL(volver.href).pathname) {
-    volver.href = anterior.href;
-    volver.addEventListener('click', evento => {
-      if (history.length > 1) {
-        evento.preventDefault();
-        history.back();
-      }
-    });
-  }
+  import { enlazarVolver } from '@/lib/volver';
+
+  enlazarVolver(document.querySelector<HTMLAnchorElement>('[data-volver]'));
 
   // Botones que muestran u ocultan un panel (transcripciones).
   for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-desplegar]')) {

@@ -1,0 +1,101 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ActionLink from '@/components/ActionLink.astro';
+import BotonCompartir from '@/components/BotonCompartir.astro';
+import Button from '@/components/Button.astro';
+import PageHeader from '@/components/PageHeader.astro';
+import ReaccionHoja from '@/components/ReaccionHoja.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import ExpandIcon from '@/components/icons/ExpandIcon.svg';
+import Layout from '@/layouts/Layout.astro';
+import { listarAlbumes, listarEscuelas } from '@/data/publico/consultas';
+import type { Album } from '@/data/publico/modelos';
+import MosaicoAlbum from '@/features/galeria/components/MosaicoAlbum.astro';
+import VisorFotografias from '@/features/galeria/components/VisorFotografias.astro';
+import { fechaCorta } from '@/lib/fechas';
+import { rutas } from '@/lib/rutas';
+
+// Una página por álbum: /galeria/manana/, /galeria/lago/…
+export const getStaticPaths = (async () => {
+  const albumes = await listarAlbumes();
+  return albumes.map(album => ({ params: { id: album.id }, props: { album } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  album: Album;
+}
+
+const { album } = Astro.props;
+const escuela = (await listarEscuelas()).find(item => item.id === album.escuelaId)!;
+const autoria = album.autoria ?? `Comunidad de la ${escuela.titulo}`;
+---
+<Layout title={`${album.titulo} · Galería · Trafkintu Kimün`} description={album.texto}>
+  <main id="contenido" tabindex="-1">
+    <div class="pagina">
+      <ActionLink class="volver" href={rutas.galeria} variant="ghost" data-volver>
+        <ArrowIcon class="back-arrow" aria-hidden="true" /> Volver a galería
+      </ActionLink>
+
+      <PageHeader titulo={album.titulo} bajada={album.texto}>
+        <p class="datos">
+          <SchoolTag escuela={escuela.id} label={escuela.titulo} />
+          <span>
+            {album.fotos.length} fotografías · <time datetime={album.fecha}>{fechaCorta(album.fecha, { anio: true })}</time> · {autoria}
+          </span>
+        </p>
+        <Fragment slot="acciones">
+          <div class="acciones__secundarias">
+            <ReaccionHoja clave={`album:${album.id}`} hojas={album.hojas} />
+            <BotonCompartir variante="icono" />
+          </div>
+          <Button variant="primary" size="large" class="acciones__visor" data-abrir-visor="0">
+            <ExpandIcon aria-hidden="true" /> Ver en pantalla completa
+          </Button>
+        </Fragment>
+      </PageHeader>
+
+      <MosaicoAlbum fotos={album.fotos} />
+    </div>
+  </main>
+
+  <VisorFotografias {album} {escuela} />
+</Layout>
+
+<script>
+  import { enlazarVolver } from '@/lib/volver';
+
+  enlazarVolver(document.querySelector<HTMLAnchorElement>('[data-volver]'));
+</script>
+
+<style>
+  .pagina {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: calc(var(--ancho-max) + 2 * var(--margen-pagina));
+    margin-inline: auto;
+    padding: 32px var(--margen-pagina) 96px;
+  }
+  main:focus { outline: none; }
+  .pagina :global(.volver) { align-self: flex-start; margin: 0 0 -16px -4px; }
+
+  .datos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin: 4px 0 0;
+    color: var(--texto-suave);
+    font: var(--texto-meta);
+  }
+
+  .acciones__secundarias { display: flex; align-items: center; gap: 12px; }
+  .pagina :global(.acciones__visor svg) { width: 20px; height: 20px; }
+
+  @media (max-width: 40rem) {
+    .pagina { gap: 24px; padding: 16px 20px 56px; }
+    .pagina :global(.volver) { margin-bottom: -12px; }
+    .pagina :global(.acciones__visor) { width: 100%; }
+  }
+</style>

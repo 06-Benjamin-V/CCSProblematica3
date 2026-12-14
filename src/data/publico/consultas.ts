@@ -1,5 +1,5 @@
 import { albumes, comentarios, escuelas, especies, poemas, portada, publicaciones, territorios } from './mock';
-import type { Comentario, Contenido, Escuela, EscuelaId, Especie, Portada, Publicacion, Territorio, TerritorioId } from './modelos';
+import type { Album, Comentario, Contenido, Escuela, EscuelaId, Especie, Portada, Publicacion, Territorio, TerritorioId } from './modelos';
 
 // Las consultas son asíncronas para que reemplazar los datos de ejemplo por
 // Supabase no obligue a cambiar las páginas que las usan.
@@ -45,8 +45,15 @@ export async function listarPoemas() {
   return poemas;
 }
 
-export async function listarAlbumes() {
-  return albumes;
+/** Álbumes del más reciente al más antiguo; opcionalmente de una sola escuela. */
+export async function listarAlbumes({ escuelaId }: { escuelaId?: EscuelaId } = {}): Promise<readonly Album[]> {
+  return albumes
+    .filter(item => !escuelaId || item.escuelaId === escuelaId)
+    .toSorted((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
+export async function obtenerAlbum(id: string): Promise<Album | undefined> {
+  return albumes.find(item => item.id === id);
 }
 
 export async function listarTerritorios(): Promise<readonly Territorio[]> {
