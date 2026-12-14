@@ -1,5 +1,6 @@
 ---
 import Photo from '@/components/Photo.astro';
+import Insignia from '@/components/Insignia.astro';
 import SchoolTag from '@/components/SchoolTag.astro';
 import AudioIcon from '@/components/icons/AudioIcon.svg';
 import type { Publicacion } from '@/data/publico/modelos';
@@ -27,7 +28,7 @@ const Titulo = `h${headingLevel}` as const;
       decorative
     />
     {publicacion.narracion && (
-      <span class="insignia"><AudioIcon aria-hidden="true" /> Con audio</span>
+      <Insignia class="tarjeta__insignia"><AudioIcon aria-hidden="true" /> Con audio</Insignia>
     )}
   </div>
   <div class="meta">
@@ -58,22 +59,7 @@ const Titulo = `h${headingLevel}` as const;
   }
   .tarjeta:hover :global(.tarjeta__foto) { scale: 1.03; }
 
-  .insignia {
-    position: absolute;
-    left: 14px;
-    bottom: 14px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px 6px 10px;
-    border-radius: var(--radio-pildora);
-    background: #1917148c;
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    color: #fff;
-    font: var(--texto-etiqueta);
-  }
-  .insignia :global(svg) { width: 16px; height: 16px; }
+  .tarjeta__media :global(.tarjeta__insignia) { position: absolute; left: 14px; bottom: 14px; }
 
   .meta {
     display: flex;

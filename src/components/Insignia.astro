@@ -1,0 +1,26 @@
+---
+interface Props {
+  class?: string;
+}
+
+// Pastilla oscura translúcida sobre una fotografía, con ícono y texto
+// (por ejemplo «Con audio» o «8 fotografías»). El ícono va en el slot.
+const { class: clase } = Astro.props;
+---
+<span class:list={['insignia', clase]}><slot /></span>
+
+<style>
+  .insignia {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 6px 10px;
+    border-radius: var(--radio-pildora);
+    background: #1917148c;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    font: var(--texto-etiqueta);
+  }
+  .insignia :global(svg) { flex: none; width: 16px; height: 16px; }
+</style>
