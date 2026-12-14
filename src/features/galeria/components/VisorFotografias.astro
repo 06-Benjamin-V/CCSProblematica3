@@ -1,0 +1,487 @@
+---
+import BotonCompartir from '@/components/BotonCompartir.astro';
+import Button from '@/components/Button.astro';
+import Photo from '@/components/Photo.astro';
+import ReaccionHoja from '@/components/ReaccionHoja.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import ChevronIcon from '@/components/icons/ChevronIcon.svg';
+import ClockIcon from '@/components/icons/ClockIcon.svg';
+import CloseIcon from '@/components/icons/CloseIcon.svg';
+import ExpandIcon from '@/components/icons/ExpandIcon.svg';
+import EyeIcon from '@/components/icons/EyeIcon.svg';
+import InfoIcon from '@/components/icons/InfoIcon.svg';
+import PauseIcon from '@/components/icons/PauseIcon.svg';
+import PlayIcon from '@/components/icons/PlayIcon.svg';
+import UserIcon from '@/components/icons/UserIcon.svg';
+import type { Album, Escuela } from '@/data/publico/modelos';
+import { fechaLarga } from '@/lib/fechas';
+
+interface Props {
+  album: Album;
+  escuela: Escuela;
+}
+
+// R360 / Visor de fotografías: se abre desde el mosaico del álbum (botones con
+// data-abrir-visor="índice") y deja la foto actual en la URL (?foto=2) para
+// poder compartirla. Teclado: ← → cambian de foto, I muestra u oculta la
+// descripción y Esc cierra.
+const { album, escuela } = Astro.props;
+const total = album.fotos.length;
+const autoria = album.autoria ?? `Comunidad de la ${escuela.titulo}`;
+---
+<dialog class="visor" aria-label={`Visor de fotografías: ${album.titulo}`} data-visor>
+  <div class="visor__barra">
+    <div class="visor__album">
+      <Button variant="vidrio" iconOnly aria-label="Volver al álbum" data-visor-cerrar>
+        <ArrowIcon class="back-arrow" aria-hidden="true" />
+      </Button>
+      <p>
+        <strong>{album.titulo}</strong>
+        <span>{escuela.titulo}</span>
+      </p>
+    </div>
+
+    <p class="visor__conteo" aria-live="polite" data-visor-conteo>Fotografía 1 de {total}</p>
+
+    <div class="visor__herramientas">
+      <div class="visor__opcionales">
+        <Button variant="vidrio" iconOnly aria-label="Mostrar u ocultar la descripción" aria-pressed="true" data-visor-info>
+          <InfoIcon aria-hidden="true" />
+        </Button>
+        <BotonCompartir variante="icono" fondo="vidrio" />
+        <Button variant="vidrio" iconOnly aria-label="Ver en pantalla completa" aria-pressed="false" data-visor-pantalla>
+          <ExpandIcon aria-hidden="true" />
+        </Button>
+      </div>
+      <Button variant="light" iconOnly aria-label="Cerrar el visor" data-visor-cerrar>
+        <CloseIcon aria-hidden="true" />
+      </Button>
+    </div>
+  </div>
+
+  <div class="visor__cuerpo">
+    <div class="escenario" data-visor-escenario>
+      <Button variant="vidrio" iconOnly class="escenario__flecha escenario__flecha--anterior" aria-label="Fotografía anterior" data-visor-anterior>
+        <ChevronIcon class="back-arrow" aria-hidden="true" />
+      </Button>
+      <div class="escenario__fotos">
+        {album.fotos.map((foto, indice) => (
+          <figure class="escenario__foto" hidden={indice > 0} data-visor-foto>
+            <Photo
+              photo={foto.foto}
+              widths={[640, 960, 1280, 1600, 1920]}
+              sizes="(max-width: 48rem) 100vw, calc(100vw - 560px)"
+            />
+          </figure>
+        ))}
+      </div>
+      <Button variant="vidrio" iconOnly class="escenario__flecha escenario__flecha--siguiente" aria-label="Fotografía siguiente" data-visor-siguiente>
+        <ChevronIcon aria-hidden="true" />
+      </Button>
+    </div>
+
+    <aside class="panel" aria-label="Sobre esta fotografía" data-visor-panel>
+      {album.fotos.map((foto, indice) => (
+        <div class="ficha" hidden={indice > 0} data-visor-ficha>
+          <p class="ficha__conteo">Fotografía {indice + 1} de {total}</p>
+          <h2>{foto.titulo}</h2>
+          <p class="ficha__texto">{foto.texto}</p>
+          <div class="descripcion">
+            <h3><EyeIcon aria-hidden="true" /> Descripción de la imagen</h3>
+            <p data-visor-descripcion>{foto.foto.alt}</p>
+            <button type="button" class="boton boton--light escuchar" hidden data-visor-escuchar>
+              <PlayIcon class="escuchar__reproducir" aria-hidden="true" />
+              <PauseIcon class="escuchar__detener" aria-hidden="true" />
+              <span data-visor-escuchar-texto>Escuchar descripción</span>
+            </button>
+          </div>
+        </div>
+      ))}
+
+      <ul class="datos">
+        <li><UserIcon aria-hidden="true" /> {autoria}</li>
+        <li><ClockIcon aria-hidden="true" /> <time datetime={album.fecha}>{fechaLarga(album.fecha)}</time></li>
+        <li><SchoolTag escuela={escuela.id} label={escuela.titulo} onImage /></li>
+      </ul>
+
+      <ReaccionHoja class="panel__hoja" clave={`album:${album.id}`} hojas={album.hojas} />
+    </aside>
+  </div>
+
+  <ol class="miniaturas" aria-label="Fotografías del álbum" data-visor-miniaturas>
+    {album.fotos.map((foto, indice) => (
+      <li>
+        <button
+          type="button"
+          class="miniatura"
+          aria-label={`Fotografía ${indice + 1}: ${foto.titulo}`}
+          aria-current={indice === 0 ? 'true' : undefined}
+          data-visor-miniatura
+        >
+          <Photo photo={foto.foto} widths={[120, 208]} sizes="104px" decorative />
+        </button>
+      </li>
+    ))}
+  </ol>
+
+  <ul class="atajos" aria-label="Atajos de teclado">
+    <li><kbd>← →</kbd> Anterior y siguiente</li>
+    <li><kbd>I</kbd> Mostrar u ocultar descripción</li>
+    <li><kbd>Esc</kbd> Cerrar el visor</li>
+  </ul>
+</dialog>
+
+<script>
+  const visor = document.querySelector<HTMLDialogElement>('[data-visor]');
+  if (visor) {
+    const fotos = [...visor.querySelectorAll<HTMLElement>('[data-visor-foto]')];
+    const fichas = [...visor.querySelectorAll<HTMLElement>('[data-visor-ficha]')];
+    const miniaturas = [...visor.querySelectorAll<HTMLButtonElement>('[data-visor-miniatura]')];
+    const listaMiniaturas = visor.querySelector<HTMLElement>('[data-visor-miniaturas]')!;
+    const conteo = visor.querySelector<HTMLElement>('[data-visor-conteo]')!;
+    const panel = visor.querySelector<HTMLElement>('[data-visor-panel]')!;
+    const info = visor.querySelector<HTMLButtonElement>('[data-visor-info]')!;
+    const pantalla = visor.querySelector<HTMLButtonElement>('[data-visor-pantalla]')!;
+    const compartir = visor.querySelector<HTMLButtonElement>('[data-compartir]');
+    const total = fotos.length;
+    let actual = 0;
+
+    // Descripción en voz alta con la voz del navegador, si la tiene.
+    const voz = 'speechSynthesis' in window ? window.speechSynthesis : null;
+    const escuchar = [...visor.querySelectorAll<HTMLButtonElement>('[data-visor-escuchar]')];
+    const pintarEscuchar = (boton: HTMLButtonElement, hablando: boolean) => {
+      boton.toggleAttribute('data-hablando', hablando);
+      boton.querySelector('[data-visor-escuchar-texto]')!.textContent = hablando ? 'Detener descripción' : 'Escuchar descripción';
+    };
+    const callar = () => {
+      voz?.cancel();
+      for (const boton of escuchar) pintarEscuchar(boton, false);
+    };
+    if (voz) {
+      for (const boton of escuchar) {
+        boton.hidden = false;
+        boton.addEventListener('click', () => {
+          const hablando = boton.hasAttribute('data-hablando');
+          callar();
+          if (hablando) return;
+          const texto = boton.parentElement!.querySelector('[data-visor-descripcion]')!.textContent ?? '';
+          const lectura = new SpeechSynthesisUtterance(texto);
+          lectura.lang = 'es-CL';
+          lectura.addEventListener('end', () => pintarEscuchar(boton, false));
+          pintarEscuchar(boton, true);
+          voz.speak(lectura);
+        });
+      }
+    }
+
+    const urlFoto = (indice: number | null) => {
+      const url = new URL(location.href);
+      if (indice === null) url.searchParams.delete('foto');
+      else url.searchParams.set('foto', String(indice + 1));
+      return url;
+    };
+
+    const mostrar = (indice: number) => {
+      actual = (indice + total) % total;
+      fotos.forEach((foto, n) => (foto.hidden = n !== actual));
+      fichas.forEach((ficha, n) => (ficha.hidden = n !== actual));
+      miniaturas.forEach((miniatura, n) => {
+        if (n === actual) miniatura.setAttribute('aria-current', 'true');
+        else miniatura.removeAttribute('aria-current');
+      });
+      // Centra la miniatura actual sin desplazar el resto del visor.
+      const miniatura = miniaturas[actual]!;
+      listaMiniaturas.scrollTo({ left: miniatura.offsetLeft - (listaMiniaturas.clientWidth - miniatura.offsetWidth) / 2 });
+      conteo.textContent = `Fotografía ${actual + 1} de ${total}`;
+      callar();
+      // Se adelanta la carga de las fotos vecinas para pasar sin esperas.
+      for (const vecina of [actual - 1, actual + 1]) {
+        fotos[(vecina + total) % total]?.querySelector('img')?.setAttribute('loading', 'eager');
+      }
+      const url = urlFoto(actual);
+      history.replaceState(null, '', url);
+      if (compartir) compartir.dataset.compartirUrl = url.href;
+    };
+
+    // Al cerrar, el foco vuelve a la foto del mosaico (o al botón) que abrió el visor.
+    let origen: HTMLElement | null = null;
+    const abrir = (indice: number, desde: HTMLElement | null) => {
+      origen = desde;
+      mostrar(indice);
+      if (!visor.open) visor.showModal();
+    };
+
+    for (const boton of document.querySelectorAll<HTMLElement>('[data-abrir-visor]')) {
+      boton.addEventListener('click', () => abrir(Number(boton.dataset.abrirVisor) || 0, boton));
+    }
+    for (const boton of visor.querySelectorAll('[data-visor-cerrar]')) {
+      boton.addEventListener('click', () => visor.close());
+    }
+    visor.querySelector('[data-visor-anterior]')!.addEventListener('click', () => mostrar(actual - 1));
+    visor.querySelector('[data-visor-siguiente]')!.addEventListener('click', () => mostrar(actual + 1));
+    miniaturas.forEach((miniatura, n) => miniatura.addEventListener('click', () => mostrar(n)));
+
+    const alternarInfo = () => {
+      const visible = panel.hidden;
+      panel.hidden = !visible;
+      visor.toggleAttribute('data-sin-panel', !visible);
+      info.setAttribute('aria-pressed', String(visible));
+    };
+    info.addEventListener('click', alternarInfo);
+
+    // Pantalla completa, si el navegador la permite. Se pide para toda la página
+    // porque los navegadores no la aceptan en un <dialog>; el visor queda encima.
+    if (document.fullscreenEnabled) {
+      pantalla.addEventListener('click', () => {
+        if (document.fullscreenElement) void document.exitFullscreen();
+        else void document.documentElement.requestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', () => {
+        const activa = document.fullscreenElement !== null;
+        pantalla.setAttribute('aria-pressed', String(activa));
+        pantalla.setAttribute('aria-label', activa ? 'Salir de pantalla completa' : 'Ver en pantalla completa');
+      });
+    } else {
+      pantalla.hidden = true;
+    }
+
+    visor.addEventListener('keydown', evento => {
+      if (evento.altKey || evento.ctrlKey || evento.metaKey) return;
+      if (evento.key === 'ArrowLeft') mostrar(actual - 1);
+      else if (evento.key === 'ArrowRight') mostrar(actual + 1);
+      else if (evento.key === 'i' || evento.key === 'I') alternarInfo();
+      else return;
+      evento.preventDefault();
+    });
+
+    // Deslizar con el dedo sobre la foto también cambia de foto.
+    const escenario = visor.querySelector<HTMLElement>('[data-visor-escenario]')!;
+    let inicioX: number | null = null;
+    escenario.addEventListener('pointerdown', evento => {
+      inicioX = evento.pointerType === 'touch' ? evento.clientX : null;
+    });
+    escenario.addEventListener('pointerup', evento => {
+      if (inicioX === null) return;
+      const distancia = evento.clientX - inicioX;
+      inicioX = null;
+      if (Math.abs(distancia) > 50) mostrar(actual + (distancia < 0 ? 1 : -1));
+    });
+
+    visor.addEventListener('close', () => {
+      callar();
+      if (document.fullscreenElement) void document.exitFullscreen();
+      history.replaceState(null, '', urlFoto(null));
+      origen?.focus();
+    });
+
+    // Enlace directo a una foto: /galeria/manana/?foto=2
+    const pedida = Number(new URLSearchParams(location.search).get('foto'));
+    if (Number.isInteger(pedida) && pedida >= 1 && pedida <= total) abrir(pedida - 1, document.querySelector<HTMLElement>(`.mosaico [data-abrir-visor="${pedida - 1}"]`));
+  }
+</script>
+
+<style>
+  :global(html:has(.visor[open])) { overflow: hidden; }
+
+  .visor {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 20px 32px 24px;
+    border: 0;
+    background: var(--tinta-950);
+    color: #fff;
+  }
+  .visor[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: 20px;
+  }
+  .visor::backdrop { background: var(--tinta-950); }
+  .visor :global(.boton) { flex: none; }
+  .visor :global(.boton svg) { width: 22px; height: 22px; }
+  .visor :global(:focus-visible) { outline: 3px solid var(--ambar-300); outline-offset: 3px; }
+
+  /* Barra superior */
+  .visor__barra { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; }
+  .visor__album { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .visor__album p { display: flex; flex-direction: column; min-width: 0; margin: 0; }
+  .visor__album strong { overflow: hidden; font: var(--texto-control); text-overflow: ellipsis; white-space: nowrap; }
+  .visor__album span { color: #ffffffb3; font: var(--texto-meta); }
+  .visor__conteo {
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: var(--radio-pildora);
+    background: #ffffff1a;
+    font: var(--texto-control);
+    white-space: nowrap;
+  }
+  .visor__herramientas, .visor__opcionales { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+
+  /* Foto y panel */
+  .visor__cuerpo { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; min-height: 0; }
+  .visor[data-sin-panel] .visor__cuerpo { grid-template-columns: minmax(0, 1fr); }
+
+  .escenario {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) 56px;
+    align-items: center;
+    gap: 20px;
+    min-height: 0;
+  }
+  .escenario :global(.escenario__flecha) { width: 56px; min-height: 56px; }
+  .escenario__fotos { height: 100%; min-height: 0; }
+  .escenario__foto { display: flex; align-items: center; justify-content: center; height: 100%; margin: 0; }
+  .escenario__foto[hidden] { display: none; }
+  .escenario__foto :global(img) {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    border-radius: var(--radio-m);
+    object-fit: contain;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 0;
+    padding: 28px;
+    overflow-y: auto;
+    border: 1px solid #ffffff1a;
+    border-radius: var(--radio-l);
+    background: #ffffff0f;
+  }
+  .panel[hidden] { display: none; }
+  .ficha[hidden] { display: none; }
+  .ficha__conteo { margin: 0 0 12px; color: var(--arena-200); font: var(--texto-meta); }
+  .ficha h2 { margin: 0; font: var(--texto-h2); letter-spacing: var(--tracking-h2); text-wrap: balance; }
+  .ficha__texto { margin: 16px 0 0; color: #ffffffe0; font: var(--texto-cuerpo); }
+
+  .descripcion {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: var(--radio-m);
+    background: #ffffff0f;
+  }
+  .descripcion h3 { display: flex; align-items: center; gap: 8px; margin: 0; font: var(--texto-control); }
+  .descripcion h3 :global(svg) { width: 18px; height: 18px; }
+  .descripcion p { margin: 0; color: #ffffffd9; font: var(--texto-pequeno); }
+  .escuchar { margin-top: 4px; }
+  .escuchar :global(svg) { width: 18px; height: 18px; }
+  .escuchar :global(.escuchar__detener),
+  .escuchar[data-hablando] :global(.escuchar__reproducir) { display: none; }
+  .escuchar[data-hablando] :global(.escuchar__detener) { display: block; }
+
+  .datos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 20px 0 0;
+    border-top: 1px solid #ffffff1a;
+    list-style: none;
+    color: #ffffffe0;
+    font: var(--texto-pequeno);
+  }
+  .datos li { display: flex; align-items: center; gap: 8px; }
+  .datos :global(svg) { flex: none; width: 18px; height: 18px; }
+  .panel :global(.panel__hoja) { align-self: flex-start; margin-top: auto; }
+
+  /* Miniaturas */
+  .miniaturas {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 4px;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  .miniatura {
+    display: block;
+    width: 88px;
+    height: 60px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 10px;
+    background: #ffffff1a;
+    opacity: .55;
+    cursor: pointer;
+    transition: opacity 160ms ease;
+  }
+  .miniatura:hover { opacity: .85; }
+  .miniatura[aria-current="true"] { width: 104px; height: 72px; border: 3px solid #fff; opacity: 1; }
+  .miniatura :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .atajos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #ffffffb3;
+    font: var(--texto-meta);
+  }
+  .atajos li { display: flex; align-items: center; gap: 8px; }
+  kbd {
+    min-width: 28px;
+    padding: 3px 8px;
+    border: 1px solid #ffffff40;
+    border-radius: 6px;
+    color: #fff;
+    font: var(--texto-etiqueta);
+    text-align: center;
+  }
+
+  @media (max-width: 64rem) {
+    .visor__cuerpo { grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; }
+    .escenario { grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 12px; }
+    .escenario :global(.escenario__flecha) { width: 44px; min-height: 44px; }
+  }
+
+  /* En pantallas angostas todo se apila y el visor se desplaza. */
+  @media (max-width: 48rem) {
+    .visor { padding: 12px 0 24px; overflow-y: auto; }
+    .visor[open] { display: flex; flex-direction: column; gap: 16px; }
+    .visor[open] > * { flex: none; }
+    .visor__barra { grid-template-columns: auto 1fr auto; padding-inline: 12px; }
+    .visor__album p, .visor__opcionales { display: none; }
+    .visor__conteo { justify-self: center; }
+    .visor__cuerpo, .visor[data-sin-panel] .visor__cuerpo { display: flex; flex-direction: column; gap: 16px; }
+    .escenario { position: relative; display: block; }
+    .escenario__foto :global(img) { width: 100%; max-height: 70vh; border-radius: 0; object-fit: cover; }
+    .escenario :global(.escenario__flecha) {
+      position: absolute;
+      top: 50%;
+      z-index: 1;
+      width: 40px;
+      min-height: 40px;
+      translate: 0 -50%;
+    }
+    .escenario :global(.escenario__flecha--anterior) { left: 12px; }
+    .escenario :global(.escenario__flecha--siguiente) { right: 12px; }
+    .panel, .panel[hidden] { display: flex; margin-inline: 16px; padding: 24px 20px; overflow: visible; }
+    .miniaturas { justify-content: flex-start; padding-inline: 16px; }
+    .atajos { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .miniatura { transition: none; }
+  }
+</style>
