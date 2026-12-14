@@ -116,9 +116,26 @@ export interface Poema extends FichaPublica {
   readonly escuelaId: EscuelaId;
 }
 
+/** Fotografía de un álbum: el `alt` de la foto es la descripción que se puede escuchar. */
+export interface FotoAlbum {
+  readonly titulo: string;
+  /** Lo que la comunidad cuenta de la fotografía. */
+  readonly texto: string;
+  readonly foto: Foto;
+}
+
 export interface Album extends FichaPublica {
   readonly tipo: 'albumes';
   readonly escuelaId: EscuelaId;
+  /** Fecha del álbum en formato ISO (AAAA-MM-DD). */
+  readonly fecha: string;
+  /** Curso o equipo que tomó las fotografías. */
+  readonly autoria?: string;
+  /** Portada del álbum. */
+  readonly foto: Foto;
+  readonly fotos: readonly FotoAlbum[];
+  /** Hojas (reacciones anónimas) recibidas. */
+  readonly hojas: number;
 }
 
 export interface Territorio {

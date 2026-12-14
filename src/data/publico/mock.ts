@@ -302,8 +302,130 @@ export const poemas: readonly Poema[] = [
   { tipo: 'poemas', escuelaId: 'ruca-raqui', id: 'isla', titulo: 'Camino a Isla Huapi', etiqueta: 'Ruca Raqui', texto: 'El camino se abre al agua.\nDesde la orilla miramos\nel cielo que cruza el lago.' },
 ];
 
+// Fotografías propias de las escuelas, reutilizadas como ejemplo en los álbumes.
+// El texto alternativo es la descripción que se puede escuchar en el visor.
+const imagenes = {
+  muelle: { src: orillaLagoBudi, alt: 'Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.' },
+  estero: { src: esteroHumedal, alt: 'Estero de aguas claras que corre entre piedras y pastizales dorados. Al fondo, cerros con luz de mañana.' },
+  ruka: { src: visitaRuka, alt: 'Estudiantes escuchan a un guía junto a figuras de madera tallada y una ruka con techo de paja.' },
+  comunidad: { src: escuelaMonteVerde, alt: 'Estudiantes y docentes reunidos bajo el alero pintado de colores de la Escuela Reducción Monte Verde.' },
+  islote: { src: isloteAves, alt: 'Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.' },
+  sala: { src: escuelaRucaRaqui, alt: 'Estudiantes de la Escuela Ruca Raqui escriben en sus mesas, en una sala con pizarra verde.' },
+} as const;
+
+const etiquetaAlbum = (escuelaId: Album['escuelaId'], fotos: readonly unknown[]) =>
+  `${escuelaId === 'monte-verde' ? 'Monte Verde' : 'Ruca Raqui'} · ${fotos.length} fotografías`;
+
+type DatosAlbum = Omit<Album, 'tipo' | 'etiqueta'>;
+const album = (datos: DatosAlbum): Album => ({ tipo: 'albumes', etiqueta: etiquetaAlbum(datos.escuelaId, datos.fotos), ...datos });
+
 export const albumes: readonly Album[] = [
-  { tipo: 'albumes', escuelaId: 'ruca-raqui', id: 'lago', titulo: 'Cruzar el lago', etiqueta: 'Ruca Raqui · 8 fotografías', texto: 'Miradas desde la orilla del Lago Budi.', foto: { src: orillaLagoBudi, alt: 'Lancha detenida junto a la orilla del Lago Budi' } },
-  { tipo: 'albumes', escuelaId: 'monte-verde', id: 'visita', titulo: 'Visita a la ruka', etiqueta: 'Monte Verde · 6 fotografías', texto: 'Una visita de nuestra comunidad escolar.', foto: { src: visitaRuka, alt: 'Estudiantes escuchan a un guía junto a figuras de madera y una ruka' } },
-  { tipo: 'albumes', escuelaId: 'monte-verde', id: 'manana', titulo: 'Una mañana junto al agua', etiqueta: 'Monte Verde · 12 fotografías', texto: 'Recuerdos de la salida al humedal.', foto: { src: esteroHumedal, alt: 'Estero de aguas claras entre pastizales dorados y cerros' } },
+  album({
+    escuelaId: 'ruca-raqui', id: 'lago', fecha: '2026-11-20', titulo: 'Cruzar el lago', autoria: 'Equipo de 6.º básico', hojas: 31,
+    texto: 'Miradas desde la orilla del Lago Budi, el día que cruzamos a Isla Huapi.',
+    foto: imagenes.muelle,
+    fotos: [
+      { titulo: 'Esperando la lancha', texto: 'Llegamos temprano al muelle. Mientras esperábamos, contamos las aves que pasaban.', foto: imagenes.muelle },
+      { titulo: 'La isla a lo lejos', texto: 'Desde la lancha vimos el islote donde descansan las aves del lago.', foto: imagenes.islote },
+      { titulo: 'Agua que corre', texto: 'Una compañera trajo esta foto del estero de Monte Verde para comparar las aguas.', foto: imagenes.estero },
+      { titulo: 'De regreso a la sala', texto: 'Escribimos lo que sentimos al cruzar y lo compartimos con la otra escuela.', foto: imagenes.sala },
+      { titulo: 'El muelle al volver', texto: 'Al volver, el muelle estaba lleno de gente esperando la lancha de la tarde.', foto: imagenes.muelle },
+      { titulo: 'Aves sobre el islote', texto: 'Las aves volaban en círculos sobre el islote. Anotamos cuántas vimos.', foto: imagenes.islote },
+      { titulo: 'Mapa del recorrido', texto: 'En la sala dibujamos el recorrido de la lancha sobre un mapa del lago.', foto: imagenes.sala },
+      { titulo: 'Último vistazo', texto: 'Antes de irnos miramos el lago una vez más desde la orilla.', foto: imagenes.muelle },
+    ],
+  }),
+  album({
+    escuelaId: 'monte-verde', id: 'visita', fecha: '2026-11-14', titulo: 'Visita a la ruka', autoria: 'Equipo de 4.º básico', hojas: 22,
+    texto: 'Una visita de nuestra comunidad escolar para conocer la ruka y sus historias.',
+    foto: imagenes.ruka,
+    fotos: [
+      { titulo: 'Bienvenida a la ruka', texto: 'El guía nos recibió y nos contó cómo se construye una ruka.', foto: imagenes.ruka },
+      { titulo: 'Figuras de madera', texto: 'Miramos las figuras talladas y preguntamos qué representa cada una.', foto: imagenes.ruka },
+      { titulo: 'Conversación en el patio', texto: 'De vuelta en la escuela, compartimos lo aprendido con los demás cursos.', foto: imagenes.comunidad },
+      { titulo: 'Junto al estero', texto: 'En el camino de regreso paramos a escuchar el agua.', foto: imagenes.estero },
+      { titulo: 'Preguntas para Ruca Raqui', texto: 'Escribimos preguntas para la otra escuela sobre sus rukas.', foto: imagenes.comunidad },
+      { titulo: 'Despedida', texto: 'Nos despedimos agradeciendo a la familia que nos recibió.', foto: imagenes.ruka },
+    ],
+  }),
+  album({
+    escuelaId: 'ruca-raqui', id: 'isla-huapi', fecha: '2026-11-10', titulo: 'Miradas desde Isla Huapi', autoria: 'Equipo de 7.º básico', hojas: 18,
+    texto: 'El lago, las aves y la isla vistos por quienes viven en ella.',
+    foto: imagenes.islote,
+    fotos: [
+      { titulo: 'El islote de las aves', texto: 'Cada mañana las aves se juntan sobre este islote.', foto: imagenes.islote },
+      { titulo: 'Orilla del lago', texto: 'Desde la orilla se ve la lancha que nos conecta con el continente.', foto: imagenes.muelle },
+      { titulo: 'Escribir el paisaje', texto: 'En la sala describimos el lago con nuestras propias palabras.', foto: imagenes.sala },
+      { titulo: 'Nubes sobre el agua', texto: 'El cielo cambió varias veces durante la tarde.', foto: imagenes.islote },
+      { titulo: 'Camino al muelle', texto: 'Así se ve el muelle desde el camino a la escuela.', foto: imagenes.muelle },
+    ],
+  }),
+  album({
+    escuelaId: 'monte-verde', id: 'manana', fecha: '2026-11-08', titulo: 'Una mañana junto al agua', autoria: 'Equipo de 5.º básico', hojas: 27,
+    texto: 'Registros de nuestra salida al humedal: lo que vimos, escuchamos y quisimos guardar.',
+    foto: imagenes.estero,
+    fotos: [
+      { titulo: 'Llegada al muelle', texto: 'Empezamos la mañana mirando una foto del lago que nos envió Ruca Raqui.', foto: imagenes.muelle },
+      { titulo: 'Observación junto al agua', texto: 'Nos detuvimos a escuchar el estero. Cada grupo anotó tres sonidos y una pregunta para la otra escuela.', foto: imagenes.estero },
+      { titulo: 'Conversación junto a la ruka', texto: 'Un vecino nos contó cómo cambió el humedal desde que era niño.', foto: imagenes.ruka },
+      { titulo: 'Registro en comunidad', texto: 'Ordenamos lo que anotamos y lo compartimos con apoderados y docentes.', foto: imagenes.comunidad },
+      { titulo: 'La isla desde el bote', texto: 'Comparamos nuestro humedal con el islote del Lago Budi.', foto: imagenes.islote },
+      { titulo: 'De vuelta en la sala', texto: 'Ruca Raqui nos mostró cómo registran ellos sus salidas.', foto: imagenes.sala },
+      { titulo: 'Juncos y totoras', texto: 'Buscamos juncos y totoras en la orilla del estero.', foto: imagenes.estero },
+      { titulo: 'El regreso', texto: 'Terminamos la mañana con ganas de volver al agua.', foto: imagenes.muelle },
+    ],
+  }),
+  album({
+    escuelaId: 'monte-verde', id: 'salida-comunidad', fecha: '2026-09-18', titulo: 'Salida en comunidad', autoria: 'Equipo de 6.º básico', hojas: 15,
+    texto: 'Una jornada compartida con familias y vecinos de Monte Verde.',
+    foto: imagenes.comunidad,
+    fotos: [
+      { titulo: 'Bajo el alero', texto: 'Nos reunimos bajo el alero de la escuela antes de salir.', foto: imagenes.comunidad },
+      { titulo: 'Rumbo a la ruka', texto: 'Caminamos juntos hasta la ruka de una familia vecina.', foto: imagenes.ruka },
+      { titulo: 'El estero', texto: 'Paramos junto al estero para observar el agua.', foto: imagenes.estero },
+      { titulo: 'De regreso', texto: 'Volvimos a la escuela a compartir lo que vimos.', foto: imagenes.comunidad },
+    ],
+  }),
+  album({
+    escuelaId: 'ruca-raqui', id: 'lago-sala', fecha: '2026-08-22', titulo: 'Escribimos el lago en la sala', autoria: 'Equipo de 5.º básico', hojas: 12,
+    texto: 'Lo que el lago nos inspira, escrito en la sala de clases.',
+    foto: imagenes.sala,
+    fotos: [
+      { titulo: 'Manos a la obra', texto: 'Cada estudiante escribió un recuerdo del lago.', foto: imagenes.sala },
+      { titulo: 'La foto que inspiró', texto: 'Usamos esta foto del islote para empezar a escribir.', foto: imagenes.islote },
+      { titulo: 'El muelle en palabras', texto: 'Algunos escribieron sobre el muelle y la lancha.', foto: imagenes.muelle },
+      { titulo: 'Leer en voz alta', texto: 'Al final leímos los textos en voz alta al curso.', foto: imagenes.sala },
+    ],
+  }),
+  album({
+    escuelaId: 'monte-verde', id: 'sonidos-humedal', fecha: '2026-07-30', titulo: 'Sonidos del humedal', autoria: 'Equipo de 3.º básico', hojas: 9,
+    texto: 'Una salida corta para escuchar el agua y las aves del humedal.',
+    foto: imagenes.estero,
+    fotos: [
+      { titulo: 'Silencio para escuchar', texto: 'Cerramos los ojos un minuto para escuchar el estero.', foto: imagenes.estero },
+      { titulo: 'Lo que escuchamos', texto: 'De vuelta en la escuela, dibujamos los sonidos.', foto: imagenes.comunidad },
+      { titulo: 'Agua entre piedras', texto: 'El agua sonaba distinto entre las piedras.', foto: imagenes.estero },
+    ],
+  }),
+  album({
+    escuelaId: 'ruca-raqui', id: 'aves-lago', fecha: '2026-06-12', titulo: 'Aves del Lago Budi', autoria: 'Equipo de 8.º básico', hojas: 20,
+    texto: 'Registro de las aves que vimos en el lago durante el otoño.',
+    foto: imagenes.islote,
+    fotos: [
+      { titulo: 'Bandada sobre el islote', texto: 'Contamos más de veinte aves sobre el islote.', foto: imagenes.islote },
+      { titulo: 'Desde el muelle', texto: 'Algunas aves se acercaron al muelle.', foto: imagenes.muelle },
+      { titulo: 'Fichas de aves', texto: 'En la sala hicimos una ficha de cada ave que vimos.', foto: imagenes.sala },
+      { titulo: 'Atardecer en el lago', texto: 'Al final del día las aves volvieron al islote.', foto: imagenes.islote },
+    ],
+  }),
+  album({
+    escuelaId: 'monte-verde', id: 'historias-ruka', fecha: '2026-05-08', titulo: 'Historias de la ruka', autoria: 'Equipo de 5.º básico', hojas: 14,
+    texto: 'Relatos que nos compartieron en la ruka, contados con imágenes.',
+    foto: imagenes.ruka,
+    fotos: [
+      { titulo: 'Escuchar a los mayores', texto: 'Escuchamos con atención las historias de la comunidad.', foto: imagenes.ruka },
+      { titulo: 'Compartir en la escuela', texto: 'Contamos las historias al resto de la escuela.', foto: imagenes.comunidad },
+      { titulo: 'El agua en los relatos', texto: 'Muchas historias hablaban del agua y del humedal.', foto: imagenes.estero },
+    ],
+  }),
 ];
