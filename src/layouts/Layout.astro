@@ -45,7 +45,7 @@ const {
 		<Scrollbar viewport />
 		<a class="skip-link" href="#contenido">Saltar al contenido</a>
 		<SiteHeader />
-		{header === 'default' && <div class="espacio-cabecera" aria-hidden="true"></div>}
+		{header === 'default' && <div class="espacio-cabecera" aria-hidden="true"><div></div></div>}
 		<slot />
 		<SiteFooter />
 		<ReadingPreferences />
@@ -53,8 +53,10 @@ const {
 </html>
 
 <style>
-	.espacio-cabecera { height: 96px; }
-	@media (max-width: 79.999rem) {
-		.espacio-cabecera { height: 64px; }
+	/* Sigue el mismo corte que la cabecera (SiteHeader). */
+	.espacio-cabecera { container-type: inline-size; }
+	.espacio-cabecera > div { height: 96px; }
+	@container (max-width: 1279.98px) or (max-width: 67em) {
+		.espacio-cabecera > div { height: 64px; }
 	}
 </style>

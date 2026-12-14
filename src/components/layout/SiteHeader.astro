@@ -11,59 +11,61 @@ import { rutas, secciones } from '@/lib/rutas';
 const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
 ---
 <header class="cabecera" data-cabecera>
-  <div class="barra">
-    <a class="marca" href={rutas.inicio}>
-      <Image src={bandurria} alt="" width={34} height={34} densities={[1, 2]} loading="eager" />
-      <span>Trafkintu Kimün</span>
-    </a>
-
-    <nav class="nav" aria-label="Principal">
-      <ul class="nav__lista">
-        {secciones.map(seccion => seccion.submenu ? (
-          <li class="nav__grupo">
-            <button
-              type="button"
-              class="nav__item"
-              aria-expanded="false"
-              aria-controls={`submenu-${seccion.id}`}
-              data-submenu
-            >{seccion.etiqueta}<ChevronIcon class="nav__flecha" aria-hidden="true" /></button>
-            <ul id={`submenu-${seccion.id}`} class="submenu" aria-label={seccion.etiqueta} hidden>
-              {seccion.submenu.map(enlace => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
-            </ul>
-          </li>
-        ) : (
-          <li>
-            <a class="nav__item" href={seccion.href} aria-current={seccion.id === actual ? 'page' : undefined}>{seccion.etiqueta}</a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <form class="busqueda" action={rutas.buscar} role="search" data-busqueda>
-      <button
-        type="button"
-        class="busqueda__boton"
-        aria-label="Buscar contenidos"
-        aria-expanded="false"
-        aria-controls="busqueda-consulta"
-        aria-keyshortcuts="/"
-      ><SearchIcon aria-hidden="true" /></button>
-      <input
-        id="busqueda-consulta"
-        name="q"
-        type="search"
-        placeholder="Buscar contenidos…"
-        aria-label="Buscar contenidos"
-        autocomplete="off"
-        inert
-      />
-    </form>
-
-    <a class="vidrio" href={rutas.buscar} aria-label="Buscar contenidos"><SearchIcon aria-hidden="true" /></a>
-    <button type="button" class="vidrio" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="menu-movil" data-abrir-menu>
-      <MenuIcon aria-hidden="true" />
-    </button>
+  <div class="cabecera__fondo">
+    <div class="barra">
+      <a class="marca" href={rutas.inicio}>
+        <Image src={bandurria} alt="" width={34} height={34} densities={[1, 2]} loading="eager" />
+        <span>Trafkintu Kimün</span>
+      </a>
+  
+      <nav class="nav" aria-label="Principal">
+        <ul class="nav__lista">
+          {secciones.map(seccion => seccion.submenu ? (
+            <li class="nav__grupo">
+              <button
+                type="button"
+                class="nav__item"
+                aria-expanded="false"
+                aria-controls={`submenu-${seccion.id}`}
+                data-submenu
+              >{seccion.etiqueta}<ChevronIcon class="nav__flecha" aria-hidden="true" /></button>
+              <ul id={`submenu-${seccion.id}`} class="submenu" aria-label={seccion.etiqueta} hidden>
+                {seccion.submenu.map(enlace => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+              </ul>
+            </li>
+          ) : (
+            <li>
+              <a class="nav__item" href={seccion.href} aria-current={seccion.id === actual ? 'page' : undefined}>{seccion.etiqueta}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+  
+      <form class="busqueda" action={rutas.buscar} role="search" data-busqueda>
+        <button
+          type="button"
+          class="busqueda__boton"
+          aria-label="Buscar contenidos"
+          aria-expanded="false"
+          aria-controls="busqueda-consulta"
+          aria-keyshortcuts="/"
+        ><SearchIcon aria-hidden="true" /></button>
+        <input
+          id="busqueda-consulta"
+          name="q"
+          type="search"
+          placeholder="Buscar contenidos…"
+          aria-label="Buscar contenidos"
+          autocomplete="off"
+          inert
+        />
+      </form>
+  
+      <a class="vidrio" href={rutas.buscar} aria-label="Buscar contenidos"><SearchIcon aria-hidden="true" /></a>
+      <button type="button" class="vidrio" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="menu-movil" data-abrir-menu>
+        <MenuIcon aria-hidden="true" />
+      </button>
+    </div>
   </div>
 </header>
 
@@ -114,7 +116,9 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
   const botonBusqueda = busqueda.querySelector('button')!;
   const consulta = busqueda.querySelector('input')!;
   const menu = document.querySelector<HTMLDialogElement>('#menu-movil')!;
-  const escritorio = matchMedia('(min-width: 80rem)');
+  const nav = cabecera.querySelector<HTMLElement>('.nav')!;
+  // La barra completa se muestra según el ancho y el tamaño de texto (consulta de contenedor).
+  const esEscritorio = () => getComputedStyle(nav).display !== 'none';
 
   function mostrarSubmenu(boton: HTMLButtonElement, abierto: boolean) {
     boton.setAttribute('aria-expanded', String(abierto));
@@ -179,7 +183,7 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
       && evento.target.closest('input, textarea, select, [contenteditable="true"]');
     if (evento.key === '/' && !escribiendo && !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
       evento.preventDefault();
-      if (escritorio.matches) mostrarBusqueda(true);
+      if (esEscritorio()) mostrarBusqueda(true);
       else location.assign(busqueda.action);
     }
   });
@@ -195,10 +199,14 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
   menu.addEventListener('click', evento => {
     if ((evento.target as Element).closest('a, [data-abrir-preferencias]')) menu.close();
   });
-  escritorio.addEventListener('change', () => {
+  let eraEscritorio = esEscritorio();
+  new ResizeObserver(() => {
+    const ahora = esEscritorio();
+    if (ahora === eraEscritorio) return;
+    eraEscritorio = ahora;
     menu.close();
     cerrarSubmenus();
-  });
+  }).observe(cabecera);
 
   // Sobre la portada la barra móvil es transparente; al bajar gana fondo para leerse.
   let pendiente = false;
@@ -220,10 +228,11 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
     position: fixed;
     z-index: 10;
     inset: 0 0 auto;
-    padding: 16px 40px;
+    container: cabecera / inline-size;
     color: #fff;
     pointer-events: none;
   }
+  .cabecera__fondo { padding: 16px 40px; }
   .barra {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -368,9 +377,10 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
     cursor: pointer;
   }
 
-  @media (max-width: 79.999rem) {
-    .cabecera { padding: 10px 16px; transition: background-color 200ms ease; }
-    .cabecera[data-solida] {
+  /* Compacta bajo 1280px o cuando el texto agrandado ya no cabe en la barra (67em). */
+  @container cabecera (max-width: 1279.98px) or (max-width: 67em) {
+    .cabecera__fondo { padding: 10px 16px; transition: background-color 200ms ease; }
+    .cabecera[data-solida] .cabecera__fondo {
       background: #191714e0;
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
@@ -490,6 +500,6 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
   .menu__preferencias svg { color: var(--texto); }
 
   @media (prefers-reduced-motion: reduce) {
-    .busqueda, .cabecera { transition: none; }
+    .busqueda, .cabecera__fondo { transition: none; }
   }
 </style>
