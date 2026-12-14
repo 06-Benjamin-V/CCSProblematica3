@@ -4,14 +4,15 @@ import Photo from '@/components/Photo.astro';
 import PublicationCard from '@/components/PublicationCard.astro';
 import SchoolTag from '@/components/SchoolTag.astro';
 import ActionLink from '@/components/ActionLink.astro';
+import Reacciones from '@/components/Reacciones.astro';
+import ReproductorNarracion from '@/components/ReproductorNarracion.astro';
+import TarjetaLateral from '@/components/TarjetaLateral.astro';
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import Layout from '@/layouts/Layout.astro';
 import { listarComentarios, listarEscuelas, listarPublicaciones } from '@/data/publico/consultas';
 import type { BloqueArticulo, Publicacion } from '@/data/publico/modelos';
 import ConversacionEscuelas from '@/features/publicacion/components/ConversacionEscuelas.astro';
 import CuerpoArticulo from '@/features/publicacion/components/CuerpoArticulo.astro';
-import ReaccionesArticulo from '@/features/publicacion/components/ReaccionesArticulo.astro';
-import ReproductorNarracion from '@/features/publicacion/components/ReproductorNarracion.astro';
 import { minutos } from '@/lib/duracion';
 import { rutas } from '@/lib/rutas';
 
@@ -85,12 +86,11 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
 
       <div class="lateral">
         {publicacion.narracion && <ReproductorNarracion class="lateral__narracion" narracion={publicacion.narracion} />}
-        <ReaccionesArticulo class="lateral__reacciones" publicacionId={publicacion.id} hojas={publicacion.hojas} />
-        <section class="tarjeta-lateral lateral__autor" aria-labelledby="autor-titulo">
-          <h2 id="autor-titulo">Publicado por</h2>
+        <Reacciones class="lateral__reacciones" clave={`publicacion:${publicacion.id}`} hojas={publicacion.hojas} />
+        <TarjetaLateral class="lateral__autor" titulo="Publicado por" id="autor-titulo">
           <SchoolTag escuela={escuela.id} label={escuela.titulo} />
           <a class="boton boton--ghost" href={rutas.escuela(escuela.id)}>Ver perfil de la escuela <ArrowIcon aria-hidden="true" /></a>
-        </section>
+        </TarjetaLateral>
       </div>
     </div>
 
@@ -109,20 +109,6 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
   import { enlazarVolver } from '@/lib/volver';
 
   enlazarVolver(document.querySelector<HTMLAnchorElement>('[data-volver]'));
-
-  // Botones que muestran u ocultan un panel (transcripciones).
-  for (const boton of document.querySelectorAll<HTMLButtonElement>('[data-desplegar]')) {
-    const panel = document.getElementById(boton.getAttribute('aria-controls') ?? '');
-    const texto = boton.querySelector<HTMLElement>('[data-desplegar-texto]');
-    const cerrado = texto?.textContent ?? '';
-    if (!panel) continue;
-    boton.addEventListener('click', () => {
-      const abrir = panel.hidden;
-      panel.hidden = !abrir;
-      boton.setAttribute('aria-expanded', String(abrir));
-      if (texto) texto.textContent = abrir ? (texto.dataset.abierto ?? cerrado) : cerrado;
-    });
-  }
 </script>
 
 <style>
@@ -162,18 +148,7 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
 
   .comentarios { padding-bottom: 24px; }
 
-  :global(.tarjeta-lateral) {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 24px;
-    border-radius: var(--radio-l);
-    background: #fff;
-    box-shadow: var(--elevacion-1);
-  }
-  :global(.tarjeta-lateral h2) { margin: 0; color: var(--texto); font: var(--texto-control); }
-  .lateral__autor .boton :global(svg) { width: 20px; height: 20px; }
+  .lateral :global(.lateral__autor .boton svg) { width: 20px; height: 20px; }
 
   .sigue {
     display: flex;
@@ -197,7 +172,7 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
     .principal { order: 3; }
     .texto { order: 4; }
     .lateral :global(.lateral__reacciones) { order: 5; }
-    .lateral__autor { order: 6; }
+    .lateral :global(.lateral__autor) { order: 6; }
     .comentarios { order: 7; }
     .sigue { padding-top: 56px; padding-bottom: 72px; }
     .sigue ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
