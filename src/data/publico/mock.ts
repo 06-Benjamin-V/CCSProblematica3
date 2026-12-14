@@ -317,12 +317,12 @@ export const poemas: readonly Poema[] = [
   poema({
     id: 'aves', escuelaId: 'ruca-raqui', titulo: 'Donde viven las aves', fecha: '2026-11-02', autoria: 'Josefa M.', curso: '6.º básico', hojas: 33,
     texto: 'En el borde del lago\nse escuchan voces,\nalas que vuelven\ncada invierno.\n\nMi abuelo dice\nque las aves saben el camino\nporque nunca olvidan\ndónde las esperan.',
-    lectura: { src: '/media/ejemplos/poema-aves.m4a', duracionSegundos: 16 },
+    lectura: { src: '/media/ejemplos/poema-aves.m4a', duracionSegundos: 15 },
   }),
   poema({
     id: 'semilla', escuelaId: 'monte-verde', titulo: 'La abuela y la semilla', fecha: '2026-10-27', autoria: 'Anónimo', hojas: 29,
     texto: 'Me dijo que la semilla\nno se compra ni se guarda sola:\nse comparte,\ncomo la palabra.\n\nLa sembramos junto a la sala\ny cada mañana\nalguien pasa a mirarla\ncomo quien saluda.',
-    lectura: { src: '/media/ejemplos/poema-semilla.m4a', duracionSegundos: 17 },
+    lectura: { src: '/media/ejemplos/poema-semilla.m4a', duracionSegundos: 16 },
   }),
   poema({
     id: 'isla', escuelaId: 'ruca-raqui', titulo: 'Camino a Isla Huapi', fecha: '2026-10-20', autoria: 'Autoría colectiva', curso: '8.º básico', hojas: 52,
@@ -347,12 +347,12 @@ export const poemas: readonly Poema[] = [
   poema({
     id: 'cuello-negro', escuelaId: 'ruca-raqui', titulo: 'Cisne de cuello negro', fecha: '2026-09-10', autoria: 'Martina P.', curso: '7.º básico', hojas: 26,
     texto: 'Blanco el cuerpo,\nnegra la pregunta del cuello,\nel cisne cruza el lago\ncomo quien escribe despacio.',
-    lectura: { src: '/media/ejemplos/poema-cuello-negro.m4a', duracionSegundos: 10 },
+    lectura: { src: '/media/ejemplos/poema-cuello-negro.m4a', duracionSegundos: 9 },
   }),
   poema({
     id: 'fogon', escuelaId: 'monte-verde', titulo: 'Alrededor del fogón', fecha: '2026-08-28', autoria: 'Autoría colectiva', curso: '3.º básico', hojas: 21,
     texto: 'Alrededor del fogón\nlas palabras se calientan.\nLa abuela cuenta\ny el humo se lleva la historia\npara que otros la escuchen.',
-    lectura: { src: '/media/ejemplos/poema-fogon.m4a', duracionSegundos: 12 },
+    lectura: { src: '/media/ejemplos/poema-fogon.m4a', duracionSegundos: 11 },
   }),
 ];
 
