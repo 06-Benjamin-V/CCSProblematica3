@@ -81,8 +81,14 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
     <ul class="menu__lista">
       {secciones.map(seccion => seccion.submenu ? (
         <li>
-          <span class="menu__item" id={`menu-${seccion.id}`}>{seccion.etiqueta}</span>
-          <ul class="menu__submenu" aria-labelledby={`menu-${seccion.id}`}>
+          <button
+            type="button"
+            class="menu__item"
+            aria-expanded="false"
+            aria-controls={`menu-submenu-${seccion.id}`}
+            data-menu-submenu
+          >{seccion.etiqueta}<ChevronIcon class="menu__flecha" aria-hidden="true" /></button>
+          <ul id={`menu-submenu-${seccion.id}`} class="menu__submenu" aria-label={seccion.etiqueta} hidden>
             {seccion.submenu.map(enlace => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
           </ul>
         </li>
@@ -179,6 +185,13 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
   });
 
   cabecera.querySelector('[data-abrir-menu]')!.addEventListener('click', () => menu.showModal());
+  for (const boton of menu.querySelectorAll<HTMLButtonElement>('[data-menu-submenu]')) {
+    boton.addEventListener('click', () => {
+      const abrir = boton.getAttribute('aria-expanded') !== 'true';
+      boton.setAttribute('aria-expanded', String(abrir));
+      document.getElementById(boton.getAttribute('aria-controls')!)!.hidden = !abrir;
+    });
+  }
   menu.addEventListener('click', evento => {
     if ((evento.target as Element).closest('a, [data-abrir-preferencias]')) menu.close();
   });
@@ -428,28 +441,39 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
     font: 600 1.1875rem / 1.2 var(--fuente);
     text-decoration: none;
   }
-  a.menu__item:hover { background: var(--arena-100); }
-  .menu__item[aria-current] { background: var(--arena-100); color: var(--titulo); }
-  .menu__submenu {
-    display: flex;
-    gap: 4px;
-    margin: 0 8px 8px;
-    padding: 4px;
-    border: 1px solid var(--arena-200);
-    border-radius: var(--radio-pildora);
-    background: var(--arena-150);
+  button.menu__item {
+    justify-content: space-between;
+    width: 100%;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
   }
-  .menu__submenu li { flex: 1; min-width: 0; }
+  .menu__item:hover, button.menu__item[aria-expanded="true"] { background: var(--arena-100); }
+  .menu__flecha { rotate: 90deg; transition: rotate 160ms ease; }
+  [aria-expanded="true"] > .menu__flecha { rotate: -90deg; }
+  .menu__item[aria-current] { background: var(--arena-100); color: var(--titulo); }
+  /* Mismo desplegable de escritorio, con los colores claros del menú. */
+  .menu__submenu:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 4px 8px 8px;
+    padding: 6px;
+    border: 1px solid var(--arena-200);
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: var(--elevacion-1);
+  }
   .menu__submenu a {
     display: block;
-    padding: 10px 12px;
-    border-radius: var(--radio-pildora);
+    padding: 12px 14px;
+    border-radius: var(--radio-s);
     color: var(--texto);
-    font: var(--texto-pequeno);
-    text-align: center;
+    font: var(--texto-cuerpo);
     text-decoration: none;
   }
-  .menu__submenu a:hover { background: #ffffffb3; }
+  .menu__submenu a:hover { background: var(--arena-100); }
   .menu__pie { padding: 16px 20px 20px; }
   .menu__preferencias {
     display: inline-flex;
