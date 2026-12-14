@@ -1,0 +1,39 @@
+---
+import type { Credito } from '@/data/publico/modelos';
+
+interface Props {
+  credito: Credito;
+  /** Enlaza autor y licencia; sin enlaces cuando la foto está dentro de otro enlace. */
+  enlaces?: boolean;
+  class?: string;
+}
+
+// R360 / Crédito de imagen: píldora oscura sobre la esquina de una fotografía.
+const { credito, enlaces = false, class: className } = Astro.props;
+---
+<p class:list={['credito', className]}>
+  {enlaces ? (
+    <>Foto: <a href={credito.fuenteUrl}>{credito.autor}</a> · <a href={credito.licenciaUrl}>{credito.licencia}</a></>
+  ) : (
+    <>Foto: {credito.autor} · {credito.licencia}</>
+  )}
+</p>
+
+<style>
+  .credito {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    margin: 0;
+    padding: 4px 8px;
+    overflow: hidden;
+    border-radius: var(--radio-pildora);
+    background: #191714b3;
+    color: #fff;
+    font: 400 0.6875rem / 1.45 var(--fuente);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .credito a { color: inherit; text-underline-offset: .15em; }
+</style>
