@@ -60,8 +60,55 @@ export interface Publicacion extends FichaPublica {
   /** Fecha de publicación en formato ISO (AAAA-MM-DD). */
   readonly fecha: string;
   readonly foto: Foto;
-  /** Duración de la narración en minutos, si la publicación la tiene. */
-  readonly narracionMinutos?: number;
+  /** Frase bajo el título del artículo; por defecto, `texto`. */
+  readonly bajada?: string;
+  /** Curso o equipo que escribió, por ejemplo «Equipo de 5.º básico». */
+  readonly autoria?: string;
+  /** Pie de la fotografía principal. */
+  readonly pieFoto?: string;
+  /** Cuerpo del artículo; sin él, se muestra `texto` como único párrafo. */
+  readonly cuerpo?: readonly BloqueArticulo[];
+  /** Narración grabada por la comunidad, si la publicación la tiene. */
+  readonly narracion?: Narracion;
+  /** Hojas (reacciones anónimas) recibidas. */
+  readonly hojas: number;
+}
+
+export type BloqueArticulo =
+  | { readonly tipo: 'parrafo'; readonly texto: string }
+  | { readonly tipo: 'subtitulo'; readonly texto: string }
+  | { readonly tipo: 'cita'; readonly texto: string; readonly autor: string }
+  | { readonly tipo: 'video'; readonly video: Video };
+
+/** Archivo de audio o video con su duración, para mostrarla antes de cargarlo. */
+interface Medio {
+  readonly src: string;
+  readonly duracionSegundos: number;
+  /** Párrafos de la transcripción. */
+  readonly transcripcion: readonly string[];
+}
+
+export type Narracion = Medio;
+
+export interface Video extends Medio {
+  readonly titulo: string;
+  readonly portada: Foto;
+  /** Subtítulos en español (WebVTT). */
+  readonly subtitulos?: string;
+}
+
+/** Comentario de un encargado; las respuestas cuelgan del comentario original. */
+export interface Comentario {
+  readonly id: string;
+  readonly publicacionId: string;
+  readonly escuelaId: EscuelaId;
+  /** Cargo de quien comenta, por ejemplo «Encargada». */
+  readonly cargo: string;
+  /** Fecha y hora ISO. */
+  readonly fecha: string;
+  readonly texto: string;
+  /** Id del comentario al que responde. */
+  readonly respondeA?: string;
 }
 
 export interface Poema extends FichaPublica {
