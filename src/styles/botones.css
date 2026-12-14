@@ -1,0 +1,37 @@
+/* Botón R360: compartido por <Button> y <ActionLink>. */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-pildora);
+  font: var(--texto-control);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.boton[hidden] { display: none; }
+.boton svg { flex: none; }
+.boton--l { min-height: 50px; padding-inline: 24px; }
+.boton--icono { width: 44px; padding: 0; }
+.boton--l.boton--icono { width: 50px; }
+
+.boton--primary { background: var(--accion); color: #fff; }
+.boton--primary:hover { background: var(--accion-hover); }
+.boton--secondary { background: #fff; color: var(--texto); border-color: var(--piedra-200); }
+.boton--secondary:hover { background: var(--arena-100); }
+.boton--light { background: #fff; color: var(--texto); }
+.boton--light:hover { background: var(--arena-100); }
+.boton--ghost { min-height: 44px; padding-inline: 4px; background: transparent; color: var(--titulo); }
+.boton--ghost:hover { text-decoration: underline; text-underline-offset: .2em; }
+.boton--danger { background: #8a1c12; color: #fff; }
+.boton--overlay { background: #292b29; color: #fff; }
+.boton--overlay:hover { background: #3a3d39; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boton { transition: none; }
+}

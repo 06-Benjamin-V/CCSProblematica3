@@ -1,5 +1,6 @@
 @import '@fontsource-variable/inter';
 @import './tokens.css';
+@import './botones.css';
 
 :root {
   --verde: var(--verde-700);
@@ -20,24 +21,7 @@ img { display: block; max-width: 100%; }
 button, input { font: inherit; }
 .pill, .tag { border: 0; border-radius: 3rem; background: white; color: #29221e; }
 .pill { padding: .8rem 1.15rem; font-weight: 650; }
-.ui-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: .45rem;
-  min-height: 44px;
-  padding: .55rem 1rem;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  font: 600 .9375rem/1.2 Inter, "Segoe UI", sans-serif;
-  cursor: pointer;
-}
-.ui-button--light { color: #29221e; background: white; }
-.ui-button--overlay { color: white; background: #272b26; border-color: #a4a89e; }
-.ui-button--overlay:hover { color: #21251d; background: #f1f4eb; }
-.ui-button--icon { width: 44px; padding: 0; }
-.ui-button[data-step="-1"] svg { transform: rotate(180deg); }
-.ui-button[hidden] { display: none; }
+.boton[data-step="-1"] svg { transform: rotate(180deg); }
 .tag { display: inline-block; padding: .32rem .7rem; font-size: .78rem; font-weight: 650; }
 :focus-visible { outline: 3px solid #1776aa; outline-offset: 3px; box-shadow: 0 0 0 3px white; }
 .skip-link { position: absolute; z-index: 5; background: white; color: black; padding: 1rem; }
