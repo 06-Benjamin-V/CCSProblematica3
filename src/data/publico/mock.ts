@@ -295,11 +295,65 @@ export const comentarios: readonly Comentario[] = [
   },
 ];
 
+type DatosPoema = Omit<Poema, 'tipo' | 'etiqueta' | 'narracion'> & {
+  /** Lectura de ejemplo, grabada con voz sintética; la transcripción es el poema. */
+  lectura?: { src: string; duracionSegundos: number };
+};
+
+const poema = ({ lectura, ...datos }: DatosPoema): Poema => ({
+  tipo: 'poemas',
+  etiqueta: datos.escuelaId === 'monte-verde' ? 'Monte Verde' : 'Ruca Raqui',
+  ...datos,
+  // Una estrofa por párrafo, con los versos separados por barras.
+  narracion: lectura && { ...lectura, transcripcion: datos.texto.split('\n\n').map(estrofa => estrofa.replaceAll('\n', ' / ')) },
+});
+
 export const poemas: readonly Poema[] = [
-  { tipo: 'poemas', escuelaId: 'monte-verde', id: 'agua', titulo: 'Agua que guarda memoria', etiqueta: 'Monte Verde', texto: 'Agua que guarda memoria,\ncorre entre juncos y piedras,\nlleva la voz de mi escuela\nhasta la orilla del día.' },
-  { tipo: 'poemas', escuelaId: 'ruca-raqui', id: 'aves', titulo: 'Donde viven las aves', etiqueta: 'Ruca Raqui', texto: 'En el borde del lago\nse escuchan voces,\naves que cuentan\nnuestros nombres.' },
-  { tipo: 'poemas', escuelaId: 'monte-verde', id: 'semilla', titulo: 'La abuela y la semilla', etiqueta: 'Monte Verde', texto: 'Mi abuela guarda una semilla\nen la palma de su mano.\nMañana será verde\nlo que hoy sembramos.' },
-  { tipo: 'poemas', escuelaId: 'ruca-raqui', id: 'isla', titulo: 'Camino a Isla Huapi', etiqueta: 'Ruca Raqui', texto: 'El camino se abre al agua.\nDesde la orilla miramos\nel cielo que cruza el lago.' },
+  poema({
+    id: 'agua', escuelaId: 'monte-verde', titulo: 'Agua que guarda memoria', fecha: '2026-11-08', autoria: 'Autoría colectiva', hojas: 41,
+    texto: 'Agua que guarda memoria,\ncamino de aves y juncos,\nterritorio que nos enseña\na escuchar antes de hablar.\n\nEn cada orilla una historia,\nen cada encuentro una voz.\nLo que compartimos vive\ncuando lo cuidamos entre todos.',
+    lectura: { src: '/media/ejemplos/poema-agua.m4a', duracionSegundos: 20 },
+  }),
+  poema({
+    id: 'aves', escuelaId: 'ruca-raqui', titulo: 'Donde viven las aves', fecha: '2026-11-02', autoria: 'Josefa M.', curso: '6.º básico', hojas: 33,
+    texto: 'En el borde del lago\nse escuchan voces,\nalas que vuelven\ncada invierno.\n\nMi abuelo dice\nque las aves saben el camino\nporque nunca olvidan\ndónde las esperan.',
+    lectura: { src: '/media/ejemplos/poema-aves.m4a', duracionSegundos: 16 },
+  }),
+  poema({
+    id: 'semilla', escuelaId: 'monte-verde', titulo: 'La abuela y la semilla', fecha: '2026-10-27', autoria: 'Anónimo', hojas: 29,
+    texto: 'Me dijo que la semilla\nno se compra ni se guarda sola:\nse comparte,\ncomo la palabra.\n\nLa sembramos junto a la sala\ny cada mañana\nalguien pasa a mirarla\ncomo quien saluda.',
+    lectura: { src: '/media/ejemplos/poema-semilla.m4a', duracionSegundos: 17 },
+  }),
+  poema({
+    id: 'isla', escuelaId: 'ruca-raqui', titulo: 'Camino a Isla Huapi', fecha: '2026-10-20', autoria: 'Autoría colectiva', curso: '8.º básico', hojas: 52,
+    texto: 'El bote avanza lento,\nel viento trae olor a pasto,\ny el lago nos cuenta\nquién llegó primero.\n\nDesde la orilla miramos\nel cielo que cruza el agua.\nCamino a Isla Huapi\ntambién se aprende a esperar.',
+    lectura: { src: '/media/ejemplos/poema-isla.m4a', duracionSegundos: 18 },
+  }),
+  poema({
+    id: 'totora', escuelaId: 'monte-verde', titulo: 'Totora', fecha: '2026-10-14', autoria: 'Tomás H.', curso: '4.º básico', hojas: 47,
+    texto: 'Crece derecha\ncon los pies en el agua.\nCon ella se tejen\ncanastos y abrigo.\n\nLa cortamos con cuidado,\nsin llevarnos más de la cuenta,\npara que el humedal\nvuelva a vestirse.',
+    lectura: { src: '/media/ejemplos/poema-totora.m4a', duracionSegundos: 17 },
+  }),
+  poema({
+    id: 'sala-lago', escuelaId: 'ruca-raqui', titulo: 'El lago en la sala', fecha: '2026-10-06', autoria: 'Autoría colectiva', curso: '6.º básico', hojas: 45,
+    texto: 'Escribimos el lago\ncon palabras chicas,\ncada una una ola\nque vuelve a la orilla.\n\nAfuera llueve despacio\ny en el cuaderno\nel agua sigue\nsin mojar a nadie.',
+    lectura: { src: '/media/ejemplos/poema-sala-lago.m4a', duracionSegundos: 15 },
+  }),
+  poema({
+    id: 'lluvia', escuelaId: 'monte-verde', titulo: 'Lluvia sobre el estero', fecha: '2026-09-22', autoria: 'Amanda R.', curso: '5.º básico', hojas: 18,
+    texto: 'Cae la lluvia en el estero\ny el agua conversa con el agua.\nLos juncos se inclinan\npara escuchar mejor.',
+    lectura: { src: '/media/ejemplos/poema-lluvia.m4a', duracionSegundos: 10 },
+  }),
+  poema({
+    id: 'cuello-negro', escuelaId: 'ruca-raqui', titulo: 'Cisne de cuello negro', fecha: '2026-09-10', autoria: 'Martina P.', curso: '7.º básico', hojas: 26,
+    texto: 'Blanco el cuerpo,\nnegra la pregunta del cuello,\nel cisne cruza el lago\ncomo quien escribe despacio.',
+    lectura: { src: '/media/ejemplos/poema-cuello-negro.m4a', duracionSegundos: 10 },
+  }),
+  poema({
+    id: 'fogon', escuelaId: 'monte-verde', titulo: 'Alrededor del fogón', fecha: '2026-08-28', autoria: 'Autoría colectiva', curso: '3.º básico', hojas: 21,
+    texto: 'Alrededor del fogón\nlas palabras se calientan.\nLa abuela cuenta\ny el humo se lleva la historia\npara que otros la escuchen.',
+    lectura: { src: '/media/ejemplos/poema-fogon.m4a', duracionSegundos: 12 },
+  }),
 ];
 
 // Fotografías propias de las escuelas, reutilizadas como ejemplo en los álbumes.
