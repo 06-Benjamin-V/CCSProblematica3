@@ -52,6 +52,9 @@
   --elevacion-2: 0 0 0 1px #2a231f0f, 0 1px 2px #2a231f0d, 0 24px 56px -16px #2a231f47;
   --elevacion-3: 0 0 0 1px #2a231f14, 0 32px 80px -24px #2a231f66;
 
+  /* Opacidad del velo sobre fotografías con texto */
+  --velo-foto: 0.82;
+
   /* Espaciado de página */
   --margen-pagina: clamp(1.25rem, 5.5vw, 5rem);
   --ancho-max: 80rem;

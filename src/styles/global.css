@@ -1,6 +1,7 @@
 @import '@fontsource-variable/inter';
 @import './tokens.css';
 @import './botones.css';
+@import './preferencias.css';
 
 :root {
   --verde: var(--verde-700);
