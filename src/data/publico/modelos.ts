@@ -149,18 +149,51 @@ export interface Album extends FichaPublica {
   readonly hojas: number;
 }
 
+/** Relato de una pestaña del territorio (entorno, historia, cultura, espiritualidad). */
+export interface RelatoTerritorio {
+  /** Nombre de la pestaña, por ejemplo «Historia». */
+  readonly tema: string;
+  readonly titulo: string;
+  readonly parrafos: readonly string[];
+  /** El relato en voz de la comunidad. */
+  readonly narracion?: Narracion;
+}
+
 export interface Territorio {
   readonly id: TerritorioId;
   readonly escuelaId: EscuelaId;
   readonly nombre: string;
+  /** Nombre completo, por ejemplo «Humedal Vegas de Chivilcán». */
+  readonly titulo: string;
+  readonly bajada: string;
+  /** Comuna y región. */
+  readonly ubicacion: string;
+  /** Cómo se nombra el lugar en los textos: «el humedal», «el lago». */
+  readonly entorno: 'humedal' | 'lago';
+  /** Fotografía propia de la escuela para la portada del territorio. */
+  readonly portada: Foto;
   readonly paisaje: Foto & { readonly credito: Credito };
+  /** El primero es el relato del entorno; le siguen historia, cultura y espiritualidad. */
+  readonly relatos: readonly RelatoTerritorio[];
 }
 
+/** Ficha de flora y fauna (RF-19). */
 export interface Especie {
   readonly id: string;
   readonly territorioId: TerritorioId;
   readonly nombreComun: string;
+  readonly nombreCientifico: string;
   readonly grupo: 'flora' | 'fauna';
+  /** Tipo visible en la ficha, por ejemplo «Planta», «Ave» o «Mamífero». */
+  readonly clase: string;
+  /** Una frase para la tarjeta. */
+  readonly resumen: string;
+  readonly descripcion: string;
+  readonly foto: Foto & { readonly credito: Credito };
+  /** Relato grabado por la comunidad sobre la especie. */
+  readonly relato?: Narracion & { readonly titulo: string };
+  /** De dónde viene la información, por ejemplo «observación de la comunidad escolar, noviembre 2026». */
+  readonly fuente: string;
 }
 
 export type Contenido = Escuela | Publicacion | Poema | Album;

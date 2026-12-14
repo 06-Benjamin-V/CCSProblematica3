@@ -1,12 +1,16 @@
 import escuelaMonteVerde from '@/assets/fotos/escuela-monte-verde.webp';
 import escuelaRucaRaqui from '@/assets/fotos/escuela-ruca-raqui.webp';
+import especieCisne from '@/assets/fotos/especie-cisne-cuello-negro.webp';
+import especieCoipo from '@/assets/fotos/especie-coipo.webp';
+import especieTotora from '@/assets/fotos/especie-totora.webp';
+import especieTrile from '@/assets/fotos/especie-trile.webp';
 import esteroHumedal from '@/assets/fotos/estero-humedal.webp';
 import isloteAves from '@/assets/fotos/islote-aves.webp';
 import orillaLagoBudi from '@/assets/fotos/orilla-lago-budi.webp';
 import paisajeLagoBudi from '@/assets/fotos/paisaje-lago-budi.webp';
 import paisajeVegasChivilcan from '@/assets/fotos/paisaje-vegas-chivilcan.webp';
 import visitaRuka from '@/assets/fotos/visita-ruka.webp';
-import type { Album, BloqueArticulo, Comentario, Escuela, Especie, Poema, Portada, Publicacion, Territorio } from './modelos';
+import type { Album, BloqueArticulo, Comentario, Escuela, Especie, Poema, Portada, Publicacion, RelatoTerritorio, Territorio } from './modelos';
 
 // Datos de ejemplo para el desarrollo del sitio público.
 
@@ -16,11 +20,54 @@ export const portada: Portada = {
     'Dos comunidades escolares, una junto al humedal de Vegas de Chivilcán y otra frente al Lago Budi, comparten lo que aprenden, crean y cuidan.',
 };
 
+// Los relatos de historia, cultura y espiritualidad son de ejemplo: los
+// definitivos los escribe y valida cada comunidad.
+const relatosDe = (lugar: string, isla: string): RelatoTerritorio[] => [
+  {
+    tema: 'Historia',
+    titulo: 'Lo que recuerdan las familias',
+    parrafos: [
+      `Las familias de la escuela guardan recuerdos de cómo era ${lugar} antes y de cómo ha cambiado con los años. Este espacio reunirá esas memorias, contadas por quienes las vivieron.`,
+      'Cada relato se publica con el nombre o el curso que la escuela elija, y con el permiso de quien lo comparte.',
+    ],
+  },
+  {
+    tema: 'Cultura',
+    titulo: 'Oficios y saberes del territorio',
+    parrafos: [
+      `Tejidos, recolección, cocina y juegos: los saberes que nacen ${isla} se aprenden mirando y conversando con la comunidad.`,
+      'La escuela registra estos saberes con el contexto que la comunidad considera necesario para compartirlos con respeto.',
+    ],
+  },
+  {
+    tema: 'Espiritualidad',
+    titulo: 'Una relación de respeto con el agua',
+    parrafos: [
+      'La relación con el agua, la tierra y los seres que las habitan tiene un sentido profundo para la comunidad.',
+      'Estos relatos se comparten solo cuando la comunidad lo decide, y con las palabras que ella misma elige.',
+    ],
+  },
+];
+
+const textoEntorno = [
+  'Un territorio se conoce escuchando a quienes lo viven. Este espacio reúne memorias, observaciones y aprendizajes que la comunidad decidió compartir.',
+  'Los relatos culturales se publican con el contexto y la autoría elegidos por la escuela. El contenido definitivo será validado por la comunidad.',
+];
+const textoLago = [
+  'Un territorio se conoce escuchando a quienes lo viven. Este espacio reúne memorias, observaciones y aprendizajes que la comunidad decidió compartir desde Isla Huapi.',
+  textoEntorno[1]!,
+];
+
 export const territorios: readonly Territorio[] = [
   {
     id: 'lago-budi',
     escuelaId: 'ruca-raqui',
     nombre: 'Lago Budi',
+    titulo: 'Lago Budi',
+    bajada: 'Un lago costero en Saavedra donde la escuela aprende a mirar el agua, las aves y la vida de Isla Huapi.',
+    ubicacion: 'Saavedra, Región de La Araucanía',
+    entorno: 'lago',
+    portada: { src: orillaLagoBudi, alt: 'Lancha detenida junto a la orilla del Lago Budi' },
     paisaje: {
       src: paisajeLagoBudi,
       alt: 'Lago Budi al atardecer, con una isla boscosa al fondo',
@@ -31,11 +78,29 @@ export const territorios: readonly Territorio[] = [
         licenciaUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
       },
     },
+    relatos: [
+      {
+        tema: 'Lago',
+        titulo: 'El agua como lugar de encuentro',
+        parrafos: textoLago,
+        narracion: {
+          src: '/media/ejemplos/relato-lago.m4a',
+          duracionSegundos: 29,
+          transcripcion: ['El agua como lugar de encuentro.', ...textoLago],
+        },
+      },
+      ...relatosDe('el lago', 'en Isla Huapi'),
+    ],
   },
   {
     id: 'vegas-chivilcan',
     escuelaId: 'monte-verde',
     nombre: 'Vegas de Chivilcán',
+    titulo: 'Humedal Vegas de Chivilcán',
+    bajada: 'Un humedal urbano en Temuco donde la escuela aprende a observar el agua, las aves y las plantas que lo habitan.',
+    ubicacion: 'Temuco, Región de La Araucanía',
+    entorno: 'humedal',
+    portada: { src: esteroHumedal, alt: 'Estero de aguas claras entre pastizales dorados y cerros' },
     paisaje: {
       src: paisajeVegasChivilcan,
       alt: 'Humedal Vegas de Chivilcán con pastizales y espejos de agua',
@@ -46,15 +111,121 @@ export const territorios: readonly Territorio[] = [
         licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       },
     },
+    relatos: [
+      {
+        tema: 'Humedal',
+        titulo: 'El agua como lugar de encuentro',
+        parrafos: textoEntorno,
+        narracion: {
+          src: '/media/ejemplos/relato-humedal.m4a',
+          duracionSegundos: 27,
+          transcripcion: ['El agua como lugar de encuentro.', ...textoEntorno],
+        },
+      },
+      ...relatosDe('el humedal', 'junto al humedal'),
+    ],
   },
 ];
 
-// Registros ilustrativos para probar los filtros de flora y fauna por territorio.
+// Fichas de flora y fauna. Las fotografías son de Wikimedia Commons y su
+// licencia exige mostrar autor y licencia junto a la imagen.
+const ccBy4 = { licencia: 'CC BY 4.0', licenciaUrl: 'https://creativecommons.org/licenses/by/4.0/' };
+const ccBySa4 = { licencia: 'CC BY-SA 4.0', licenciaUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' };
+const commons = (archivo: string) => `https://commons.wikimedia.org/wiki/File:${archivo}`;
+const fuente = 'observación de la comunidad escolar, noviembre 2026';
+
+type FichaBase = Omit<Especie, 'id' | 'territorioId' | 'resumen'>;
+
+const totora: FichaBase = {
+  nombreComun: 'Totora',
+  nombreCientifico: 'Schoenoplectus californicus',
+  grupo: 'flora',
+  clase: 'Planta',
+  descripcion: 'Planta que crece con los pies en el agua, en orillas de humedales y lagos. En la escuela se usa para conversar sobre los oficios que nacen del territorio, como el tejido de canastos.',
+  foto: {
+    src: especieTotora,
+    alt: 'Totoral en la orilla de un lago de aguas azules, con cerros boscosos al fondo',
+    credito: { autor: 'Krzysztof Ziarnek', fuenteUrl: commons('Schoenoplectus_californicus_kz01.jpg'), ...ccBy4 },
+  },
+  relato: {
+    titulo: 'Relato sobre la totora',
+    src: '/media/ejemplos/especie-totora.m4a',
+    duracionSegundos: 14,
+    transcripcion: ['Planta que crece con los pies en el agua, en orillas de humedales y lagos. En la escuela se usa para conversar sobre los oficios que nacen del territorio, como el tejido de canastos.'],
+  },
+  fuente,
+};
+
+const trile: FichaBase = {
+  nombreComun: 'Trile',
+  nombreCientifico: 'Agelasticus thilius',
+  grupo: 'fauna',
+  clase: 'Ave',
+  descripcion: 'Ave pequeña de plumaje negro, con una mancha amarilla en el hombro. Vive entre juncos y totoras, donde arma su nido; su canto es de los primeros que se reconocen al llegar a la orilla.',
+  foto: {
+    src: especieTrile,
+    alt: 'Trile macho, de plumaje negro, posado entre tallos de totora',
+    credito: { autor: 'Charles J. Sharp', fuenteUrl: commons('Yellow-winged_blackbird_(Agelasticus_thilius)_male_Santiago.jpg'), ...ccBySa4 },
+  },
+  relato: {
+    titulo: 'Relato sobre el trile',
+    src: '/media/ejemplos/especie-trile.m4a',
+    duracionSegundos: 15,
+    transcripcion: ['Ave pequeña de plumaje negro, con una mancha amarilla en el hombro. Vive entre juncos y totoras, donde arma su nido; su canto es de los primeros que se reconocen al llegar a la orilla.'],
+  },
+  fuente,
+};
+
+const cisne: FichaBase = {
+  nombreComun: 'Cisne de cuello negro',
+  nombreCientifico: 'Cygnus melancoryphus',
+  grupo: 'fauna',
+  clase: 'Ave',
+  descripcion: 'Ave acuática de cuerpo blanco, cuello negro y una carúncula roja sobre el pico. Se alimenta de plantas que crecen bajo el agua, por eso su presencia nos habla de la salud del lugar.',
+  foto: {
+    src: especieCisne,
+    alt: 'Cisne de cuello negro nadando, con el pico gris y la carúncula roja',
+    credito: { autor: 'Charles J. Sharp', fuenteUrl: commons('Black-necked_swan_(Cygnus_melancoryphus)_Santiago.jpg'), ...ccBySa4 },
+  },
+  relato: {
+    titulo: 'Relato sobre el cisne de cuello negro',
+    src: '/media/ejemplos/especie-cisne-cuello-negro.m4a',
+    duracionSegundos: 14,
+    transcripcion: ['Ave acuática de cuerpo blanco, cuello negro y una carúncula roja sobre el pico. Se alimenta de plantas que crecen bajo el agua, por eso su presencia nos habla de la salud del lugar.'],
+  },
+  fuente,
+};
+
+const coipo: FichaBase = {
+  nombreComun: 'Coipo',
+  nombreCientifico: 'Myocastor coypus',
+  grupo: 'fauna',
+  clase: 'Mamífero',
+  descripcion: 'Roedor grande que vive en orillas, canales y lagunas. Nada con facilidad y cava sus madrigueras en la ribera; se deja ver sobre todo al amanecer y al atardecer.',
+  foto: {
+    src: especieCoipo,
+    alt: 'Coipo nadando con la cabeza fuera del agua',
+    credito: { autor: 'Charles J. Sharp', fuenteUrl: commons('Coypu_(Myocastor_coypus_coypus)_swimming_Tricao.jpg'), ...ccBySa4 },
+  },
+  relato: {
+    titulo: 'Relato sobre el coipo',
+    src: '/media/ejemplos/especie-coipo.m4a',
+    duracionSegundos: 13,
+    transcripcion: ['Roedor grande que vive en orillas, canales y lagunas. Nada con facilidad y cava sus madrigueras en la ribera; se deja ver sobre todo al amanecer y al atardecer.'],
+  },
+  fuente,
+};
+
+// Cada escuela registra sus propias fichas, aunque la especie se repita.
 export const especies: readonly Especie[] = [
-  { id: 'junco', territorioId: 'vegas-chivilcan', nombreComun: 'Junco', grupo: 'flora' },
-  { id: 'tagua', territorioId: 'vegas-chivilcan', nombreComun: 'Tagua', grupo: 'fauna' },
-  { id: 'totora', territorioId: 'lago-budi', nombreComun: 'Totora', grupo: 'flora' },
-  { id: 'cisne-cuello-negro', territorioId: 'lago-budi', nombreComun: 'Cisne de cuello negro', grupo: 'fauna' },
+  { ...totora, id: 'totora-chivilcan', territorioId: 'vegas-chivilcan', resumen: 'Crece con los pies en el agua; con ella se tejen canastos.' },
+  { ...trile, id: 'trile-chivilcan', territorioId: 'vegas-chivilcan', resumen: 'Ave de los juncales; su canto se reconoce en la orilla.' },
+  { ...cisne, id: 'cisne-chivilcan', territorioId: 'vegas-chivilcan', resumen: 'Visita los espejos de agua; lo buscamos con binoculares.' },
+  { ...coipo, id: 'coipo-chivilcan', territorioId: 'vegas-chivilcan', resumen: 'Vive en orillas y canales; nada con facilidad.' },
+  { ...totora, id: 'totora-budi', territorioId: 'lago-budi', resumen: 'Crece con los pies en el agua; con ella se tejen canastos.' },
+  { ...trile, id: 'trile-budi', territorioId: 'lago-budi', resumen: 'Ave de los juncales; su canto se reconoce en la orilla.' },
+  { ...cisne, id: 'cisne-budi', territorioId: 'lago-budi', resumen: 'Habita el Lago Budi; lo observamos en invierno.' },
+  { ...coipo, id: 'coipo-budi', territorioId: 'lago-budi', resumen: 'Vive en orillas y canales; nada con facilidad.' },
 ];
 
 export const escuelas: readonly Escuela[] = [

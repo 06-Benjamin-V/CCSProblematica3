@@ -66,3 +66,7 @@ export async function listarTerritorios(): Promise<readonly Territorio[]> {
 export async function listarEspecies(territorioId: TerritorioId): Promise<readonly Especie[]> {
   return especies.filter(item => item.territorioId === territorioId);
 }
+
+export async function obtenerTerritorio(id: TerritorioId): Promise<Territorio | undefined> {
+  return territorios.find(item => item.id === id);
+}
