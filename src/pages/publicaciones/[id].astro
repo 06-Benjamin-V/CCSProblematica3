@@ -138,7 +138,7 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
     padding: 48px var(--margen-pagina) 24px;
   }
   .lectura { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
-  .lateral { position: sticky; top: 112px; display: flex; flex-direction: column; gap: 20px; }
+  .lateral { display: flex; flex-direction: column; gap: 20px; }
 
   .encabezado { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
   .migas { display: flex; flex-wrap: wrap; margin: 0; padding: 0; font: var(--texto-meta); list-style: none; }
@@ -205,7 +205,6 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
     .sigue ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   :global(html[data-lectura="true"]) .articulo { grid-template-columns: minmax(0, 808px); justify-content: center; }
-  :global(html[data-lectura="true"]) .lateral { position: static; }
 
   @media (max-width: 40rem) {
     .articulo { padding: 24px 20px 16px; gap: 24px; }
