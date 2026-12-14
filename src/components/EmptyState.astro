@@ -1,0 +1,50 @@
+---
+import DocumentIcon from '@/components/icons/DocumentIcon.svg';
+
+interface Props {
+  titulo: string;
+  texto: string;
+  /** Oculto al cargar; ListadoFiltrable (lib/listado.ts) lo muestra cuando no hay resultados. */
+  hidden?: boolean;
+}
+
+// Estado sin resultados de un listado filtrable, con el botón «Quitar filtros».
+// El ícono se puede cambiar con el slot «icono».
+const { titulo, texto, hidden = false } = Astro.props;
+---
+<div class="vacio" {hidden} data-vacio>
+  <span class="vacio__icono"><slot name="icono"><DocumentIcon aria-hidden="true" /></slot></span>
+  <h2>{titulo}</h2>
+  <p>{texto}</p>
+  <button type="button" class="boton boton--secondary" data-quitar>Quitar filtros</button>
+</div>
+
+<style>
+  .vacio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 64px 20px 32px;
+    text-align: center;
+  }
+  .vacio[hidden] { display: none; }
+  .vacio__icono {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--arena-100);
+    color: var(--texto-suave);
+  }
+  .vacio__icono :global(svg) { width: 24px; height: 24px; }
+  h2 { margin: 0; color: var(--titulo); font: 600 1.75rem / 1.25 var(--fuente); letter-spacing: -0.01em; text-wrap: balance; }
+  p { max-width: 32em; margin: 0 0 12px; color: var(--texto-suave); font: var(--texto-cuerpo); }
+
+  @media (max-width: 40rem) {
+    .vacio { padding-top: 40px; }
+    h2 { font-size: 1.375rem; }
+  }
+</style>
