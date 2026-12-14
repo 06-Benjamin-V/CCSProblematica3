@@ -1,32 +1,47 @@
 import { albumes, escuelas, especies, poemas, publicaciones, territorios } from './mock';
-import type { Contenido, EscuelaId, TerritorioId } from './modelos';
+import type { Contenido, Escuela, EscuelaId, Especie, Publicacion, Territorio, TerritorioId } from './modelos';
+
+// Las consultas son asíncronas para que reemplazar los datos de ejemplo por
+// Supabase no obligue a cambiar las páginas que las usan.
 
 const contenidos: readonly Contenido[] = [...escuelas, ...publicaciones, ...poemas, ...albumes];
 
-export function listarContenidos(): readonly Contenido[] {
+const porFechaDescendente = (a: Publicacion, b: Publicacion) => b.fecha.localeCompare(a.fecha);
+
+export async function listarContenidos(): Promise<readonly Contenido[]> {
   return contenidos;
 }
 
-export function listarEscuelas() {
+export async function listarEscuelas(): Promise<readonly Escuela[]> {
   return escuelas;
 }
 
-export function listarPublicaciones(escuelaId?: EscuelaId) {
-  return escuelaId ? publicaciones.filter(item => item.escuelaId === escuelaId) : publicaciones;
+export async function obtenerEscuela(id: EscuelaId): Promise<Escuela | undefined> {
+  return escuelas.find(item => item.id === id);
 }
 
-export function listarPoemas() {
+/** Publicaciones más recientes primero; opcionalmente de una sola escuela. */
+export async function listarPublicaciones(
+  { escuelaId, limite }: { escuelaId?: EscuelaId; limite?: number } = {},
+): Promise<readonly Publicacion[]> {
+  const lista = publicaciones
+    .filter(item => !escuelaId || item.escuelaId === escuelaId)
+    .toSorted(porFechaDescendente);
+  return limite === undefined ? lista : lista.slice(0, limite);
+}
+
+export async function listarPoemas() {
   return poemas;
 }
 
-export function listarAlbumes() {
+export async function listarAlbumes() {
   return albumes;
 }
 
-export function obtenerTerritorio(escuelaId: EscuelaId) {
-  return territorios.find(item => item.escuelaId === escuelaId);
+export async function listarTerritorios(): Promise<readonly Territorio[]> {
+  return territorios;
 }
 
-export function listarEspecies(territorioId: TerritorioId) {
+export async function listarEspecies(territorioId: TerritorioId): Promise<readonly Especie[]> {
   return especies.filter(item => item.territorioId === territorioId);
 }
