@@ -1,46 +1,19 @@
 ---
-export interface Miga {
-  readonly etiqueta: string;
-  /** Sin href, es la página actual. */
-  readonly href?: string;
-}
-
 interface Props {
   titulo: string;
   bajada?: string;
-  migas: readonly Miga[];
 }
 
-// Encabezado de las páginas sin portada: migas de pan, título y bajada.
-const { titulo, bajada, migas } = Astro.props;
+// Encabezado de las páginas sin portada: título y bajada.
+const { titulo, bajada } = Astro.props;
 ---
 <header class="encabezado">
-  <nav aria-label="Ruta de navegación">
-    <ol class="migas">
-      {migas.map(miga => (
-        <li>{miga.href ? <a href={miga.href}>{miga.etiqueta}</a> : <span aria-current="page">{miga.etiqueta}</span>}</li>
-      ))}
-    </ol>
-  </nav>
   <h1>{titulo}</h1>
   {bajada && <p class="bajada">{bajada}</p>}
 </header>
 
 <style>
   .encabezado { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-
-  .migas {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    margin: 0;
-    padding: 0;
-    font: var(--texto-meta);
-    list-style: none;
-  }
-  .migas li + li::before { content: '/'; margin-inline: 8px; color: var(--piedra-200); }
-  .migas a { color: var(--texto-suave); text-underline-offset: .2em; }
-  .migas [aria-current] { color: var(--texto); font: var(--texto-etiqueta); }
 
   h1 {
     margin: 0;

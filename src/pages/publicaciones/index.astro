@@ -3,7 +3,6 @@ import PageHeader from '@/components/PageHeader.astro';
 import Layout from '@/layouts/Layout.astro';
 import { listarEscuelas, listarPublicaciones } from '@/data/publico/consultas';
 import ListadoPublicaciones from '@/features/publicaciones/components/ListadoPublicaciones.astro';
-import { rutas } from '@/lib/rutas';
 
 const [escuelas, publicaciones] = await Promise.all([listarEscuelas(), listarPublicaciones()]);
 const bajada = 'Experiencias, cultura y aprendizajes de ambas comunidades.';
@@ -11,7 +10,7 @@ const bajada = 'Experiencias, cultura y aprendizajes de ambas comunidades.';
 <Layout title="Publicaciones · Trafkintu Kimün" description={bajada}>
   <main id="contenido" tabindex="-1">
     <div class="pagina">
-      <PageHeader titulo="Publicaciones" {bajada} migas={[{ etiqueta: 'Inicio', href: rutas.inicio }, { etiqueta: 'Publicaciones' }]} />
+      <PageHeader titulo="Publicaciones" {bajada} />
       <ListadoPublicaciones {escuelas} {publicaciones} />
     </div>
   </main>
