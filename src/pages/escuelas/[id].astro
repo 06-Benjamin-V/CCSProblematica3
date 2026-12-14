@@ -1,20 +1,32 @@
 ---
+import type { GetStaticPaths } from 'astro';
 import Layout from '@/layouts/Layout.astro';
 import { listarEscuelas, listarPublicaciones, listarTerritorios } from '@/data/publico/consultas';
+import type { Escuela } from '@/data/publico/modelos';
 import LateralEscuela from '@/features/escuela/components/LateralEscuela.astro';
 import PestanasEscuela from '@/features/escuela/components/PestanasEscuela.astro';
 import PortadaEscuela from '@/features/escuela/components/PortadaEscuela.astro';
 import PublicacionesEscuela from '@/features/escuela/components/PublicacionesEscuela.astro';
 
-const ID = 'monte-verde';
+// Una página por escuela: /escuelas/monte-verde/ y /escuelas/ruca-raqui/.
+export const getStaticPaths = (async () => {
+  const escuelas = await listarEscuelas();
+  return escuelas.map(escuela => ({
+    params: { id: escuela.id },
+    props: { escuela, otra: escuelas.find(item => item.id !== escuela.id) },
+  }));
+}) satisfies GetStaticPaths;
 
-const [escuelas, territorios, publicaciones] = await Promise.all([
-  listarEscuelas(),
+interface Props {
+  escuela: Escuela;
+  otra?: Escuela;
+}
+
+const { escuela, otra } = Astro.props;
+const [territorios, publicaciones] = await Promise.all([
   listarTerritorios(),
-  listarPublicaciones({ escuelaId: ID }),
+  listarPublicaciones({ escuelaId: escuela.id }),
 ]);
-const escuela = escuelas.find(item => item.id === ID)!;
-const otra = escuelas.find(item => item.id !== ID);
 const territorio = territorios.find(item => item.id === escuela.territorioId)!;
 ---
 <Layout title={`${escuela.titulo} · Trafkintu Kimün`} description={escuela.presentacion} header="over-image">
