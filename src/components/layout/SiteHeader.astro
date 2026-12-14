@@ -8,7 +8,12 @@ import SearchIcon from '@/components/icons/SearchIcon.svg';
 import TextSizeIcon from '@/components/icons/TextSizeIcon.svg';
 import { rutas, secciones } from '@/lib/rutas';
 
-const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
+// Sección y enlace de la página actual; una sección con submenú queda marcada
+// cuando la página es una de sus opciones (por ejemplo, la de una escuela).
+const sinBarraFinal = (ruta: string) => ruta.replace(/(.)\/$/, '$1');
+const ruta = sinBarraFinal(Astro.url.pathname);
+const esActual = (href?: string) => href !== undefined && sinBarraFinal(href) === ruta;
+const actual = secciones.find(seccion => esActual(seccion.href) || seccion.submenu?.some(enlace => esActual(enlace.href)))?.id;
 ---
 <header class="cabecera" data-cabecera>
   <div class="cabecera__fondo">
@@ -28,9 +33,10 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
                 aria-expanded="false"
                 aria-controls={`submenu-${seccion.id}`}
                 data-submenu
+                data-actual={seccion.id === actual ? '' : undefined}
               >{seccion.etiqueta}<ChevronIcon class="nav__flecha" aria-hidden="true" /></button>
               <ul id={`submenu-${seccion.id}`} class="submenu" aria-label={seccion.etiqueta} hidden>
-                {seccion.submenu.map(enlace => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+                {seccion.submenu.map(enlace => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
               </ul>
             </li>
           ) : (
@@ -89,9 +95,10 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
             aria-expanded="false"
             aria-controls={`menu-submenu-${seccion.id}`}
             data-menu-submenu
+            data-actual={seccion.id === actual ? '' : undefined}
           >{seccion.etiqueta}<ChevronIcon class="menu__flecha" aria-hidden="true" /></button>
           <ul id={`menu-submenu-${seccion.id}`} class="menu__submenu" aria-label={seccion.etiqueta} hidden>
-            {seccion.submenu.map(enlace => <li><a href={enlace.href}>{enlace.etiqueta}</a></li>)}
+            {seccion.submenu.map(enlace => <li><a href={enlace.href} aria-current={esActual(enlace.href) ? 'page' : undefined}>{enlace.etiqueta}</a></li>)}
           </ul>
         </li>
       ) : (
@@ -283,7 +290,7 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
     cursor: pointer;
   }
   .nav__item:hover { background: #ffffff1f; }
-  .nav__item[aria-current] { background: #ffffff33; font-weight: 600; }
+  .nav__item[aria-current], .nav__item[data-actual] { background: #ffffff33; font-weight: 600; }
   .nav__item[aria-expanded="true"] { background: #ffffff33; }
   .nav__flecha { width: 16px; height: 16px; margin-left: 4px; rotate: 90deg; transition: rotate 160ms ease; }
   [aria-expanded="true"] > .nav__flecha { rotate: -90deg; }
@@ -314,6 +321,7 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
     white-space: nowrap;
   }
   .submenu a:hover { background: #ffffff1f; }
+  .submenu a[aria-current] { background: #ffffff1f; font-weight: 600; }
 
   .busqueda {
     display: flex;
@@ -462,7 +470,7 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
   .menu__item:hover, button.menu__item[aria-expanded="true"] { background: var(--arena-100); }
   .menu__flecha { rotate: 90deg; transition: rotate 160ms ease; }
   [aria-expanded="true"] > .menu__flecha { rotate: -90deg; }
-  .menu__item[aria-current] { background: var(--arena-100); color: var(--titulo); }
+  .menu__item[aria-current], .menu__item[data-actual] { background: var(--arena-100); color: var(--titulo); }
   /* Mismo desplegable de escritorio, con los colores claros del menú. */
   .menu__submenu:not([hidden]) {
     display: flex;
@@ -484,6 +492,7 @@ const actual = Astro.url.pathname === rutas.inicio ? 'inicio' : undefined;
     text-decoration: none;
   }
   .menu__submenu a:hover { background: var(--arena-100); }
+  .menu__submenu a[aria-current] { background: var(--arena-100); color: var(--titulo); font-weight: 600; }
   .menu__pie { padding: 16px 20px 20px; }
   .menu__preferencias {
     display: inline-flex;
