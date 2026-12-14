@@ -1,0 +1,33 @@
+---
+import PageHeader from '@/components/PageHeader.astro';
+import Layout from '@/layouts/Layout.astro';
+import { listarAlbumes, listarEscuelas } from '@/data/publico/consultas';
+import ListadoAlbumes from '@/features/galeria/components/ListadoAlbumes.astro';
+
+const [escuelas, albumes] = await Promise.all([listarEscuelas(), listarAlbumes()]);
+const bajada = 'Álbumes de ambas comunidades, del más reciente al más antiguo.';
+---
+<Layout title="Galería · Trafkintu Kimün" description={bajada}>
+  <main id="contenido" tabindex="-1">
+    <div class="pagina">
+      <PageHeader titulo="Galería" {bajada} />
+      <ListadoAlbumes {escuelas} {albumes} />
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .pagina {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    max-width: calc(var(--ancho-max) + 2 * var(--margen-pagina));
+    margin-inline: auto;
+    padding: 48px var(--margen-pagina) 96px;
+  }
+  main:focus { outline: none; }
+
+  @media (max-width: 40rem) {
+    .pagina { gap: 24px; padding: 24px 20px 56px; }
+  }
+</style>
