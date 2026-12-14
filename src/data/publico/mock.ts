@@ -98,7 +98,7 @@ export const escuelas: readonly Escuela[] = [
       src: escuelaRucaRaqui,
       alt: 'Estudiantes de la Escuela Ruca Raqui trabajando en la sala de clases',
     },
-    portada: { src: paisajeLagoBudi, alt: 'Lago Budi al atardecer, con una isla boscosa al fondo' },
+    portada: { src: orillaLagoBudi, alt: 'Lancha detenida junto a la orilla del Lago Budi' },
   },
 ];
 
@@ -123,7 +123,8 @@ export const publicaciones: readonly Publicacion[] = [
     fecha: '2026-11-06',
     titulo: 'Voces y memorias del Lago Budi',
     etiqueta: 'Ruca Raqui · Cultura',
-    texto: 'La comunidad comparte sus recuerdos junto al lago.',
+    texto: 'Nuestra comunidad comparte una mirada desde Isla Huapi.',
+    narracionMinutos: 5,
     foto: { src: orillaLagoBudi, alt: 'Lancha detenida junto a la orilla del Lago Budi' },
   },
   {
@@ -145,7 +146,8 @@ export const publicaciones: readonly Publicacion[] = [
     fecha: '2026-10-29',
     titulo: 'Lo que aprendimos contando cisnes',
     etiqueta: 'Ruca Raqui · Biodiversidad',
-    texto: 'Observamos las aves que habitan el borde del agua.',
+    texto: 'Registro de una mañana de observación en el lago.',
+    narracionMinutos: 3,
     foto: { src: isloteAves, alt: 'Islote con vegetación y aves volando sobre el lago' },
   },
   {
@@ -169,6 +171,17 @@ export const publicaciones: readonly Publicacion[] = [
     etiqueta: 'Monte Verde · Salidas',
     texto: 'Registros de nuestra salida al territorio.',
     foto: { src: esteroHumedal, alt: 'Estero de aguas claras entre pastizales dorados y cerros' },
+  },
+  {
+    tipo: 'publicaciones',
+    id: 'lago-sala',
+    escuelaId: 'ruca-raqui',
+    categoria: 'Experiencias',
+    fecha: '2026-10-15',
+    titulo: 'Escribimos el lago en la sala',
+    etiqueta: 'Ruca Raqui · Experiencias',
+    texto: 'Relatos que nacieron después de una salida.',
+    foto: { src: escuelaRucaRaqui, alt: 'Estudiantes de la Escuela Ruca Raqui escribiendo en la sala de clases' },
   },
 ];
 
