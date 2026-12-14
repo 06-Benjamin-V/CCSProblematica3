@@ -1,5 +1,5 @@
-import { albumes, escuelas, especies, poemas, publicaciones, territorios } from './mock';
-import type { Contenido, Escuela, EscuelaId, Especie, Publicacion, Territorio, TerritorioId } from './modelos';
+import { albumes, escuelas, especies, poemas, portada, publicaciones, territorios } from './mock';
+import type { Contenido, Escuela, EscuelaId, Especie, Portada, Publicacion, Territorio, TerritorioId } from './modelos';
 
 // Las consultas son asíncronas para que reemplazar los datos de ejemplo por
 // Supabase no obligue a cambiar las páginas que las usan.
@@ -7,6 +7,10 @@ import type { Contenido, Escuela, EscuelaId, Especie, Publicacion, Territorio, T
 const contenidos: readonly Contenido[] = [...escuelas, ...publicaciones, ...poemas, ...albumes];
 
 const porFechaDescendente = (a: Publicacion, b: Publicacion) => b.fecha.localeCompare(a.fecha);
+
+export async function obtenerPortada(): Promise<Portada> {
+  return portada;
+}
 
 export async function listarContenidos(): Promise<readonly Contenido[]> {
   return contenidos;

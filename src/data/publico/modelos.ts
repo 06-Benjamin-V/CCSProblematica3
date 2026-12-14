@@ -77,3 +77,9 @@ export interface Especie {
 }
 
 export type Contenido = Escuela | Publicacion | Poema | Album;
+
+/** Textos de bienvenida de la portada, editables por los encargados. */
+export interface Portada {
+  readonly titulo: string;
+  readonly presentacion: string;
+}

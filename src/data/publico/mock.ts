@@ -6,9 +6,15 @@ import orillaLagoBudi from '@/assets/fotos/orilla-lago-budi.webp';
 import paisajeLagoBudi from '@/assets/fotos/paisaje-lago-budi.webp';
 import paisajeVegasChivilcan from '@/assets/fotos/paisaje-vegas-chivilcan.webp';
 import visitaRuka from '@/assets/fotos/visita-ruka.webp';
-import type { Album, Escuela, Especie, Poema, Publicacion, Territorio } from './modelos';
+import type { Album, Escuela, Especie, Poema, Portada, Publicacion, Territorio } from './modelos';
 
 // Datos de ejemplo para el desarrollo del sitio público.
+
+export const portada: Portada = {
+  titulo: 'Saberes que nacen junto al agua.',
+  presentacion:
+    'Dos comunidades escolares, una junto al humedal de Vegas de Chivilcán y otra frente al Lago Budi, comparten lo que aprenden, crean y cuidan.',
+};
 
 export const territorios: readonly Territorio[] = [
   {
