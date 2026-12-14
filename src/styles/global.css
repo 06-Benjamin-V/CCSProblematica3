@@ -1,11 +1,16 @@
+@import '@fontsource-variable/inter';
+@import './tokens.css';
+
 :root {
-  --verde: #39751b;
-  --paper: #f8f5f1;
-  --ink: #211e1b;
-  --accent: #802807;
-  font-family: Inter, "Segoe UI", sans-serif;
+  --verde: var(--verde-700);
+  --paper: var(--superficie);
+  --ink: var(--texto);
+  --accent: var(--titulo);
+  font-family: var(--fuente);
   color: var(--ink);
   background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 * { box-sizing: border-box; }
 body, h1, h2, h3 { margin: 0; }
