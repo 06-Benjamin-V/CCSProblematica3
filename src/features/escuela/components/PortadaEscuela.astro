@@ -1,0 +1,161 @@
+---
+import ActionLink from '@/components/ActionLink.astro';
+import Photo from '@/components/Photo.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import LocationIcon from '@/components/icons/LocationIcon.svg';
+import type { Escuela, Territorio } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  escuela: Escuela;
+  territorio: Territorio;
+}
+
+const { escuela, territorio } = Astro.props;
+---
+<section class="portada" aria-labelledby="escuela-titulo">
+  <Photo
+    class="portada__foto"
+    photo={escuela.portada}
+    widths={[640, 960, 1280, 1920]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    decorative
+  />
+  <div class="velo" aria-hidden="true"></div>
+
+  <div class="identidad">
+    <div class="identidad__texto">
+      <nav class="migas" aria-label="Ruta de navegación">
+        <ol>
+          <li><a href={rutas.inicio}>Inicio</a></li>
+          <li><a href={rutas.escuelas}>Escuelas</a></li>
+          <li><span aria-current="page">{escuela.nombreCorto}</span></li>
+        </ol>
+      </nav>
+      <div class="nombre">
+        <Photo
+          class="emblema"
+          photo={escuela.foto}
+          widths={[88, 176]}
+          sizes="88px"
+          loading="eager"
+          decorative
+        />
+        <h1 id="escuela-titulo">{escuela.titulo}</h1>
+      </div>
+      <p class="lugar"><LocationIcon aria-hidden="true" /> {escuela.lugar}</p>
+    </div>
+
+    <ActionLink class="explorar" href={rutas.territorio(territorio.nombre)} size="large">
+      Explorar el territorio <ArrowIcon aria-hidden="true" />
+    </ActionLink>
+  </div>
+</section>
+
+<style>
+  .portada {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: 600px;
+    overflow: hidden;
+    background: var(--tinta-950);
+    color: #fff;
+  }
+  .portada :global(.portada__foto), .velo {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .portada :global(.portada__foto) { object-fit: cover; }
+  .velo {
+    background: linear-gradient(180deg, rgb(25 23 20 / 45%) 0%, rgb(25 23 20 / 5%) 35%, rgb(25 23 20 / 25%) 60%, rgb(25 23 20 / 85%) 100%);
+  }
+  :global(html[data-contraste="alto"]) .velo { background: rgb(25 23 20 / var(--velo-foto)); }
+
+  .identidad {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 128px var(--margen-pagina) 56px;
+  }
+  .identidad__texto {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .migas ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: var(--radio-pildora);
+    background: #19171499;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font: var(--texto-meta);
+    list-style: none;
+  }
+  .migas li + li::before {
+    content: '/';
+    margin-inline: 8px;
+    color: #ffffffb3;
+  }
+  .migas a { color: #fff; text-underline-offset: .2em; }
+  .migas [aria-current] { font: var(--texto-etiqueta); }
+
+  .nombre { display: flex; align-items: center; gap: 20px; }
+  .nombre :global(.emblema) {
+    flex: none;
+    width: 88px;
+    height: 88px;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  h1 {
+    margin: 0;
+    font: 600 clamp(2rem, 1.5rem + 2vw, 3rem) / 1.1 var(--fuente);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .lugar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #ffffffeb;
+    font: var(--texto-cuerpo);
+  }
+  .lugar :global(svg) { flex: none; width: 20px; height: 20px; }
+
+  .explorar { flex: none; }
+
+  @media (max-width: 64rem) {
+    .identidad { flex-direction: column; align-items: stretch; }
+    .explorar { align-self: flex-start; }
+  }
+
+  @media (max-width: 40rem) {
+    .portada { min-height: 440px; }
+    .identidad { gap: 20px; padding: 96px 20px 24px; }
+    .identidad__texto { gap: 12px; }
+    .nombre { gap: 14px; }
+    .nombre :global(.emblema) { width: 64px; height: 64px; border-width: 2px; }
+    h1 { font-size: 1.75rem; line-height: 1.15; }
+    .lugar { font: var(--texto-pequeno); }
+    .explorar { align-self: stretch; }
+  }
+</style>

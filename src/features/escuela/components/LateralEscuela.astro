@@ -1,0 +1,92 @@
+---
+import ActionLink from '@/components/ActionLink.astro';
+import Photo from '@/components/Photo.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import type { Escuela } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  escuela: Escuela;
+  /** La otra escuela de la plataforma, para invitar a visitarla. */
+  otra?: Escuela;
+}
+
+const { escuela, otra } = Astro.props;
+const encargados = `${escuela.encargados} ${escuela.encargados === 1 ? 'persona' : 'personas'}`;
+---
+<aside class="lateral" aria-label={`Información de ${escuela.nombreCorto}`}>
+  <section id="sobre-la-escuela" class="ficha" aria-labelledby="sobre-titulo">
+    <h2 id="sobre-titulo">Sobre la escuela</h2>
+    <p class="ficha__presentacion">{escuela.presentacion}</p>
+    <dl>
+      <div>
+        <dt>Ubicación</dt>
+        <dd>{escuela.ubicacion}</dd>
+      </div>
+      <div>
+        <dt>Correo institucional</dt>
+        <dd><a href={`mailto:${escuela.correo}`}>{escuela.correo}</a></dd>
+      </div>
+      <div>
+        <dt>Encargados que publican</dt>
+        <dd>{encargados}</dd>
+      </div>
+    </dl>
+  </section>
+
+  {otra && (
+    <section class="otra" aria-labelledby="otra-titulo">
+      <Photo class="otra__foto" photo={otra.foto} widths={[360, 720]} sizes="(max-width: 64rem) calc(100vw - 40px), 360px" decorative />
+      <div class="otra__texto">
+        <p class="otra__rotulo">También en Trafkintu Kimün</p>
+        <h2 id="otra-titulo">{otra.titulo}</h2>
+        <ActionLink class="otra__accion" href={rutas.escuela(otra.id)} variant="secondary">
+          Visitar {otra.nombreCorto} <ArrowIcon aria-hidden="true" />
+        </ActionLink>
+      </div>
+    </section>
+  )}
+</aside>
+
+<style>
+  .lateral { display: flex; flex-direction: column; gap: 24px; }
+
+  .ficha, .otra {
+    overflow: hidden;
+    border-radius: var(--radio-l);
+    background: #fff;
+    box-shadow: var(--elevacion-1);
+  }
+
+  .ficha { display: flex; flex-direction: column; gap: 20px; padding: 28px; scroll-margin-top: 96px; }
+  .ficha h2 {
+    margin: 0;
+    color: var(--titulo);
+    font: var(--texto-h3);
+    letter-spacing: -0.01em;
+  }
+  .ficha__presentacion { margin: 0; color: var(--texto); font: var(--texto-pequeno); }
+
+  dl { display: flex; flex-direction: column; gap: 20px; margin: 0; }
+  dl > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 14px;
+    border-top: 1px solid var(--linea);
+  }
+  dt { color: var(--texto-suave); font: var(--texto-meta); }
+  dd { margin: 0; color: var(--texto); font: var(--texto-control); overflow-wrap: anywhere; }
+  dd a { color: inherit; text-decoration: none; }
+  dd a:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+  .otra :global(.otra__foto) { display: block; width: 100%; height: 150px; object-fit: cover; }
+  .otra__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px 24px 24px; }
+  .otra__rotulo { margin: 0; color: var(--texto-suave); font: var(--texto-etiqueta); }
+  .otra h2 { margin: 0; color: var(--texto); font: var(--texto-h3); letter-spacing: -0.01em; }
+  .otra :global(.otra__accion) { min-height: 42px; }
+
+  @media (max-width: 40rem) {
+    .ficha h2, .otra h2 { font-size: 1.25rem; }
+  }
+</style>

@@ -34,6 +34,15 @@ export interface Escuela extends FichaPublica {
   readonly territorioId: TerritorioId;
   readonly mapaUrl: string;
   readonly foto: Foto;
+  /** Fotografía de fondo de la portada de la escuela. */
+  readonly portada: Foto;
+  /** Presentación breve que escribe la propia escuela. */
+  readonly presentacion: string;
+  /** Comuna y región, por ejemplo «Temuco, Región de La Araucanía». */
+  readonly ubicacion: string;
+  readonly correo: string;
+  /** Cantidad de encargados que publican en nombre de la escuela. */
+  readonly encargados: number;
   readonly totales: {
     readonly publicaciones: number;
     readonly fotografias: number;
@@ -44,7 +53,7 @@ export interface Escuela extends FichaPublica {
 export interface Publicacion extends FichaPublica {
   readonly tipo: 'publicaciones';
   readonly escuelaId: EscuelaId;
-  readonly categoria: 'Experiencias' | 'Cultura' | 'Biodiversidad';
+  readonly categoria: 'Experiencias' | 'Cultura' | 'Biodiversidad' | 'Huerta' | 'Salidas';
   /** Fecha de publicación en formato ISO (AAAA-MM-DD). */
   readonly fecha: string;
   readonly foto: Foto;

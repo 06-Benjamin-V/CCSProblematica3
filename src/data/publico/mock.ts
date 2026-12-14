@@ -68,11 +68,16 @@ export const escuelas: readonly Escuela[] = [
     territorioId: 'vegas-chivilcan',
     mapaUrl: 'https://maps.app.goo.gl/YaB8yzB4PqqCqBrh9',
     texto: 'Comunidad escolar junto al humedal Vegas de Chivilcán.',
+    presentacion: 'Somos una comunidad que aprende junto al humedal. Compartimos experiencias, memoria y saberes que queremos cuidar.',
+    ubicacion: 'Temuco, Región de La Araucanía',
+    correo: 'contacto@monteverde.cl',
+    encargados: 3,
     totales: { publicaciones: 14, fotografias: 62, poemas: 9 },
     foto: {
       src: escuelaMonteVerde,
       alt: 'Estudiantes y docentes de la Escuela Reducción Monte Verde reunidos bajo el alero de la escuela',
     },
+    portada: { src: esteroHumedal, alt: 'Estero de aguas claras entre pastizales dorados y cerros' },
   },
   {
     tipo: 'escuelas',
@@ -84,11 +89,16 @@ export const escuelas: readonly Escuela[] = [
     territorioId: 'lago-budi',
     mapaUrl: 'https://maps.app.goo.gl/nbEreNpz7qcoqLPc7',
     texto: 'Comunidad escolar frente al Lago Budi, en Isla Huapi.',
+    presentacion: 'Somos una comunidad junto al Lago Budi. Compartimos relatos, oficios y aprendizajes de Isla Huapi.',
+    ubicacion: 'Saavedra, Región de La Araucanía',
+    correo: 'contacto@rucaraqui.cl',
+    encargados: 3,
     totales: { publicaciones: 11, fotografias: 48, poemas: 12 },
     foto: {
       src: escuelaRucaRaqui,
       alt: 'Estudiantes de la Escuela Ruca Raqui trabajando en la sala de clases',
     },
+    portada: { src: paisajeLagoBudi, alt: 'Lago Budi al atardecer, con una isla boscosa al fondo' },
   },
 ];
 
@@ -137,6 +147,28 @@ export const publicaciones: readonly Publicacion[] = [
     etiqueta: 'Ruca Raqui · Biodiversidad',
     texto: 'Observamos las aves que habitan el borde del agua.',
     foto: { src: isloteAves, alt: 'Islote con vegetación y aves volando sobre el lago' },
+  },
+  {
+    tipo: 'publicaciones',
+    id: 'semillas',
+    escuelaId: 'monte-verde',
+    categoria: 'Huerta',
+    fecha: '2026-10-22',
+    titulo: 'Semillas que viajaron entre escuelas',
+    etiqueta: 'Monte Verde · Huerta',
+    texto: 'Un intercambio de semillas y de cuidados.',
+    foto: { src: escuelaMonteVerde, alt: 'Estudiantes y docentes reunidos bajo el alero de la Escuela Reducción Monte Verde' },
+  },
+  {
+    tipo: 'publicaciones',
+    id: 'manana-agua',
+    escuelaId: 'monte-verde',
+    categoria: 'Salidas',
+    fecha: '2026-10-15',
+    titulo: 'Una mañana junto al agua',
+    etiqueta: 'Monte Verde · Salidas',
+    texto: 'Registros de nuestra salida al territorio.',
+    foto: { src: esteroHumedal, alt: 'Estero de aguas claras entre pastizales dorados y cerros' },
   },
 ];
 

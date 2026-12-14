@@ -21,7 +21,7 @@ export const rutas = {
   inicio: '/',
   escuelas: '/#escuelas',
   buscar: '/buscar/',
-  escuela: (id: string) => `/contenido/${id}/`,
+  escuela: (id: string) => `/escuelas/${id}/`,
   contenido: (id: string) => `/contenido/${id}/`,
   publicaciones: buscar({ tipo: 'publicaciones' }),
   galeria: buscar({ tipo: 'albumes' }),
