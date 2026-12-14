@@ -105,8 +105,8 @@ const ordenes = [
   }
 
   nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
-  ul { display: flex; gap: 36px; margin: 0; padding: 0; list-style: none; }
-  a {
+  nav ul { display: flex; gap: 36px; margin: 0; padding: 0; list-style: none; }
+  nav a {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -117,13 +117,13 @@ const ordenes = [
     text-decoration: none;
     white-space: nowrap;
   }
-  a:hover { text-decoration: underline; text-underline-offset: .25em; }
-  a[aria-current] {
+  nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  nav a[aria-current] {
     border-bottom-color: var(--titulo);
     color: var(--titulo);
     font: var(--texto-control);
   }
-  a[aria-current]:hover { text-decoration: none; }
+  nav a[aria-current]:hover { text-decoration: none; }
 
   .cantidad {
     padding: 2px 8px;
@@ -132,7 +132,7 @@ const ordenes = [
     color: var(--texto-suave);
     font: var(--texto-etiqueta);
   }
-  a[aria-current] .cantidad { background: var(--titulo); color: #fff; }
+  nav a[aria-current] .cantidad { background: var(--titulo); color: #fff; }
 
   .orden { position: relative; flex: none; }
   .orden[hidden] { display: none; }
@@ -193,6 +193,6 @@ const ordenes = [
   @media (max-width: 40rem) {
     .pestanas { padding-inline: 12px; }
     .orden { display: none; }
-    a { padding-block: 16px 13px; }
+    nav a { padding-block: 16px 13px; }
   }
 </style>
