@@ -1,0 +1,133 @@
+---
+import CheckIcon from '@/components/icons/CheckIcon.svg';
+import LeafIcon from '@/components/icons/LeafIcon.svg';
+import ShareIcon from '@/components/icons/ShareIcon.svg';
+
+interface Props {
+  publicacionId: string;
+  hojas: number;
+  class?: string;
+}
+
+// «¿Te gustó?»: dejar una hoja (RF-24, sin iniciar sesión ni mostrar
+// identidad) y copiar el enlace. Por ahora la hoja se guarda solo en este
+// navegador; el conteo real vendrá de Supabase.
+const { publicacionId, hojas, class: className } = Astro.props;
+const nombreHojas = (total: number) => `${total} ${total === 1 ? 'hoja' : 'hojas'}`;
+---
+<section class:list={['tarjeta-lateral', 'reacciones', className]} aria-labelledby="reacciones-titulo" data-reacciones data-publicacion={publicacionId} data-hojas={hojas}>
+  <h2 id="reacciones-titulo">¿Te gustó?</h2>
+  <button type="button" class="hoja" aria-pressed="false" aria-label={`Dejar una hoja, ${nombreHojas(hojas)}`} data-hoja>
+    <LeafIcon aria-hidden="true" />
+    <span data-hoja-texto>Dejar una hoja</span>
+    <span class="hoja__cantidad" aria-hidden="true" data-hoja-cantidad>{hojas}</span>
+  </button>
+  <button type="button" class="boton boton--secondary compartir" data-compartir>
+    <ShareIcon class="compartir__icono" aria-hidden="true" />
+    <CheckIcon class="compartir__listo" aria-hidden="true" />
+    <span data-compartir-texto>Compartir</span>
+  </button>
+  <p class="oculto" role="status" data-anuncio></p>
+</section>
+
+<script>
+  const nombreHojas = (total: number) => `${total} ${total === 1 ? 'hoja' : 'hojas'}`;
+
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-reacciones]')) {
+    const clave = `trafkintu:hoja:${raiz.dataset.publicacion}`;
+    const base = Number(raiz.dataset.hojas);
+    const hoja = raiz.querySelector<HTMLButtonElement>('[data-hoja]')!;
+    const hojaTexto = raiz.querySelector<HTMLElement>('[data-hoja-texto]')!;
+    const cantidad = raiz.querySelector<HTMLElement>('[data-hoja-cantidad]')!;
+    const compartir = raiz.querySelector<HTMLButtonElement>('[data-compartir]')!;
+    const compartirTexto = raiz.querySelector<HTMLElement>('[data-compartir-texto]')!;
+    const anuncio = raiz.querySelector<HTMLElement>('[data-anuncio]')!;
+
+    const leer = () => {
+      try { return localStorage.getItem(clave) === '1'; } catch { return false; }
+    };
+    const pintar = (dejada: boolean) => {
+      const total = base + (dejada ? 1 : 0);
+      hoja.setAttribute('aria-pressed', String(dejada));
+      hoja.setAttribute('aria-label', `${dejada ? 'Dejaste una hoja' : 'Dejar una hoja'}, ${nombreHojas(total)}`);
+      hojaTexto.textContent = dejada ? 'Dejaste una hoja' : 'Dejar una hoja';
+      cantidad.textContent = String(total);
+    };
+    pintar(leer());
+
+    hoja.addEventListener('click', () => {
+      const dejada = !leer();
+      try { localStorage.setItem(clave, dejada ? '1' : '0'); } catch {}
+      pintar(dejada);
+    });
+
+    let espera: number | undefined;
+    compartir.addEventListener('click', async () => {
+      let copiado = true;
+      try {
+        await navigator.clipboard.writeText(location.href);
+      } catch {
+        copiado = false;
+      }
+      compartirTexto.textContent = copiado ? 'Enlace copiado' : 'No se pudo copiar';
+      anuncio.textContent = copiado ? 'Enlace copiado al portapapeles' : 'No se pudo copiar el enlace';
+      raiz.toggleAttribute('data-copiado', copiado);
+      clearTimeout(espera);
+      espera = window.setTimeout(() => {
+        compartirTexto.textContent = 'Compartir';
+        anuncio.textContent = '';
+        raiz.removeAttribute('data-copiado');
+      }, 2500);
+    });
+  }
+</script>
+
+<style>
+  .reacciones { gap: 14px; }
+
+  .hoja,
+  .compartir { width: 100%; }
+
+  .hoja {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--piedra-200);
+    border-radius: var(--radio-pildora);
+    background: #fff;
+    color: var(--titulo);
+    font: var(--texto-control);
+    cursor: pointer;
+  }
+  .hoja:hover { background: var(--arena-100); }
+  .hoja :global(svg) { flex: none; width: 24px; height: 24px; }
+  .hoja[aria-pressed="true"] { border-color: var(--verde-700); background: var(--verde-100); color: var(--verde-900); }
+  .hoja[aria-pressed="true"] :global(svg) { fill: currentColor; fill-opacity: 0.25; }
+  .hoja__cantidad {
+    min-width: 28px;
+    padding: 2px 8px;
+    border-radius: var(--radio-pildora);
+    background: var(--arena-100);
+    color: var(--texto-suave);
+    font: var(--texto-etiqueta);
+    font-variant-numeric: tabular-nums;
+  }
+  .hoja[aria-pressed="true"] .hoja__cantidad { background: #fff; color: var(--verde-900); }
+
+  .compartir :global(svg) { width: 20px; height: 20px; }
+  .compartir :global(.compartir__listo),
+  [data-copiado] .compartir :global(.compartir__icono) { display: none; }
+  [data-copiado] .compartir :global(.compartir__listo) { display: block; color: var(--verde-700); }
+
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

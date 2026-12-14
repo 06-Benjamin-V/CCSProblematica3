@@ -1,0 +1,113 @@
+---
+import Photo from '@/components/Photo.astro';
+import PlayIcon from '@/components/icons/PlayIcon.svg';
+import TranscriptIcon from '@/components/icons/TranscriptIcon.svg';
+import type { Video } from '@/data/publico/modelos';
+import { reloj } from '@/lib/duracion';
+
+interface Props {
+  video: Video;
+  /** Identificador único dentro de la página, para la transcripción. */
+  id: string;
+}
+
+// Video dentro del artículo: solo se descarga al pedirlo. Hasta entonces se
+// muestra la portada con el botón de reproducir.
+const { video, id } = Astro.props;
+const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
+---
+<figure class="video" data-video>
+  <div class="video__marco">
+    <button type="button" class="video__portada" aria-label={`Reproducir video: ${etiqueta}`} data-video-cargar>
+      <Photo
+        class="video__foto"
+        photo={video.portada}
+        widths={[480, 808, 1200]}
+        sizes="(max-width: 48rem) calc(100vw - 40px), 808px"
+        decorative
+      />
+      <span class="video__play"><PlayIcon aria-hidden="true" /></span>
+      <span class="video__titulo">{etiqueta}</span>
+    </button>
+    <template data-video-plantilla>
+      <video controls playsinline preload="metadata" src={video.src} aria-label={video.titulo}>
+        {video.subtitulos && <track kind="subtitles" src={video.subtitulos} srclang="es" label="Español" default />}
+      </video>
+    </template>
+  </div>
+  <figcaption class="video__opciones">
+    <button type="button" class="boton boton--ghost" aria-expanded="false" aria-controls={`${id}-transcripcion`} data-desplegar>
+      <TranscriptIcon aria-hidden="true" />
+      <span data-desplegar-texto data-abierto="Ocultar transcripción">Leer transcripción</span>
+    </button>
+    {video.subtitulos && <span class="video__nota">Subtítulos disponibles en español</span>}
+  </figcaption>
+  <div id={`${id}-transcripcion`} class="transcripcion" hidden>
+    {video.transcripcion.map(parrafo => <p>{parrafo}</p>)}
+  </div>
+</figure>
+
+<script>
+  for (const raiz of document.querySelectorAll<HTMLElement>('[data-video]')) {
+    const portada = raiz.querySelector<HTMLButtonElement>('[data-video-cargar]')!;
+    const plantilla = raiz.querySelector<HTMLTemplateElement>('[data-video-plantilla]')!;
+    portada.addEventListener('click', () => {
+      const video = plantilla.content.firstElementChild!.cloneNode(true) as HTMLVideoElement;
+      portada.replaceWith(video);
+      video.focus();
+      video.play().catch(() => {});
+    });
+  }
+</script>
+
+<style>
+  .video { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+
+  .video__marco { overflow: hidden; border-radius: var(--radio-l); background: var(--tinta-950); aspect-ratio: 16 / 9; }
+  .video__marco :global(video) { display: block; width: 100%; height: 100%; }
+
+  .video__portada {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+  }
+  .video__portada :global(.video__foto) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .video__portada::after { content: ''; position: absolute; inset: 0; background: #19171473; transition: background 160ms ease; }
+  .video__portada:hover::after { background: #19171499; }
+  .video__play,
+  .video__titulo { position: relative; z-index: 1; }
+  .video__play {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 1px solid #ffffff59;
+    border-radius: 50%;
+    background: #ffffff2e;
+    backdrop-filter: blur(8px);
+  }
+  .video__play :global(svg) { width: 24px; height: 24px; margin-left: 3px; }
+  .video__titulo { font: var(--texto-control); text-shadow: 0 1px 8px #0006; }
+
+  .video__opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+  .video__opciones .boton :global(svg) { width: 20px; height: 20px; }
+  .video__nota { color: var(--texto-suave); font: var(--texto-meta); }
+
+  .transcripcion { padding: 16px 20px; border-radius: var(--radio-m); background: var(--arena-100); }
+  .transcripcion p { margin: 0; color: var(--texto); font: var(--texto-pequeno); }
+  .transcripcion p + p { margin-top: 10px; }
+
+  @media (max-width: 40rem) {
+    .video__marco { border-radius: var(--radio-m); }
+  }
+</style>

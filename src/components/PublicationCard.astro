@@ -35,7 +35,7 @@ const Titulo = `h${headingLevel}` as const;
     <span>{publicacion.categoria} · <time datetime={publicacion.fecha}>{fechaCorta(publicacion.fecha, { anio: true })}</time></span>
   </div>
   <Titulo class="tarjeta__titulo">
-    <a href={rutas.contenido(publicacion.id)}>{publicacion.titulo}</a>
+    <a href={rutas.publicacion(publicacion.id)}>{publicacion.titulo}</a>
   </Titulo>
   <p class="tarjeta__resumen">{publicacion.texto}</p>
 </article>

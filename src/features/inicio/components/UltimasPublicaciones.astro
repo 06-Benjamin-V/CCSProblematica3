@@ -43,7 +43,7 @@ const [destacada, ...notas] = Astro.props.publicaciones;
           <SchoolTag escuela={destacada.escuelaId} />
           <span>{destacada.categoria} · <time datetime={destacada.fecha}>{fechaCorta(destacada.fecha, { anio: true })}</time></span>
         </div>
-        <h3><a class="enlace-tarjeta" href={rutas.contenido(destacada.id)}>{destacada.titulo}</a></h3>
+        <h3><a class="enlace-tarjeta" href={rutas.publicacion(destacada.id)}>{destacada.titulo}</a></h3>
         <p class="destacada__resumen">{destacada.texto}</p>
       </article>
 
@@ -63,7 +63,7 @@ const [destacada, ...notas] = Astro.props.publicaciones;
                 <SchoolTag escuela={nota.escuelaId} />
                 <span>{nota.categoria} · <time datetime={nota.fecha}>{fechaCorta(nota.fecha)}</time></span>
               </div>
-              <h3><a class="enlace-tarjeta" href={rutas.contenido(nota.id)}>{nota.titulo}</a></h3>
+              <h3><a class="enlace-tarjeta" href={rutas.publicacion(nota.id)}>{nota.titulo}</a></h3>
             </div>
           </li>
         ))}
