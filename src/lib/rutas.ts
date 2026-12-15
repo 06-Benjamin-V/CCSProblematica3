@@ -1,4 +1,4 @@
-// Mapa central de enlaces del sitio público: para cambiar una dirección basta
+// Mapa central de enlaces del sitio público y del panel: para cambiar una dirección basta
 // con cambiarla aquí.
 
 export interface Enlace {
@@ -31,6 +31,21 @@ export const rutas = {
   territorio: (id: string) => `/territorio/${id}/`,
   /** Territorio con la ficha de una especie abierta. */
   especie: (territorioId: string, id: string) => `/territorio/${territorioId}/?${new URLSearchParams({ ficha: id })}`,
+  /** Ingreso de encargados; `accesoDesde` recuerda la página a la que volver. */
+  acceso: '/acceso/',
+  accesoDesde: (ruta: string) => `/acceso/?${new URLSearchParams({ volver: ruta })}`,
+  panel: {
+    resumen: '/panel/',
+    contenidos: '/panel/contenidos/',
+    comentarios: '/panel/comentarios/',
+    videos: '/panel/videos/',
+    perfil: '/panel/perfil/',
+    avisos: '/panel/avisos/',
+    subirFotos: '/panel/subir-fotos/',
+    /** Editor con un contenido nuevo de ese tipo. */
+    crear: (tipo: string) => `/panel/editor/?${new URLSearchParams({ tipo })}`,
+    editar: (tipo: string, id: string) => `/panel/editor/?${new URLSearchParams({ tipo, id })}`,
+  },
 } as const;
 
 export const secciones: readonly Seccion[] = [
