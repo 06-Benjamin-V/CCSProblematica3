@@ -1,0 +1,22 @@
+import { createContext } from 'preact';
+import { useContext } from 'preact/hooks';
+import type { Ajustes, Aviso, ComentarioPendiente, Cuenta } from '@/data/panel/modelos';
+
+/** Lo que comparten todas las páginas del panel. */
+export interface Panel {
+  readonly cuenta: Cuenta;
+  readonly ajustes: Ajustes;
+  readonly avisos: readonly Aviso[];
+  readonly pendientes: readonly ComentarioPendiente[];
+  readonly escritorio: boolean;
+  marcarLeidos(): void;
+  abrir(ventana: 'crear' | 'ajustes' | 'computador'): void;
+}
+
+export const ContextoPanel = createContext<Panel | null>(null);
+
+export function usePanel() {
+  const panel = useContext(ContextoPanel);
+  if (!panel) throw new Error('usePanel solo funciona dentro de <Marco>.');
+  return panel;
+}
