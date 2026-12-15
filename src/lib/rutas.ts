@@ -1,6 +1,5 @@
-// Mapa central de enlaces del sitio público.
-// Algunas secciones aún no tienen página propia: apuntan de forma temporal a
-// la búsqueda o a la ficha de contenido, y basta con cambiarlas aquí.
+// Mapa central de enlaces del sitio público: para cambiar una dirección basta
+// con cambiarla aquí.
 
 export interface Enlace {
   readonly etiqueta: string;
@@ -14,8 +13,6 @@ export interface Seccion {
   readonly href?: string;
   readonly submenu?: readonly Enlace[];
 }
-
-const buscar = (parametros: Record<string, string>) => `/buscar/?${new URLSearchParams(parametros)}`;
 
 export const rutas = {
   inicio: '/',
@@ -31,7 +28,9 @@ export const rutas = {
   galeriaDe: (escuelaId: string) => `/galeria/?${new URLSearchParams({ escuela: escuelaId })}`,
   poemas: '/poemas/',
   poema: (id: string) => `/poemas/${id}/`,
-  territorio: (nombre: string) => buscar({ q: nombre }),
+  territorio: (id: string) => `/territorio/${id}/`,
+  /** Territorio con la ficha de una especie abierta. */
+  especie: (territorioId: string, id: string) => `/territorio/${territorioId}/?${new URLSearchParams({ ficha: id })}`,
 } as const;
 
 export const secciones: readonly Seccion[] = [
@@ -51,8 +50,8 @@ export const secciones: readonly Seccion[] = [
     id: 'territorio',
     etiqueta: 'Territorio',
     submenu: [
-      { etiqueta: 'Vegas de Chivilcán', href: rutas.territorio('Vegas de Chivilcán') },
-      { etiqueta: 'Lago Budi', href: rutas.territorio('Lago Budi') },
+      { etiqueta: 'Vegas de Chivilcán', href: rutas.territorio('vegas-chivilcan') },
+      { etiqueta: 'Lago Budi', href: rutas.territorio('lago-budi') },
     ],
   },
 ];

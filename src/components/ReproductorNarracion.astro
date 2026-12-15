@@ -13,6 +13,10 @@ interface Props {
   subtitulo?: string;
   /** Qué se escucha, para los nombres de los controles («narración», «poema»). */
   nombre?: string;
+  /** «tarjeta» (columna lateral) o «linea»: una sola fila dentro del texto. */
+  variante?: "tarjeta" | "linea";
+  /** Prefijo de los id internos, para tener varios reproductores en una página. */
+  id?: string;
   class?: string;
 }
 
@@ -24,18 +28,28 @@ const {
   titulo = 'Escuchar',
   subtitulo = 'Narración de la comunidad',
   nombre = 'narración',
+  variante = 'tarjeta',
+  id = 'narracion',
   class: className,
 } = Astro.props;
 const total = reloj(narracion.duracionSegundos);
+const linea = variante === 'linea';
 ---
-<section class:list={['reproductor', className]} aria-labelledby="narracion-titulo" data-reproductor data-nombre={nombre}>
+<section
+  class:list={['reproductor', `reproductor--${variante}`, className]}
+  aria-labelledby={`${id}-titulo`}
+  data-reproductor
+  data-nombre={nombre}
+>
   <audio src={narracion.src} preload="none" data-audio></audio>
 
-  <div class="reproductor__encabezado">
-    <AudioIcon class="reproductor__icono" aria-hidden="true" />
-    <h2 id="narracion-titulo">{titulo}</h2>
-    <p>{subtitulo}</p>
-  </div>
+  {!linea && (
+    <div class="reproductor__encabezado">
+      <AudioIcon class="reproductor__icono" aria-hidden="true" />
+      <h2 id={`${id}-titulo`}>{titulo}</h2>
+      <p>{subtitulo}</p>
+    </div>
+  )}
 
   <div class="reproductor__control">
     <button type="button" class="reproducir" aria-label={`Reproducir ${nombre}`} data-reproducir>
@@ -43,33 +57,43 @@ const total = reloj(narracion.duracionSegundos);
       <PauseIcon class="reproducir__pausa" aria-hidden="true" />
     </button>
     <div class="progreso">
-      <input
-        type="range"
-        min="0"
-        max={narracion.duracionSegundos}
-        step="1"
-        value="0"
-        aria-label={`Posición: ${nombre}`}
-        aria-valuetext={`0:00 de ${total}`}
-        style="--avance: 0%"
-        data-posicion
-      />
-      <div class="progreso__tiempos">
-        <span data-actual>0:00</span>
-        <span data-total>{total}</span>
+      {linea && <p class="progreso__titulo" id={`${id}-titulo`}>{titulo}</p>}
+      <div class="progreso__pista">
+        <input
+          type="range"
+          min="0"
+          max={narracion.duracionSegundos}
+          step="1"
+          value="0"
+          aria-label={`Posición: ${nombre}`}
+          aria-valuetext={`0:00 de ${total}`}
+          style="--avance: 0%"
+          data-posicion
+        />
+        <div class="progreso__tiempos">
+          <span data-actual>0:00</span>
+          {linea && <span aria-hidden="true">/</span>}
+          <span data-total>{total}</span>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="reproductor__opciones">
-    <button type="button" class="velocidad" aria-label="Velocidad de reproducción: 1×" data-velocidad>Velocidad 1×</button>
-    <button type="button" class="boton boton--ghost" aria-expanded="false" aria-controls="narracion-transcripcion" data-desplegar>
+    <button
+      type="button"
+      class="velocidad"
+      aria-label="Velocidad de reproducción: 1×"
+      data-velocidad
+      data-prefijo={linea ? '' : 'Velocidad '}
+    >{linea ? '1×' : 'Velocidad 1×'}</button>
+    <button type="button" class="boton boton--ghost" aria-expanded="false" aria-controls={`${id}-transcripcion`} data-desplegar>
       <TranscriptIcon aria-hidden="true" />
-      <span data-desplegar-texto data-abierto="Ocultar transcripción">Ver transcripción</span>
+      <span data-desplegar-texto data-abierto={linea ? 'Ocultar' : 'Ocultar transcripción'}>{linea ? 'Transcripción' : 'Ver transcripción'}</span>
     </button>
   </div>
 
-  <div id="narracion-transcripcion" class="transcripcion" hidden>
+  <div id={`${id}-transcripcion`} class="transcripcion" hidden>
     {narracion.transcripcion.map(parrafo => <p>{parrafo}</p>)}
   </div>
 </section>
@@ -133,7 +157,7 @@ const total = reloj(narracion.duracionSegundos);
       const siguiente = velocidades[(velocidades.indexOf(audio.playbackRate) + 1) % velocidades.length]!;
       audio.playbackRate = siguiente;
       const texto = `${String(siguiente).replace('.', ',')}×`;
-      velocidad.textContent = `Velocidad ${texto}`;
+      velocidad.textContent = `${velocidad.dataset.prefijo ?? ''}${texto}`;
       velocidad.setAttribute('aria-label', `Velocidad de reproducción: ${texto}`);
     });
   }
@@ -175,7 +199,7 @@ const total = reloj(narracion.duracionSegundos);
   [data-sonando] .reproducir :global(.reproducir__play) { display: none; }
   [data-sonando] .reproducir :global(.reproducir__pausa) { display: block; }
 
-  .progreso { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+  .progreso, .progreso__pista { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
   .progreso__tiempos { display: flex; justify-content: space-between; color: var(--texto-suave); font: var(--texto-meta); font-variant-numeric: tabular-nums; }
 
   /* Barra de 6 px con área táctil más alta. */
@@ -218,6 +242,31 @@ const total = reloj(narracion.duracionSegundos);
   }
   .velocidad:hover { background: var(--arena-150); }
   .reproductor__opciones .boton :global(svg) { width: 20px; height: 20px; }
+
+  /* Variante en línea: una fila con reproducir, pista, velocidad y transcripción. */
+  .reproductor--linea {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 16px;
+    padding: 12px 20px 12px 12px;
+    border-radius: 20px;
+  }
+  .reproductor--linea .reproductor__control { gap: 16px; }
+  .reproductor--linea .progreso { gap: 8px; }
+  .progreso__titulo { margin: 0; overflow: hidden; color: var(--texto); font: var(--texto-control); text-overflow: ellipsis; white-space: nowrap; }
+  .reproductor--linea .progreso__pista { flex-direction: row; align-items: center; gap: 12px; }
+  .reproductor--linea .progreso__tiempos { flex: none; gap: 4px; }
+  .reproductor--linea .reproductor__opciones { flex-wrap: nowrap; gap: 16px; }
+  .reproductor--linea .velocidad { min-width: 36px; min-height: 30px; padding: 0 10px; }
+  .reproductor--linea .transcripcion { grid-column: 1 / -1; margin-top: 12px; }
+
+  @media (max-width: 40rem) {
+    .reproductor--linea { gap: 0 8px; padding: 10px 12px 10px 10px; }
+    .reproductor--linea .reproductor__control { gap: 10px; }
+    .reproductor--linea .progreso__pista { flex-direction: column; align-items: stretch; gap: 6px; }
+    .reproductor--linea .reproductor__opciones { gap: 4px; }
+  }
 
   .transcripcion {
     max-height: 320px;

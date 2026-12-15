@@ -1,0 +1,213 @@
+---
+import ReproductorNarracion from '@/components/ReproductorNarracion.astro';
+import BookIcon from '@/components/icons/BookIcon.svg';
+import LeafIcon from '@/components/icons/LeafIcon.svg';
+import LocationIcon from '@/components/icons/LocationIcon.svg';
+import type { Territorio } from '@/data/publico/modelos';
+
+interface Props {
+  territorio: Territorio;
+  especies: number;
+  /** id de la sección de flora y fauna, para la última pestaña. */
+  floraFauna: string;
+}
+
+// Pestañas del territorio: cada relato (entorno, historia, cultura,
+// espiritualidad) es un panel; «Flora y fauna» baja a su sección.
+const { territorio, especies, floraFauna } = Astro.props;
+const { relatos } = territorio;
+
+const temas = new Intl.ListFormat('es', { type: 'conjunction' }).format(
+  relatos.map((relato, i) => (i === 0 ? relato.tema : relato.tema.toLowerCase())),
+);
+const fichas = `${especies} ${especies === 1 ? 'ficha' : 'fichas'} de flora y fauna`;
+---
+<div class="temas">
+  <div class="temas__lista" role="tablist" aria-label={`Relatos de ${territorio.nombre}`} data-pestanas>
+    {relatos.map((relato, i) => (
+      <button
+        type="button"
+        role="tab"
+        id={`tema-${i}`}
+        aria-controls={`relato-${i}`}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        tabindex={i === 0 ? 0 : -1}
+      >{relato.tema}</button>
+    ))}
+  </div>
+  {especies > 0 && <a class="temas__enlace" href={`#${floraFauna}`}>Flora y fauna</a>}
+</div>
+
+<div class="relatos">
+  <div class="relatos__paneles">
+    {relatos.map((relato, i) => (
+      <section id={`relato-${i}`} class="relato" role="tabpanel" aria-labelledby={`tema-${i}`} hidden={i > 0}>
+        <h2>{relato.titulo}</h2>
+        {relato.narracion && (
+          <ReproductorNarracion
+            narracion={relato.narracion}
+            variante="linea"
+            id={`relato-${i}-audio`}
+            titulo={`Escuchar el relato ${i === 0 ? `del ${territorio.entorno}` : `de ${relato.tema.toLowerCase()}`}`}
+            nombre="relato"
+          />
+        )}
+        {relato.parrafos.map(parrafo => <p>{parrafo}</p>)}
+      </section>
+    ))}
+  </div>
+
+  <aside class="resumen" aria-labelledby="resumen-titulo">
+    <h2 id="resumen-titulo">En este territorio</h2>
+    <dl>
+      <div>
+        <dt><LocationIcon aria-hidden="true" />Lugar</dt>
+        <dd>{territorio.ubicacion}</dd>
+      </div>
+      <div>
+        <dt><LeafIcon aria-hidden="true" />Especies registradas</dt>
+        <dd>{fichas}</dd>
+      </div>
+      <div>
+        <dt><BookIcon aria-hidden="true" />Relatos</dt>
+        <dd>{temas}</dd>
+      </div>
+    </dl>
+  </aside>
+</div>
+
+<script>
+  // Pestañas con flechas, Inicio y Fin (patrón de pestañas de la WAI-ARIA).
+  for (const lista of document.querySelectorAll<HTMLElement>('[data-pestanas]')) {
+    const pestanas = [...lista.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+
+    const elegir = (pestana: HTMLButtonElement, enfocar = false) => {
+      for (const otra of pestanas) {
+        const activa = otra === pestana;
+        otra.setAttribute('aria-selected', String(activa));
+        otra.tabIndex = activa ? 0 : -1;
+        const panel = document.getElementById(otra.getAttribute('aria-controls') ?? '');
+        if (!panel) continue;
+        panel.hidden = !activa;
+        // Un relato oculto no sigue sonando.
+        if (!activa) panel.querySelector('audio')?.pause();
+      }
+      if (enfocar) pestana.focus();
+    };
+
+    lista.addEventListener('click', evento => {
+      const pestana = (evento.target as Element).closest<HTMLButtonElement>('[role="tab"]');
+      if (pestana) elegir(pestana);
+    });
+    lista.addEventListener('keydown', evento => {
+      const actual = pestanas.indexOf(document.activeElement as HTMLButtonElement);
+      if (actual < 0) return;
+      const destino = {
+        ArrowRight: (actual + 1) % pestanas.length,
+        ArrowLeft: (actual - 1 + pestanas.length) % pestanas.length,
+        Home: 0,
+        End: pestanas.length - 1,
+      }[evento.key];
+      if (destino === undefined) return;
+      evento.preventDefault();
+      elegir(pestanas[destino]!, true);
+    });
+  }
+</script>
+
+<style>
+  .temas {
+    display: flex;
+    gap: 36px;
+    padding-inline: var(--margen-pagina);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--linea);
+    background: #fff;
+    scrollbar-width: none;
+  }
+  .temas__lista { display: flex; gap: 36px; }
+  .temas button, .temas__enlace {
+    flex: none;
+    padding: 22px 0 19px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--texto);
+    font: var(--texto-pequeno);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .temas button:hover, .temas__enlace:hover { text-decoration: underline; text-underline-offset: .25em; }
+  .temas [aria-selected="true"] {
+    border-bottom-color: var(--titulo);
+    color: var(--titulo);
+    font: var(--texto-control);
+  }
+  .temas [aria-selected="true"]:hover { text-decoration: none; }
+
+  .relatos {
+    display: grid;
+    grid-template-columns: minmax(0, 720px) 400px;
+    align-items: start;
+    justify-content: space-between;
+    gap: 80px;
+    max-width: calc(var(--ancho-max) + 2 * var(--margen-pagina));
+    margin-inline: auto;
+    padding: 72px var(--margen-pagina);
+  }
+  .relato { display: flex; flex-direction: column; gap: 24px; }
+  .relato[hidden] { display: none; }
+  .relato h2 {
+    margin: 0;
+    color: var(--titulo);
+    font: var(--texto-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  .relato > p { margin: 0; color: var(--texto); font: 400 1.1875rem / 1.75 var(--fuente); }
+  .relato > p + p { margin-top: -6px; }
+
+  .resumen {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 28px;
+    border-radius: var(--radio-l);
+    background: #fff;
+    box-shadow: var(--elevacion-1);
+  }
+  .resumen h2 {
+    margin: 0;
+    color: var(--titulo);
+    font: var(--texto-h3);
+    letter-spacing: -0.01em;
+  }
+  dl { display: flex; flex-direction: column; gap: 16px; margin: 0; }
+  /* El ícono va dentro de dt (un dl solo admite dt y dd) y se ubica a la izquierda. */
+  dl > div {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 0 0 36px;
+    border-top: 1px solid var(--linea);
+  }
+  dt :global(svg) { position: absolute; top: 14px; left: 0; width: 22px; height: 22px; color: var(--verde-700); }
+  dt { color: var(--texto-suave); font: var(--texto-meta); }
+  dd { margin: 0; color: var(--texto); font: var(--texto-control); line-height: 1.3; }
+
+  :global(html[data-lectura="true"]) .relatos { grid-template-columns: 1fr; }
+
+  @media (max-width: 64rem) {
+    .relatos { grid-template-columns: 1fr; gap: 40px; }
+  }
+  @media (max-width: 40rem) {
+    .temas, .temas__lista { gap: 28px; }
+    .temas { padding-inline: 20px; }
+    .temas button, .temas__enlace { padding-block: 16px 13px; }
+    .relatos { padding: 32px 20px 40px; }
+    .relato { gap: 20px; }
+    .relato > p { font: var(--texto-cuerpo); }
+    .resumen { padding: 24px; }
+  }
+</style>

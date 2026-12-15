@@ -48,7 +48,7 @@ const { escuela, territorio } = Astro.props;
       <p class="lugar"><LocationIcon aria-hidden="true" /> {escuela.lugar}</p>
     </div>
 
-    <ActionLink class="explorar" href={rutas.territorio(territorio.nombre)} size="large">
+    <ActionLink class="explorar" href={rutas.territorio(territorio.id)} size="large">
       Explorar el territorio <ArrowIcon aria-hidden="true" />
     </ActionLink>
   </div>
