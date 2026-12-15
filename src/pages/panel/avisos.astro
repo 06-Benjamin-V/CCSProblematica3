@@ -1,0 +1,7 @@
+---
+import { PaginaAvisos } from '@/features/panel/components/PaginaAvisos';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Avisos | Panel de encargados" indexar={false}>
+  <PaginaAvisos client:only="preact" />
+</Documento>
