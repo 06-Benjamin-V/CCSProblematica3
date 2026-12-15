@@ -1,0 +1,8 @@
+.encabezado { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.titulo { color: var(--texto); font: 600 3rem / 1.1 var(--fuente); letter-spacing: -0.025em; }
+.movil .titulo { font: var(--texto-h3); letter-spacing: -0.01em; }
+.texto { margin: 4px 0 0; color: var(--texto-suave); font: var(--texto-pequeno); }
+/* El recuadro de avisos se alinea con el borde derecho de este grupo. */
+.acciones { position: relative; display: flex; flex: none; gap: 8px; padding-top: 2px; }
+.acciones > :global(.boton),
+.acciones > div > :global(.boton) { min-height: 40px; }
