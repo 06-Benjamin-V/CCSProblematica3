@@ -1,0 +1,86 @@
+---
+import PublicationCard from '@/components/PublicationCard.astro';
+import Paginacion from '@/components/Paginacion.astro';
+import type { Escuela, Publicacion } from '@/data/publico/modelos';
+
+interface Props {
+  escuela: Escuela;
+  /** Publicaciones de la escuela, de la más reciente a la más antigua. */
+  publicaciones: readonly Publicacion[];
+}
+
+const { escuela, publicaciones } = Astro.props;
+---
+<section id="publicaciones" class="publicaciones" aria-labelledby="publicaciones-titulo" data-publicaciones>
+  <h2 id="publicaciones-titulo" class="oculto">Publicaciones de {escuela.nombreCorto}</h2>
+
+  {publicaciones.length === 0
+    ? <p class="vacio">Esta escuela todavía no tiene publicaciones.</p>
+    : (
+      <ul class="grilla" data-grilla>
+        {publicaciones.map(publicacion => (
+          <li data-fecha={publicacion.fecha}><PublicationCard {publicacion} /></li>
+        ))}
+      </ul>
+    )}
+
+  <!-- Sin JavaScript se muestran todas; con él, de a 4 por página. -->
+  <Paginacion class="paginacion" label="Páginas de publicaciones" data-paginacion />
+</section>
+
+<script>
+  import { Paginacion } from '@/lib/paginacion';
+
+  const seccion = document.querySelector<HTMLElement>('[data-publicaciones]');
+  const grilla = seccion?.querySelector<HTMLUListElement>('[data-grilla]');
+
+  if (seccion && grilla) {
+    const items = [...grilla.querySelectorAll<HTMLLIElement>(':scope > li')];
+    const paginacion = new Paginacion(seccion.querySelector<HTMLElement>('[data-paginacion]')!, { porPagina: 4, ancla: seccion });
+    paginacion.actualizar(items);
+
+    const orden = document.querySelector<HTMLElement>('[data-orden]');
+    if (orden && items.length > 1) {
+      orden.hidden = false;
+      orden.addEventListener('selector:cambio', evento => {
+        const signo = (evento as CustomEvent<string>).detail === 'antiguas' ? 1 : -1;
+        const ordenados = items.toSorted((a, b) => signo * a.dataset.fecha!.localeCompare(b.dataset.fecha!));
+        grilla.append(...ordenados);
+        paginacion.actualizar(ordenados);
+      });
+    }
+  }
+</script>
+
+<style>
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .grilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grilla > [hidden] { display: none; }
+  :global(html[data-lectura="true"]) .grilla { grid-template-columns: 1fr; }
+
+  .vacio { margin: 0; color: var(--texto-suave); font: var(--texto-cuerpo); }
+
+  .publicaciones :global(.paginacion) { margin-top: 48px; }
+
+  @media (max-width: 48rem) {
+    .grilla { grid-template-columns: 1fr; gap: 24px; }
+  }
+  @media (max-width: 40rem) {
+    .publicaciones :global(.paginacion) { margin-top: 24px; }
+  }
+</style>

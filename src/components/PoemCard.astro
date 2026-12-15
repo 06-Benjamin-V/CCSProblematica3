@@ -1,0 +1,93 @@
+---
+import SchoolTag from '@/components/SchoolTag.astro';
+import AudioIcon from '@/components/icons/AudioIcon.svg';
+import type { Poema } from '@/data/publico/modelos';
+import { reloj } from '@/lib/duracion';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  poema: Poema;
+  /** Fondo de la tarjeta: blanco sobre el fondo claro, arena sobre el oscuro. */
+  fondo?: 'blanco' | 'arena';
+  /** Nivel del título según la página donde se usa. */
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+// R360 / Tarjeta poema: escuela, título, los primeros versos, autoría y la
+// duración de la lectura. Toda la tarjeta es el enlace, como en PublicationCard.
+const { poema, fondo = 'blanco', headingLevel = 3, class: className } = Astro.props;
+const Titulo = `h${headingLevel}` as const;
+const extracto = poema.texto.split('\n').filter(Boolean).slice(0, 4);
+const autoria = poema.curso ? `${poema.autoria}, ${poema.curso}` : poema.autoria;
+---
+<article class:list={['poema', `poema--${fondo}`, className]}>
+  <SchoolTag escuela={poema.escuelaId} onImage />
+  <Titulo class="poema__titulo"><a href={rutas.poema(poema.id)}>{poema.titulo}</a></Titulo>
+  <p class="poema__extracto">{extracto.map((verso, indice) => <>{indice > 0 && <br />}{verso}</>)}</p>
+  <p class="poema__pie">
+    <span>{autoria}</span>
+    {poema.narracion && (
+      <span class="poema__audio">
+        <AudioIcon aria-hidden="true" />
+        <span><span class="oculto-tarjeta">Lectura de </span>{reloj(poema.narracion.duracionSegundos)}</span>
+      </span>
+    )}
+  </p>
+</article>
+
+<style>
+  .poema {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    height: 100%;
+    padding: 32px;
+    border-radius: var(--radio-l);
+    transition: box-shadow 160ms ease;
+  }
+  .poema--blanco { background: #fff; }
+  .poema--arena { background: var(--arena-100); }
+  .poema:hover { box-shadow: var(--elevacion-2); }
+  .poema:has(a:focus-visible) { outline: 3px solid var(--foco); outline-offset: 3px; }
+
+  .poema__titulo { margin: 0; color: var(--titulo); font: var(--texto-h3); letter-spacing: -0.01em; text-wrap: balance; }
+  .poema__titulo a { color: inherit; text-decoration: none; }
+  .poema__titulo a:focus-visible { outline: none; }
+  .poema__titulo a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .poema:hover .poema__titulo a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+
+  .poema__extracto { flex: 1; margin: 0; color: var(--texto); font: italic 400 1.0625rem / 1.65 var(--fuente); }
+
+  .poema__pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    align-self: stretch;
+    margin: 0;
+    padding-top: 8px;
+    color: var(--texto-suave);
+    font: var(--texto-meta);
+  }
+  .poema__audio { display: inline-flex; flex: none; align-items: center; gap: 4px; color: var(--titulo); }
+  .poema__audio :global(svg) { width: 16px; height: 16px; }
+  .oculto-tarjeta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .poema { padding: 24px; }
+    .poema__titulo { font-size: 1.375rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .poema { transition: none; }
+  }
+</style>

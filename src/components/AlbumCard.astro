@@ -1,0 +1,90 @@
+---
+import Insignia from '@/components/Insignia.astro';
+import Photo from '@/components/Photo.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import ImageIcon from '@/components/icons/ImageIcon.svg';
+import type { Album } from '@/data/publico/modelos';
+import { mesAnio } from '@/lib/fechas';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  album: Album;
+  /** Nivel del título según la página donde se usa. */
+  headingLevel?: 2 | 3;
+}
+
+// Tarjeta R360 de álbum: portada con la cantidad de fotografías, título,
+// escuela y mes. Toda la tarjeta es el enlace, como en PublicationCard.
+const { album, headingLevel = 3 } = Astro.props;
+const Titulo = `h${headingLevel}` as const;
+---
+<article class="album">
+  <div class="album__media">
+    <Photo
+      class="album__foto"
+      photo={album.foto}
+      widths={[360, 540, 720, 840]}
+      sizes="(max-width: 40rem) calc(100vw - 40px), (max-width: 64rem) 50vw, 420px"
+      decorative
+    />
+    <Insignia class="album__insignia"><ImageIcon aria-hidden="true" /> {album.fotos.length} fotografías</Insignia>
+  </div>
+  <Titulo class="album__titulo">
+    <a href={rutas.album(album.id)}>{album.titulo}</a>
+  </Titulo>
+  <div class="album__meta">
+    <SchoolTag escuela={album.escuelaId} />
+    <time datetime={album.fecha}>{mesAnio(album.fecha)}</time>
+  </div>
+</article>
+
+<style>
+  .album { position: relative; display: flex; flex-direction: column; gap: 14px; }
+
+  .album__media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--arena-100);
+  }
+  .album__media :global(.album__foto) {
+    display: block;
+    width: 100%;
+    height: 300px;
+    object-fit: cover;
+    transition: scale 300ms ease;
+  }
+  .album:hover :global(.album__foto) { scale: 1.03; }
+  .album__media :global(.album__insignia) { position: absolute; left: 14px; bottom: 14px; }
+
+  .album__titulo {
+    margin: 4px 0 0;
+    color: var(--texto);
+    font: var(--texto-tarjeta);
+    letter-spacing: -0.005em;
+  }
+  .album__titulo a { color: inherit; text-decoration: none; }
+  .album__titulo a::after { content: ''; position: absolute; inset: 0; }
+  .album:hover .album__titulo a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .15em;
+  }
+
+  .album__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin-top: -4px;
+    color: var(--texto-suave);
+    font: var(--texto-meta);
+  }
+
+  @media (max-width: 40rem) {
+    .album__media :global(.album__foto) { height: 240px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .album__media :global(.album__foto) { transition: none; }
+  }
+</style>

@@ -1,0 +1,93 @@
+---
+import Selector from '@/components/Selector.astro';
+import type { Escuela, Territorio } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  escuela: Escuela;
+  territorio: Territorio;
+}
+
+const { escuela, territorio } = Astro.props;
+
+// Secciones del perfil. Fotografías abre la galería filtrada por la escuela;
+// Poemas lleva por ahora a su página general, Territorio al de la escuela
+// y «Sobre la escuela» baja a la ficha lateral.
+const pestanas = [
+  { etiqueta: 'Publicaciones', href: '#publicaciones', cantidad: escuela.totales.publicaciones, actual: true },
+  { etiqueta: 'Fotografías', href: rutas.galeriaDe(escuela.id), cantidad: escuela.totales.fotografias },
+  { etiqueta: 'Poemas', href: rutas.poemas, cantidad: escuela.totales.poemas },
+  { etiqueta: 'Territorio', href: rutas.territorio(territorio.id) },
+  { etiqueta: 'Sobre la escuela', href: '#sobre-la-escuela' },
+];
+
+const ordenes = [
+  { valor: 'recientes', etiqueta: 'Más recientes' },
+  { valor: 'antiguas', etiqueta: 'Más antiguas' },
+];
+---
+<div class="pestanas">
+  <nav aria-label={`Secciones de ${escuela.nombreCorto}`}>
+    <ul>
+      {pestanas.map(pestana => (
+        <li>
+          <a href={pestana.href} aria-current={pestana.actual ? 'page' : undefined}>
+            {pestana.etiqueta}
+            {pestana.cantidad !== undefined && <span class="cantidad">{pestana.cantidad}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <!-- El orden se aplica con JavaScript (PublicacionesEscuela); sin él queda oculto. -->
+  <Selector class="orden" id="orden-publicaciones" etiqueta="Ordenar" opciones={ordenes} hidden data-orden />
+</div>
+
+<style>
+  .pestanas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-inline: var(--margen-pagina);
+    border-bottom: 1px solid var(--linea);
+    background: #fff;
+  }
+
+  nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  nav ul { display: flex; gap: 36px; margin: 0; padding: 0; list-style: none; }
+  nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 22px 0 19px;
+    border-bottom: 3px solid transparent;
+    color: var(--texto);
+    font: var(--texto-pequeno);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+  nav a[aria-current] {
+    border-bottom-color: var(--titulo);
+    color: var(--titulo);
+    font: var(--texto-control);
+  }
+  nav a[aria-current]:hover { text-decoration: none; }
+
+  .cantidad {
+    padding: 2px 8px;
+    border-radius: var(--radio-pildora);
+    background: var(--arena-100);
+    color: var(--texto-suave);
+    font: var(--texto-etiqueta);
+  }
+  nav a[aria-current] .cantidad { background: var(--titulo); color: #fff; }
+
+  @media (max-width: 40rem) {
+    .pestanas { padding-inline: 12px; }
+    .pestanas :global(.orden) { display: none; }
+    nav a { padding-block: 16px 13px; }
+  }
+</style>

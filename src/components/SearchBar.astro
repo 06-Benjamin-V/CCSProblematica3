@@ -1,0 +1,107 @@
+---
+import SearchIcon from '@/components/icons/SearchIcon.svg';
+
+interface Props {
+  /** id del campo de texto. */
+  id: string;
+  /** Nombre accesible del campo, por ejemplo «Buscar publicaciones». */
+  label: string;
+  placeholder: string;
+  /** Texto corto para pantallas angostas. */
+  placeholderCorto?: string;
+  /** Página a la que se envía la búsqueda sin JavaScript. */
+  action?: string;
+  class?: string;
+}
+
+// Barra de búsqueda R360, reutilizable en Publicaciones, Galería, Poemas y
+// Flora y fauna. Los filtros (selectores) van en el slot «filtros».
+const { id, label, placeholder, placeholderCorto = placeholder, action, class: className } = Astro.props;
+---
+<form class:list={['barra-busqueda', className]} role="search" action={action} data-barra-busqueda>
+  <div class="buscador">
+    <SearchIcon class="buscador__icono" aria-hidden="true" />
+    <label class="oculto" for={id}>{label}</label>
+    <input
+      {id}
+      name="q"
+      type="search"
+      autocomplete="off"
+      placeholder={placeholder}
+      data-placeholder-corto={placeholderCorto}
+      data-placeholder-largo={placeholder}
+    />
+    <button type="submit" class="boton boton--primary">Buscar</button>
+  </div>
+  <div class="filtros"><slot name="filtros" /></div>
+</form>
+
+<script>
+  // El texto de ayuda largo no cabe en pantallas angostas.
+  const angosta = matchMedia('(max-width: 40rem)');
+  const ajustar = () => {
+    for (const input of document.querySelectorAll<HTMLInputElement>('[data-barra-busqueda] input[type="search"]')) {
+      input.placeholder = (angosta.matches ? input.dataset.placeholderCorto : input.dataset.placeholderLargo) ?? '';
+    }
+  };
+  angosta.addEventListener('change', ajustar);
+  ajustar();
+</script>
+
+<style>
+  .barra-busqueda { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+  .buscador {
+    display: flex;
+    flex: 1 1 360px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 6px 6px 6px 20px;
+    border-radius: var(--radio-pildora);
+    background: #fff;
+    box-shadow: var(--elevacion-1);
+  }
+  .buscador:focus-within { box-shadow: var(--elevacion-1), 0 0 0 2px var(--foco); }
+  .buscador :global(.buscador__icono) { flex: none; width: 22px; height: 22px; color: var(--texto); }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--texto);
+    font: var(--texto-cuerpo);
+    outline: none;
+  }
+  input::placeholder { color: var(--texto-suave); }
+  input::-webkit-search-cancel-button { appearance: none; }
+  .buscador .boton { flex: none; min-height: 40px; }
+
+  .filtros { display: flex; gap: 12px; }
+  .filtros:empty { display: none; }
+
+  .oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 40rem) {
+    .barra-busqueda { gap: 10px; }
+    .buscador { flex-basis: 100%; padding-left: 16px; }
+    .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; width: 100%; }
+    .barra-busqueda .filtros :global(.selector .selector__boton) {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 10px 0 14px;
+      font: var(--texto-pequeno);
+      white-space: nowrap;
+    }
+    .barra-busqueda .filtros :global(.selector__flecha) { margin-left: auto; }
+  }
+</style>

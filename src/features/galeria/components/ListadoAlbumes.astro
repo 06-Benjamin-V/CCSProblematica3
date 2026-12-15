@@ -1,0 +1,150 @@
+---
+import AlbumCard from '@/components/AlbumCard.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import Paginacion from '@/components/Paginacion.astro';
+import SearchBar from '@/components/SearchBar.astro';
+import Selector from '@/components/Selector.astro';
+import ImageIcon from '@/components/icons/ImageIcon.svg';
+import type { Album, Escuela } from '@/data/publico/modelos';
+import AlbumDestacado from '@/features/galeria/components/AlbumDestacado.astro';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  escuelas: readonly Escuela[];
+  /** Álbumes de ambas escuelas, del más reciente al más antiguo. */
+  albumes: readonly Album[];
+}
+
+const { escuelas, albumes } = Astro.props;
+
+// Los tres más recientes se destacan arriba; mientras se busca o filtra,
+// los destacados se ocultan y la grilla muestra todos los resultados.
+const destacados = albumes.slice(0, 3);
+const [principal, ...secundarios] = destacados;
+
+const opcionesEscuela = [
+  { valor: 'ambas', etiqueta: 'ambas' },
+  ...escuelas.map(escuela => ({ valor: escuela.id, etiqueta: escuela.nombreCorto })),
+];
+const nombreEscuela = (id: string) => escuelas.find(escuela => escuela.id === id)?.titulo ?? '';
+const contar = (total: number) => `${total} ${total === 1 ? 'álbum' : 'álbumes'}`;
+---
+<div class="listado" data-listado>
+  <SearchBar
+    id="buscar-albumes"
+    label="Buscar álbumes"
+    placeholder="Buscar álbumes por título o lugar"
+    placeholderCorto="Buscar álbumes"
+    action={rutas.galeria}
+  >
+    <Selector slot="filtros" id="filtro-escuela" etiqueta="Escuela" opciones={opcionesEscuela} variante="borde" data-filtro="escuela" />
+  </SearchBar>
+
+  {principal && (
+    <section class="destacados" aria-label="Álbumes recientes" data-destacados>
+      <AlbumDestacado album={principal} grande class="destacados__principal" />
+      {secundarios.length > 0 && (
+        <div class="destacados__columna">
+          {secundarios.map(album => <AlbumDestacado {album} />)}
+        </div>
+      )}
+    </section>
+  )}
+
+  <section class="todos" aria-labelledby="titulo-todos">
+    <div class="todos__cabecera">
+      <h2 id="titulo-todos">Todos los álbumes</h2>
+      <p class="conteo" role="status" data-conteo>{contar(albumes.length)}</p>
+    </div>
+
+    <ul class="grilla" data-grilla>
+      {albumes.map(album => (
+        <li
+          data-escuela={album.escuelaId}
+          data-busqueda={[album.titulo, album.texto, nombreEscuela(album.escuelaId), ...album.fotos.map(foto => foto.titulo)].join(' ')}
+          data-destacado={destacados.includes(album) ? '' : undefined}
+        >
+          <AlbumCard {album} />
+        </li>
+      ))}
+    </ul>
+
+    <EmptyState
+      titulo="No hay álbumes con estos filtros"
+      texto="Prueba con otras palabras o mira los álbumes de ambas escuelas."
+      hidden={albumes.length > 0}
+    >
+      <ImageIcon slot="icono" aria-hidden="true" />
+    </EmptyState>
+
+    <!-- Sin JavaScript se muestran todos; con él, de a 6 por página. -->
+    <Paginacion class="paginacion" label="Páginas de álbumes" data-paginacion />
+  </section>
+</div>
+
+<script>
+  import { ListadoFiltrable } from '@/lib/listado';
+  import { Paginacion } from '@/lib/paginacion';
+
+  const listado = document.querySelector<HTMLElement>('[data-listado]');
+  if (listado) {
+    const destacados = listado.querySelector<HTMLElement>('[data-destacados]');
+    const todos = listado.querySelector<HTMLElement>('.todos')!;
+    new ListadoFiltrable({
+      raiz: listado,
+      items: [...listado.querySelectorAll<HTMLLIElement>('[data-grilla] > li')],
+      filtros: [{ clave: 'escuela', selector: listado.querySelector<HTMLElement>('[data-filtro="escuela"]')!, todos: 'ambas' }],
+      paginacion: new Paginacion(listado.querySelector<HTMLElement>('[data-paginacion]')!, { porPagina: 6, ancla: todos }),
+      contar: total => `${total} ${total === 1 ? 'álbum' : 'álbumes'}`,
+      // Sin búsqueda ni filtro, los destacados no se repiten en la grilla.
+      ocultar: (item, estado) => !estado.activo && item.dataset.destacado !== undefined,
+      alAplicar: estado => {
+        if (destacados) destacados.hidden = estado.activo;
+      },
+    });
+  }
+</script>
+
+<style>
+  .listado { display: flex; flex-direction: column; gap: 40px; }
+
+  .destacados {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 456px;
+    gap: 24px;
+  }
+  .destacados[hidden] { display: none; }
+  .destacados__columna { display: grid; grid-template-rows: 1fr 1fr; gap: 24px; }
+
+  .todos { display: flex; flex-direction: column; gap: 32px; margin-top: 32px; scroll-margin-top: 120px; }
+  .todos__cabecera { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; }
+  .todos__cabecera h2 { margin: 0; color: var(--titulo); font: var(--texto-h2); letter-spacing: var(--tracking-h2); }
+  .conteo { margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
+
+  .grilla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 48px 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grilla > [hidden] { display: none; }
+  :global(html[data-lectura="true"]) .grilla { grid-template-columns: 1fr; }
+
+  .todos :global(.paginacion) { margin-top: 24px; }
+
+  @media (max-width: 64rem) {
+    .destacados { grid-template-columns: 1fr; }
+    .destacados__columna { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+    .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 24px; }
+  }
+  @media (max-width: 40rem) {
+    .listado { gap: 24px; }
+    .destacados, .destacados__columna { gap: 16px; }
+    .destacados__columna { grid-template-columns: 1fr; }
+    .todos { gap: 20px; margin-top: 16px; }
+    .grilla { grid-template-columns: 1fr; gap: 32px; }
+    .todos :global(.paginacion) { margin-top: 8px; }
+  }
+</style>

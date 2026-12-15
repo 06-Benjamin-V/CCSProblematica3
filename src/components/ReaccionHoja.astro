@@ -1,0 +1,87 @@
+---
+import LeafIcon from '@/components/icons/LeafIcon.svg';
+
+interface Props {
+  /** Contenido al que se deja la hoja, por ejemplo «publicacion:humedal». */
+  clave: string;
+  hojas: number;
+  class?: string;
+}
+
+// R360 / Reacción (hoja): RF-24, sin iniciar sesión ni mostrar identidad. Por
+// ahora se guarda solo en este navegador; el conteo real vendrá de Supabase.
+// Si hay varios botones del mismo contenido en la página, se mantienen iguales.
+const { clave, hojas, class: className } = Astro.props;
+const nombreHojas = (total: number) => `${total} ${total === 1 ? 'hoja' : 'hojas'}`;
+---
+<button
+  type="button"
+  class:list={['hoja', className]}
+  aria-pressed="false"
+  aria-label={`Dejar una hoja, ${nombreHojas(hojas)}`}
+  data-hoja={clave}
+  data-hojas={hojas}
+>
+  <LeafIcon aria-hidden="true" />
+  <span data-hoja-texto>Dejar una hoja</span>
+  <span class="hoja__cantidad" aria-hidden="true" data-hoja-cantidad>{hojas}</span>
+</button>
+
+<script>
+  const nombreHojas = (total: number) => `${total} ${total === 1 ? 'hoja' : 'hojas'}`;
+  const almacen = (clave: string) => `trafkintu:hoja:${clave}`;
+  const leer = (clave: string) => {
+    try { return localStorage.getItem(almacen(clave)) === '1'; } catch { return false; }
+  };
+
+  const pintar = (boton: HTMLButtonElement, dejada: boolean) => {
+    const total = Number(boton.dataset.hojas) + (dejada ? 1 : 0);
+    boton.setAttribute('aria-pressed', String(dejada));
+    boton.setAttribute('aria-label', `${dejada ? 'Dejaste una hoja' : 'Dejar una hoja'}, ${nombreHojas(total)}`);
+    boton.querySelector('[data-hoja-texto]')!.textContent = dejada ? 'Dejaste una hoja' : 'Dejar una hoja';
+    boton.querySelector('[data-hoja-cantidad]')!.textContent = String(total);
+  };
+
+  const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-hoja]')];
+  for (const boton of botones) {
+    const clave = boton.dataset.hoja!;
+    pintar(boton, leer(clave));
+    boton.addEventListener('click', () => {
+      const dejada = !leer(clave);
+      try { localStorage.setItem(almacen(clave), dejada ? '1' : '0'); } catch {}
+      for (const otro of botones) if (otro.dataset.hoja === clave) pintar(otro, dejada);
+    });
+  }
+</script>
+
+<style>
+  .hoja {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--piedra-200);
+    border-radius: var(--radio-pildora);
+    background: #fff;
+    color: var(--titulo);
+    font: var(--texto-control);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .hoja:hover { background: var(--arena-100); }
+  .hoja :global(svg) { flex: none; width: 24px; height: 24px; }
+  .hoja[aria-pressed="true"] { border-color: var(--verde-700); background: var(--verde-100); color: var(--verde-900); }
+  .hoja[aria-pressed="true"] :global(svg) { fill: currentColor; fill-opacity: 0.25; }
+  .hoja__cantidad {
+    min-width: 28px;
+    padding: 2px 8px;
+    border-radius: var(--radio-pildora);
+    background: var(--arena-100);
+    color: var(--texto-suave);
+    font: var(--texto-etiqueta);
+    font-variant-numeric: tabular-nums;
+  }
+  .hoja[aria-pressed="true"] .hoja__cantidad { background: #fff; color: var(--verde-900); }
+</style>

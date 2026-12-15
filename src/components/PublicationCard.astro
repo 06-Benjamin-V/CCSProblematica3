@@ -1,0 +1,97 @@
+---
+import Photo from '@/components/Photo.astro';
+import Insignia from '@/components/Insignia.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import AudioIcon from '@/components/icons/AudioIcon.svg';
+import type { Publicacion } from '@/data/publico/modelos';
+import { fechaCorta } from '@/lib/fechas';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  publicacion: Publicacion;
+  /** Nivel del título según la página donde se usa. */
+  headingLevel?: 2 | 3;
+}
+
+// Tarjeta R360: imagen y texto, sin caja. Toda la tarjeta es el enlace y el
+// título es su texto; al pasar el cursor la imagen se acerca y el título se subraya.
+const { publicacion, headingLevel = 3 } = Astro.props;
+const Titulo = `h${headingLevel}` as const;
+---
+<article class="tarjeta">
+  <div class="tarjeta__media">
+    <Photo
+      class="tarjeta__foto"
+      photo={publicacion.foto}
+      widths={[360, 540, 720, 840]}
+      sizes="(max-width: 48rem) calc(100vw - 40px), 420px"
+      decorative
+    />
+    {publicacion.narracion && (
+      <Insignia class="tarjeta__insignia"><AudioIcon aria-hidden="true" /> Con audio</Insignia>
+    )}
+  </div>
+  <div class="meta">
+    <SchoolTag escuela={publicacion.escuelaId} />
+    <span>{publicacion.categoria} · <time datetime={publicacion.fecha}>{fechaCorta(publicacion.fecha, { anio: true })}</time></span>
+  </div>
+  <Titulo class="tarjeta__titulo">
+    <a href={rutas.publicacion(publicacion.id)}>{publicacion.titulo}</a>
+  </Titulo>
+  <p class="tarjeta__resumen">{publicacion.texto}</p>
+</article>
+
+<style>
+  .tarjeta { position: relative; display: flex; flex-direction: column; }
+
+  .tarjeta__media {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radio-l);
+    background: var(--arena-100);
+  }
+  .tarjeta__media :global(.tarjeta__foto) {
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    transition: scale 300ms ease;
+  }
+  .tarjeta:hover :global(.tarjeta__foto) { scale: 1.03; }
+
+  .tarjeta__media :global(.tarjeta__insignia) { position: absolute; left: 14px; bottom: 14px; }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 16px 0 8px;
+    color: var(--texto-suave);
+    font: var(--texto-meta);
+  }
+
+  .tarjeta__titulo {
+    margin: 0;
+    color: var(--texto);
+    font: var(--texto-tarjeta);
+    letter-spacing: -0.005em;
+  }
+  .tarjeta__titulo a { color: inherit; text-decoration: none; }
+  .tarjeta__titulo a::after { content: ''; position: absolute; inset: 0; }
+  .tarjeta:hover .tarjeta__titulo a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .15em;
+  }
+
+  .tarjeta__resumen {
+    margin: 8px 0 0;
+    color: var(--texto-suave);
+    font: var(--texto-pequeno);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta__media :global(.tarjeta__foto) { transition: none; }
+  }
+</style>

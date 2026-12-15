@@ -1,11 +1,37 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import Layout from '@/layouts/Layout.astro';
+import { listarEscuelas, listarPublicaciones } from '@/data/publico/consultas';
+import Escuelas from '@/features/inicio/components/Escuelas.astro';
+import Portada from '@/features/inicio/components/Portada.astro';
+import UltimasPublicaciones from '@/features/inicio/components/UltimasPublicaciones.astro';
 
+const [escuelas, publicaciones] = await Promise.all([
+  listarEscuelas(),
+  listarPublicaciones({ limite: 4 }),
+]);
 ---
-
-<Layout>
-	<main>
-		<Welcome />
-	</main>
+<Layout header="over-image">
+  <main id="contenido" tabindex="-1">
+    <Portada />
+    <div class="secciones">
+      <Escuelas {escuelas} />
+      <UltimasPublicaciones {publicaciones} />
+    </div>
+  </main>
 </Layout>
+
+<style>
+  .secciones {
+    display: flex;
+    flex-direction: column;
+    gap: 120px;
+    max-width: calc(var(--ancho-max) + 2 * var(--margen-pagina));
+    margin-inline: auto;
+    padding: 120px var(--margen-pagina);
+  }
+  main:focus { outline: none; }
+
+  @media (max-width: 40rem) {
+    .secciones { gap: 64px; padding-block: 56px 72px; }
+  }
+</style>

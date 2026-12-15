@@ -1,0 +1,61 @@
+/* Tokens del sistema visual R360 (Figma «07 · Rediseño 360»). */
+:root {
+  /* Color */
+  --marfil-50: #f8f5f1;
+  --arena-100: #f4eee8;
+  --arena-150: #eae1d7;
+  --arena-200: #e0d0c1;
+  --piedra-200: #c8beb5;
+  --piedra-700: #68584b;
+  --tinta-900: #2a231f;
+  --tinta-950: #191714;
+  --verde-100: #edf5e7;
+  --verde-700: #39751b;
+  --verde-800: #2f6116;
+  --verde-900: #2b4d1d;
+  --terracota-900: #601700;
+  --ambar-300: #f1c66e;
+  --foco: #1776aa;
+
+  --superficie: var(--marfil-50);
+  --texto: var(--tinta-900);
+  --texto-suave: var(--piedra-700);
+  --titulo: var(--terracota-900);
+  --linea: var(--arena-200);
+  --accion: var(--verde-700);
+  --accion-hover: var(--verde-800);
+
+  /* Tipografía */
+  --fuente: 'Inter Variable', Inter, 'Segoe UI', system-ui, sans-serif;
+  --texto-display: 600 clamp(2.125rem, 1.3rem + 3.6vw, 4.25rem) / 1.04 var(--fuente);
+  --texto-h2: 600 clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem) / 1.2 var(--fuente);
+  --texto-h3: 600 1.5rem / 1.3 var(--fuente);
+  --texto-tarjeta: 600 1.1875rem / 1.35 var(--fuente);
+  --texto-lead: 400 clamp(1.0625rem, 1rem + 0.3vw, 1.25rem) / 1.55 var(--fuente);
+  --texto-cuerpo: 400 1.0625rem / 1.65 var(--fuente);
+  --texto-pequeno: 400 0.9375rem / 1.55 var(--fuente);
+  --texto-control: 600 0.9375rem / 1.2 var(--fuente);
+  --texto-etiqueta: 500 0.8125rem / 1.3 var(--fuente);
+  --texto-meta: 400 0.8125rem / 1.45 var(--fuente);
+  --tracking-display: -0.03em;
+  --tracking-h2: -0.02em;
+
+  /* Forma */
+  --radio-s: 12px;
+  --radio-m: 16px;
+  --radio-l: 24px;
+  --radio-xl: 28px;
+  --radio-pildora: 999px;
+
+  /* Elevación */
+  --elevacion-1: 0 0 0 1px #2a231f0f, 0 1px 2px #2a231f0d, 0 12px 28px -12px #2a231f29;
+  --elevacion-2: 0 0 0 1px #2a231f0f, 0 1px 2px #2a231f0d, 0 24px 56px -16px #2a231f47;
+  --elevacion-3: 0 0 0 1px #2a231f14, 0 32px 80px -24px #2a231f66;
+
+  /* Opacidad del velo sobre fotografías con texto */
+  --velo-foto: 0.82;
+
+  /* Espaciado de página */
+  --margen-pagina: clamp(1.25rem, 5.5vw, 5rem);
+  --ancho-max: 80rem;
+}

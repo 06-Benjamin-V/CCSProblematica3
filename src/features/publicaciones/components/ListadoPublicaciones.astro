@@ -1,0 +1,119 @@
+---
+import Paginacion from '@/components/Paginacion.astro';
+import PublicationCard from '@/components/PublicationCard.astro';
+import SearchBar from '@/components/SearchBar.astro';
+import Selector from '@/components/Selector.astro';
+import EmptyState from '@/components/EmptyState.astro';
+import { categoriasPublicacion, type Escuela, type Publicacion } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  escuelas: readonly Escuela[];
+  /** Publicaciones de ambas escuelas, de la más reciente a la más antigua. */
+  publicaciones: readonly Publicacion[];
+}
+
+const { escuelas, publicaciones } = Astro.props;
+
+const opcionesEscuela = [
+  { valor: 'ambas', etiqueta: 'ambas' },
+  ...escuelas.map(escuela => ({ valor: escuela.id, etiqueta: escuela.nombreCorto })),
+];
+const opcionesCategoria = [
+  { valor: 'todas', etiqueta: 'todas' },
+  ...categoriasPublicacion.map(categoria => ({ valor: categoria, etiqueta: categoria })),
+];
+
+const nombreEscuela = (id: string) => escuelas.find(escuela => escuela.id === id)?.titulo ?? '';
+const contar = (total: number) => `${total} ${total === 1 ? 'publicación' : 'publicaciones'}`;
+---
+<section class="listado" aria-label="Listado de publicaciones" data-listado>
+  <SearchBar
+    id="buscar-publicaciones"
+    label="Buscar publicaciones"
+    placeholder="Buscar por título, tema o palabra clave"
+    placeholderCorto="Buscar publicaciones"
+    action={rutas.publicaciones}
+  >
+    <Selector slot="filtros" id="filtro-escuela" etiqueta="Escuela" opciones={opcionesEscuela} variante="borde" alinear="inicio" data-filtro="escuela" />
+    <Selector slot="filtros" id="filtro-categoria" etiqueta="Categoría" opciones={opcionesCategoria} variante="borde" data-filtro="categoria" />
+  </SearchBar>
+
+  <p class="conteo" role="status" data-conteo>{contar(publicaciones.length)}</p>
+
+  <ul class="grilla" data-grilla>
+    {publicaciones.map(publicacion => (
+      <li
+        data-escuela={publicacion.escuelaId}
+        data-categoria={publicacion.categoria}
+        data-busqueda={[publicacion.titulo, publicacion.texto, publicacion.categoria, nombreEscuela(publicacion.escuelaId)].join(' ')}
+      >
+        <PublicationCard {publicacion} headingLevel={2} />
+      </li>
+    ))}
+  </ul>
+
+  <EmptyState
+    titulo="No hay publicaciones con estos filtros"
+    texto="Prueba con otra categoría o mira las publicaciones de ambas escuelas."
+    hidden={publicaciones.length > 0}
+  />
+
+  <!-- Sin JavaScript se muestran todas; con él, de a 6 por página. -->
+  <Paginacion class="paginacion" label="Páginas de publicaciones" data-paginacion />
+</section>
+
+<script>
+  import { ListadoFiltrable } from '@/lib/listado';
+  import { Paginacion } from '@/lib/paginacion';
+
+  // Búsqueda y filtros sobre las tarjetas ya renderizadas (?q=&escuela=&categoria=).
+  const listado = document.querySelector<HTMLElement>('[data-listado]');
+  if (listado) {
+    const filtro = (clave: string) => listado.querySelector<HTMLElement>(`[data-filtro="${clave}"]`)!;
+    new ListadoFiltrable({
+      raiz: listado,
+      items: [...listado.querySelectorAll<HTMLLIElement>('[data-grilla] > li')],
+      filtros: [
+        { clave: 'escuela', selector: filtro('escuela'), todos: 'ambas' },
+        { clave: 'categoria', selector: filtro('categoria'), todos: 'todas' },
+      ],
+      paginacion: new Paginacion(listado.querySelector<HTMLElement>('[data-paginacion]')!, { porPagina: 6, ancla: listado }),
+      contar: total => `${total} ${total === 1 ? 'publicación' : 'publicaciones'}`,
+    });
+  }
+</script>
+
+<style>
+  .listado { scroll-margin-top: 120px; }
+
+  .conteo {
+    margin: 32px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--linea);
+    color: var(--texto-suave);
+    font: var(--texto-meta);
+  }
+
+  .grilla {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 56px 32px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .grilla > [hidden] { display: none; }
+  :global(html[data-lectura="true"]) .grilla { grid-template-columns: 1fr; }
+
+  .listado :global(.paginacion) { margin-top: 56px; }
+
+  @media (max-width: 64rem) {
+    .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 24px; }
+  }
+  @media (max-width: 40rem) {
+    .conteo { margin-top: 20px; }
+    .grilla { grid-template-columns: 1fr; gap: 32px; margin-top: 20px; }
+    .listado :global(.paginacion) { margin-top: 32px; }
+  }
+</style>

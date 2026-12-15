@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { VarianteBoton } from './Button.astro';
+
+type Props = HTMLAttributes<'a'> & {
+  href: string;
+  variant?: VarianteBoton;
+  size?: 'medium' | 'large';
+};
+
+const { variant = 'primary', size = 'medium', class: className, ...attributes } = Astro.props;
+---
+<a class:list={['boton', `boton--${variant}`, { 'boton--l': size === 'large' }, className]} {...attributes}><slot /></a>

@@ -1,0 +1,266 @@
+---
+import ActionLink from '@/components/ActionLink.astro';
+import Button from '@/components/Button.astro';
+import Photo from '@/components/Photo.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import LocationIcon from '@/components/icons/LocationIcon.svg';
+import PlayIcon from '@/components/icons/PlayIcon.svg';
+import { listarEscuelas, listarTerritorios, obtenerPortada } from '@/data/publico/consultas';
+
+const [portada, escuelas, territorios] = await Promise.all([
+  obtenerPortada(),
+  listarEscuelas(),
+  listarTerritorios(),
+]);
+---
+<section class="portada" aria-labelledby="portada-titulo" data-portada>
+  <div class="paisajes" data-decorativa>
+    {territorios.map((territorio, i) => (
+      <Photo
+        class:list={['paisaje', { 'paisaje--visible': i === 0 }]}
+        photo={territorio.paisaje}
+        widths={[640, 960, 1280, 1920]}
+        sizes="100vw"
+        loading={i === 0 ? 'eager' : 'lazy'}
+        fetchpriority={i === 0 ? 'high' : 'auto'}
+        aria-hidden={i === 0 ? undefined : 'true'}
+        data-paisaje
+      />
+    ))}
+  </div>
+  <div class="velo" aria-hidden="true"></div>
+
+  <div class="portada__contenido">
+    <div class="portada__texto">
+      <ul class="ubicaciones" aria-label="Ubicación de las escuelas">
+        {escuelas.map(escuela => (
+          <li>
+            <a href={escuela.mapaUrl} aria-label={`Ver ${escuela.titulo} en Google Maps`}>
+              <SchoolTag escuela={escuela.id} onImage dot={false}>
+                <LocationIcon slot="icon" aria-hidden="true" />
+              </SchoolTag>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <h1 id="portada-titulo">{portada.titulo}</h1>
+      <p class="portada__presentacion" data-presentacion>{portada.presentacion}</p>
+      <div class="acciones">
+        <ActionLink href="#escuelas" size="large">Conocer las escuelas <ArrowIcon aria-hidden="true" /></ActionLink>
+        <Button size="large" hidden data-narrar>
+          <PlayIcon aria-hidden="true" />
+          <span data-narrar-texto>Escuchar presentación</span>
+        </Button>
+      </div>
+    </div>
+
+    <div class="credito" data-decorativa>
+      <LocationIcon aria-hidden="true" />
+      <p class="credito__texto" aria-live="off" data-creditos>
+        {territorios.map((territorio, i) => (
+          <span hidden={i !== 0} data-credito>
+            {territorio.nombre} · <a href={territorio.paisaje.credito.fuenteUrl}>{territorio.paisaje.credito.autor}</a>
+            <span class="credito__licencia"><span class="credito__separador">{' · '}</span><a href={territorio.paisaje.credito.licenciaUrl}>{territorio.paisaje.credito.licencia}</a></span>
+          </span>
+        ))}
+      </p>
+      <button type="button" class="credito__boton" hidden data-pausar>Pausar</button>
+      <button type="button" class="credito__boton" hidden data-siguiente>Siguiente</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { EVENTO_PREFERENCIAS, movimientoReducido } from '@/lib/preferencias';
+
+  const INTERVALO_MS = 7000;
+  const portada = document.querySelector<HTMLElement>('[data-portada]')!;
+  const paisajes = [...portada.querySelectorAll<HTMLImageElement>('[data-paisaje]')];
+  const creditos = [...portada.querySelectorAll<HTMLElement>('[data-credito]')];
+  const zonaCreditos = portada.querySelector<HTMLElement>('[data-creditos]')!;
+  const pausar = portada.querySelector<HTMLButtonElement>('[data-pausar]')!;
+  const siguiente = portada.querySelector<HTMLButtonElement>('[data-siguiente]')!;
+
+  let indice = 0;
+  let pausado = movimientoReducido();
+  let reloj: number | undefined;
+
+  function mostrar(nuevo: number) {
+    paisajes[indice].classList.remove('paisaje--visible');
+    paisajes[indice].setAttribute('aria-hidden', 'true');
+    creditos[indice].hidden = true;
+    indice = nuevo % paisajes.length;
+    paisajes[indice].classList.add('paisaje--visible');
+    paisajes[indice].removeAttribute('aria-hidden');
+    creditos[indice].hidden = false;
+  }
+
+  function sincronizar() {
+    clearInterval(reloj);
+    pausar.textContent = pausado ? 'Reanudar' : 'Pausar';
+    pausar.setAttribute('aria-pressed', String(pausado));
+    if (!pausado && !document.hidden) reloj = window.setInterval(() => mostrar(indice + 1), INTERVALO_MS);
+  }
+
+  if (paisajes.length > 1) {
+    pausar.hidden = siguiente.hidden = false;
+    pausar.addEventListener('click', () => {
+      pausado = !pausado;
+      sincronizar();
+    });
+    siguiente.addEventListener('click', () => {
+      // Solo se anuncia el cambio que pide la persona, no el automático.
+      zonaCreditos.setAttribute('aria-live', 'polite');
+      mostrar(indice + 1);
+      sincronizar();
+    });
+    zonaCreditos.addEventListener('focusout', () => zonaCreditos.setAttribute('aria-live', 'off'));
+    document.addEventListener('visibilitychange', sincronizar);
+    document.addEventListener(EVENTO_PREFERENCIAS, () => {
+      pausado = movimientoReducido();
+      sincronizar();
+    });
+    sincronizar();
+  }
+
+  // Narración con la voz del dispositivo: no descarga audio.
+  const narrar = portada.querySelector<HTMLButtonElement>('[data-narrar]')!;
+  const textoNarrar = narrar.querySelector<HTMLElement>('[data-narrar-texto]')!;
+  if ('speechSynthesis' in window) {
+    narrar.hidden = false;
+    const terminar = () => {
+      textoNarrar.textContent = 'Escuchar presentación';
+      narrar.setAttribute('aria-pressed', 'false');
+    };
+    narrar.addEventListener('click', () => {
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+        terminar();
+        return;
+      }
+      const titulo = portada.querySelector('h1')?.textContent ?? '';
+      const presentacion = portada.querySelector('[data-presentacion]')?.textContent ?? '';
+      const voz = new SpeechSynthesisUtterance(`${titulo} ${presentacion}`);
+      voz.lang = 'es-CL';
+      voz.onend = voz.onerror = terminar;
+      textoNarrar.textContent = 'Detener presentación';
+      narrar.setAttribute('aria-pressed', 'true');
+      speechSynthesis.speak(voz);
+    });
+    addEventListener('pagehide', () => speechSynthesis.cancel());
+  }
+</script>
+
+<style>
+  .portada {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: 820px;
+    overflow: hidden;
+    background: var(--tinta-950);
+    color: #fff;
+  }
+  .paisajes, .velo { position: absolute; z-index: -1; inset: 0; }
+  .paisaje {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 800ms ease;
+  }
+  .paisaje--visible { opacity: 1; }
+  .velo {
+    background:
+      linear-gradient(90deg, rgb(25 23 20 / 55%) 0%, rgb(25 23 20 / 0%) 55%),
+      linear-gradient(180deg, rgb(25 23 20 / 45%) 0%, rgb(25 23 20 / 5%) 35%, rgb(25 23 20 / 25%) 62%, rgb(25 23 20 / 82%) 100%);
+  }
+  :global(html[data-contraste="alto"]) .velo { background: rgb(25 23 20 / var(--velo-foto)); }
+
+  .portada__contenido {
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 128px var(--margen-pagina) 72px;
+  }
+  .portada__texto { max-width: 760px; }
+
+  .ubicaciones { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; }
+  .ubicaciones a { display: inline-flex; border-radius: var(--radio-pildora); text-decoration: none; }
+  .ubicaciones a:hover :global(.etiqueta) { text-decoration: underline; text-underline-offset: .2em; }
+
+  h1 {
+    max-width: 11.2em;
+    margin: 0;
+    font: var(--texto-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+  .portada__presentacion {
+    max-width: 31em;
+    margin: 20px 0 32px;
+    color: #ffffffeb;
+    font: var(--texto-lead);
+    letter-spacing: -0.005em;
+  }
+  .acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  .credito {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 6px 6px 14px;
+    border-radius: var(--radio-pildora);
+    background: #191714b8;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    font: var(--texto-meta);
+  }
+  .credito > svg { flex: none; }
+  .credito__texto { margin: 0 4px 0 0; }
+  .credito a { color: inherit; text-decoration: none; }
+  .credito a:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .credito__licencia { color: #ffffffb3; }
+  .credito__boton {
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 22px;
+    background: #292b29;
+    color: #fff;
+    font: 600 0.8125rem / 1.2 var(--fuente);
+    cursor: pointer;
+  }
+  .credito__boton:hover { background: #3a3d39; }
+  .credito__boton[hidden] { display: none; }
+
+  @media (max-width: 64rem) {
+    .portada__contenido { flex-direction: column; align-items: stretch; }
+    .credito { align-self: flex-start; }
+  }
+
+  @media (max-width: 40rem) {
+    .portada { min-height: 620px; }
+    .portada__contenido { gap: 20px; padding: 96px 20px 24px; }
+    .ubicaciones { margin-bottom: 14px; }
+    .portada__presentacion { margin: 12px 0 24px; }
+    .acciones { flex-direction: column; }
+    .acciones > :global(*) { width: 100%; }
+    .credito {
+      align-self: stretch;
+      padding: 0;
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .credito__texto { flex: 1; }
+    .credito__licencia { display: block; }
+    .credito__separador { display: none; }
+  }
+</style>

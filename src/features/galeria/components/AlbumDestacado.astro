@@ -1,0 +1,104 @@
+---
+import Photo from '@/components/Photo.astro';
+import SchoolTag from '@/components/SchoolTag.astro';
+import ImageIcon from '@/components/icons/ImageIcon.svg';
+import type { Album } from '@/data/publico/modelos';
+import { mesAnio } from '@/lib/fechas';
+import { rutas } from '@/lib/rutas';
+
+interface Props {
+  album: Album;
+  /** La tarjeta grande muestra también el mes del álbum. */
+  grande?: boolean;
+  class?: string;
+}
+
+// Álbum destacado de la Galería: la portada ocupa toda la tarjeta y el texto
+// va sobre un degradado oscuro. Toda la tarjeta es el enlace.
+const { album, grande = false, class: clase } = Astro.props;
+---
+<article class:list={['destacado', { 'destacado--grande': grande }, clase]}>
+  <Photo
+    class="destacado__foto"
+    photo={album.foto}
+    widths={grande ? [640, 960, 1280, 1600] : [480, 720, 960]}
+    sizes={grande ? '(max-width: 64rem) calc(100vw - 40px), 760px' : '(max-width: 64rem) calc(100vw - 40px), 456px'}
+    loading="eager"
+    decorative
+  />
+  <div class="destacado__texto">
+    <SchoolTag escuela={album.escuelaId} onImage />
+    <h2 class="destacado__titulo"><a href={rutas.album(album.id)}>{album.titulo}</a></h2>
+    <p class="destacado__meta">
+      <ImageIcon aria-hidden="true" />
+      <span>{album.fotos.length} fotografías{grande && <> · <time datetime={album.fecha}>{mesAnio(album.fecha)}</time></>}</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .destacado {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 268px;
+    overflow: hidden;
+    border-radius: var(--radio-l);
+    background: var(--tinta-900);
+    isolation: isolate;
+  }
+  .destacado--grande { min-height: 560px; }
+
+  .destacado :global(.destacado__foto) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 300ms ease;
+  }
+  .destacado:hover :global(.destacado__foto) { scale: 1.03; }
+  .destacado::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, transparent 40%, #191714d1 100%);
+  }
+
+  .destacado__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 28px; color: #fff; }
+
+  .destacado__titulo {
+    margin: 4px 0 0;
+    font: 600 clamp(1.5rem, 1.2rem + 1vw, 2.125rem) / 1.15 var(--fuente);
+    letter-spacing: var(--tracking-h2);
+    text-wrap: balance;
+  }
+  .destacado__titulo a { color: inherit; text-decoration: none; }
+  .destacado__titulo a::after { content: ''; position: absolute; inset: 0; }
+  .destacado:hover .destacado__titulo a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+  .destacado__titulo a:focus-visible { outline: none; }
+  .destacado:has(a:focus-visible) { outline: 3px solid var(--foco); outline-offset: 3px; }
+
+  .destacado__meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: #ffffffe6;
+    font: var(--texto-meta);
+  }
+  .destacado__meta :global(svg) { flex: none; width: 16px; height: 16px; }
+
+  @media (max-width: 64rem) {
+    .destacado--grande { min-height: 420px; }
+  }
+  @media (max-width: 40rem) {
+    .destacado, .destacado--grande { min-height: 280px; }
+    .destacado__texto { padding: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .destacado :global(.destacado__foto) { transition: none; }
+  }
+</style>

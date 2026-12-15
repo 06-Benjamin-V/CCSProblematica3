@@ -1,4 +1,5 @@
 node_modules/
+/docsB/
 dist/
 .astro/
 coverage/

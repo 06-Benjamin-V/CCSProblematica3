@@ -1,0 +1,208 @@
+---
+import Button from '@/components/Button.astro';
+import CreditoFoto from '@/components/CreditoFoto.astro';
+import Photo from '@/components/Photo.astro';
+import ReproductorNarracion from '@/components/ReproductorNarracion.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import CloseIcon from '@/components/icons/CloseIcon.svg';
+import DocumentIcon from '@/components/icons/DocumentIcon.svg';
+import type { Especie } from '@/data/publico/modelos';
+
+interface Props {
+  especies: readonly Especie[];
+}
+
+// 11 · Ficha de especie: panel lateral (abajo en móvil) que se abre desde las
+// tarjetas con [data-ficha]. La ficha abierta queda en la URL (?ficha=id).
+const { especies } = Astro.props;
+---
+{especies.length > 0 && (
+  <dialog class="fichas" aria-labelledby={`ficha-${especies[0]!.id}-titulo`} data-fichas>
+    <div class="fichas__encabezado">
+      <p>Ficha de flora y fauna</p>
+      <Button variant="light" iconOnly class="fichas__cerrar" aria-label="Cerrar ficha" data-fichas-cerrar>
+        <CloseIcon aria-hidden="true" />
+      </Button>
+    </div>
+
+    {especies.map((especie, i) => (
+      <article class="ficha" data-ficha-panel={especie.id} hidden={i > 0}>
+        <div class="ficha__foto">
+          <Photo photo={especie.foto} widths={[480, 960]} sizes="(max-width: 40rem) calc(100vw - 40px), 480px" loading="lazy" />
+          <CreditoFoto credito={especie.foto.credito} enlaces />
+        </div>
+        <hgroup>
+          <h2 id={`ficha-${especie.id}-titulo`} tabindex="-1">{especie.nombreComun}</h2>
+          <p class="ficha__cientifico">{especie.nombreCientifico}</p>
+        </hgroup>
+        <p class="ficha__descripcion">{especie.descripcion}</p>
+        {especie.relato && (
+          <ReproductorNarracion
+            narracion={especie.relato}
+            variante="linea"
+            id={`ficha-${especie.id}-audio`}
+            titulo={especie.relato.titulo}
+            nombre="relato"
+          />
+        )}
+        <p class="ficha__fuente"><DocumentIcon aria-hidden="true" />Fuente: {especie.fuente}.</p>
+      </article>
+    ))}
+
+    {especies.length > 1 && (
+      <nav class="fichas__navegacion" aria-label="Otras fichas">
+        <Button variant="secondary" data-fichas-anterior>Ficha anterior</Button>
+        <Button variant="secondary" data-fichas-siguiente>Ficha siguiente <ArrowIcon aria-hidden="true" /></Button>
+      </nav>
+    )}
+  </dialog>
+)}
+
+<script>
+  const dialogo = document.querySelector<HTMLDialogElement>('[data-fichas]');
+  if (dialogo) {
+    const paneles = [...dialogo.querySelectorAll<HTMLElement>('[data-ficha-panel]')];
+    const ids = paneles.map(panel => panel.dataset.fichaPanel!);
+    let actual = 0;
+    let origen: HTMLElement | null = null;
+
+    const urlFicha = (id: string | null) => {
+      const url = new URL(location.href);
+      if (id === null) url.searchParams.delete('ficha');
+      else url.searchParams.set('ficha', id);
+      return url;
+    };
+
+    const mostrar = (indice: number, enfocar: boolean) => {
+      actual = (indice + paneles.length) % paneles.length;
+      paneles.forEach((panel, n) => {
+        panel.hidden = n !== actual;
+        // Una ficha oculta no sigue sonando.
+        if (n !== actual) panel.querySelector('audio')?.pause();
+      });
+      const titulo = paneles[actual]!.querySelector<HTMLElement>('h2')!;
+      dialogo.setAttribute('aria-labelledby', titulo.id);
+      dialogo.scrollTop = 0;
+      history.replaceState(null, '', urlFicha(ids[actual]!));
+      if (enfocar) titulo.focus();
+    };
+
+    const abrir = (id: string, desde: HTMLElement | null) => {
+      const indice = ids.indexOf(id);
+      if (indice < 0) return;
+      origen = desde;
+      mostrar(indice, false);
+      if (!dialogo.open) dialogo.showModal();
+    };
+
+    for (const enlace of document.querySelectorAll<HTMLElement>('[data-ficha]')) {
+      enlace.addEventListener('click', evento => {
+        evento.preventDefault();
+        abrir(enlace.dataset.ficha!, enlace);
+      });
+    }
+    dialogo.querySelector('[data-fichas-cerrar]')!.addEventListener('click', () => dialogo.close());
+    dialogo.querySelector('[data-fichas-anterior]')?.addEventListener('click', () => mostrar(actual - 1, true));
+    dialogo.querySelector('[data-fichas-siguiente]')?.addEventListener('click', () => mostrar(actual + 1, true));
+
+    // Un clic en el fondo oscuro también cierra.
+    dialogo.addEventListener('click', evento => {
+      if (evento.target === dialogo) {
+        const caja = dialogo.getBoundingClientRect();
+        const { clientX: x, clientY: y } = evento;
+        if (x < caja.left || x > caja.right || y < caja.top || y > caja.bottom) dialogo.close();
+      }
+    });
+
+    dialogo.addEventListener('close', () => {
+      paneles[actual]?.querySelector('audio')?.pause();
+      history.replaceState(null, '', urlFicha(null));
+      origen?.focus();
+    });
+
+    // Enlace directo a una ficha: /territorio/lago-budi/?ficha=totora-budi
+    const pedida = new URLSearchParams(location.search).get('ficha');
+    if (pedida) abrir(pedida, document.querySelector<HTMLElement>(`[data-ficha-tarjeta][data-ficha="${CSS.escape(pedida)}"]`));
+  }
+</script>
+
+<style>
+  :global(html:has(.fichas[open])) { overflow: hidden; }
+
+  .fichas {
+    width: min(560px, 100%);
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0 0 0 auto;
+    padding: 40px;
+    overflow-y: auto;
+    border: 0;
+    background: var(--marfil-50);
+    color: var(--texto);
+    box-shadow: var(--elevacion-3);
+    overscroll-behavior: contain;
+  }
+  .fichas[open] { display: flex; flex-direction: column; gap: 24px; }
+  .fichas::backdrop { background: rgb(25 23 20 / 55%); }
+
+  .fichas__encabezado { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .fichas__encabezado p { margin: 0; color: var(--texto-suave); font: var(--texto-etiqueta); }
+  .fichas__encabezado :global(.fichas__cerrar) { background: var(--arena-100); }
+  .fichas__encabezado :global(.fichas__cerrar:hover) { background: var(--arena-150); }
+  .fichas__encabezado :global(svg) { width: 24px; height: 24px; }
+
+  .ficha { display: flex; flex-direction: column; gap: 24px; }
+  .ficha[hidden] { display: none; }
+
+  .ficha__foto {
+    position: relative;
+    height: 240px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: var(--arena-100);
+  }
+  .ficha__foto :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  hgroup { display: flex; flex-direction: column; gap: 6px; }
+  h2 {
+    margin: 0;
+    color: var(--titulo);
+    font: 600 clamp(2.25rem, 1.8rem + 1.6vw, 3rem) / 1.1 var(--fuente);
+    letter-spacing: -0.025em;
+  }
+  h2:focus { outline: none; }
+  .ficha__cientifico { margin: 0; color: var(--texto-suave); font: 400 1.25rem / 1.5 var(--fuente); }
+  .ficha__descripcion { margin: 0; font: 400 1.0625rem / 1.7 var(--fuente); }
+
+  .ficha__fuente {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    color: var(--texto-suave);
+    font: var(--texto-meta);
+  }
+  .ficha__fuente :global(svg) { flex: none; width: 20px; height: 20px; }
+
+  .fichas__navegacion { display: flex; justify-content: space-between; gap: 12px; }
+  .fichas__navegacion :global(svg) { width: 20px; height: 20px; }
+
+  /* En móvil la ficha sube desde abajo. */
+  @media (max-width: 40rem) {
+    .fichas {
+      width: 100%;
+      height: auto;
+      max-height: calc(100dvh - 96px);
+      margin: auto 0 0;
+      padding: 24px 20px 32px;
+      border-radius: var(--radio-xl) var(--radio-xl) 0 0;
+    }
+    .fichas[open] { gap: 20px; }
+    .fichas__encabezado { margin-top: -4px; }
+    .ficha { gap: 20px; }
+    .ficha__foto { height: 200px; }
+    .ficha__cientifico { font-size: 1.125rem; }
+    .fichas__navegacion :global(.boton) { flex: 1; padding-inline: 12px; }
+  }
+</style>

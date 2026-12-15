@@ -1,0 +1,134 @@
+---
+import Photo from '@/components/Photo.astro';
+import type { FotoAlbum } from '@/data/publico/modelos';
+
+interface Props {
+  fotos: readonly FotoAlbum[];
+}
+
+// Fotografías del álbum en filas de 3, 2 y 3 (y se repite). La última fila
+// reparte su ancho entre las fotos que quedan. Cada foto abre el visor.
+const { fotos } = Astro.props;
+
+const patron = [
+  { cantidad: 3, alto: 340 },
+  { cantidad: 2, alto: 420 },
+  { cantidad: 3, alto: 300 },
+];
+
+const teselas: { foto: FotoAlbum; indice: number; columnas: number; alto: number }[] = [];
+for (let inicio = 0, fila = 0; inicio < fotos.length; fila += 1) {
+  const { cantidad, alto } = patron[fila % patron.length]!;
+  const enFila = fotos.slice(inicio, inicio + cantidad);
+  for (const [posicion, foto] of enFila.entries()) {
+    teselas.push({ foto, indice: inicio + posicion, columnas: 6 / enFila.length, alto });
+  }
+  inicio += cantidad;
+}
+---
+<ol class="mosaico">
+  {teselas.map(({ foto, indice, columnas, alto }) => (
+    <li style={`--columnas: ${columnas}; --alto: ${alto}px`}>
+      <button
+        type="button"
+        class="tesela"
+        aria-label={`Ver fotografía ${indice + 1} de ${fotos.length}: ${foto.titulo}`}
+        data-abrir-visor={indice}
+      >
+        <Photo
+          class="tesela__foto"
+          photo={foto.foto}
+          widths={[400, 640, 960, 1280]}
+          sizes={`(max-width: 40rem) 50vw, ${columnas === 6 ? '100vw' : columnas === 3 ? '50vw' : '33vw'}`}
+          loading={indice < 3 ? 'eager' : 'lazy'}
+          decorative
+        />
+        <span class="tesela__leyenda" aria-hidden="true">
+          <span class="tesela__numero">{indice + 1}</span>
+          <span>{foto.titulo}</span>
+        </span>
+      </button>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .mosaico {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .mosaico li { grid-column: span var(--columnas); }
+
+  .tesela {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--alto);
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 20px;
+    background: var(--arena-100);
+    cursor: zoom-in;
+  }
+  .tesela :global(.tesela__foto) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 300ms ease;
+  }
+  .tesela:hover :global(.tesela__foto) { scale: 1.03; }
+  .tesela::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 60%, #19171499 100%);
+    pointer-events: none;
+  }
+  .tesela:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+
+  .tesela__leyenda {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 14px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font: 600 0.9375rem / 1.3 var(--fuente);
+    text-align: left;
+    text-shadow: 0 1px 2px #19171466;
+  }
+  .tesela__numero {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--texto);
+    font: var(--texto-etiqueta);
+    text-shadow: none;
+  }
+
+  @media (max-width: 40rem) {
+    .mosaico { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mosaico li { grid-column: auto; }
+    .mosaico li:last-child:nth-child(odd) { grid-column: span 2; }
+    .tesela { height: auto; aspect-ratio: 1; border-radius: var(--radio-m); }
+    .mosaico li:last-child:nth-child(odd) .tesela { aspect-ratio: 2; }
+    .tesela__leyenda { left: 10px; right: 10px; bottom: 10px; align-items: flex-end; gap: 8px; font-size: 0.875rem; }
+    .tesela__numero { width: 24px; height: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tesela :global(.tesela__foto) { transition: none; }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import type { HTMLAttributes } from 'astro/types';
+import type { Foto } from '@/data/publico/modelos';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src' | 'alt' | 'width' | 'height'> & {
+  photo: Foto;
+  widths: number[];
+  sizes: string;
+  /** Imagen decorativa: alt vacío aunque la foto tenga descripción. */
+  decorative?: boolean;
+};
+
+// Optimiza tanto las fotos locales como las remotas (por ejemplo, de Supabase
+// Storage). Las remotas necesitan su dominio en image.domains de astro.config.
+const { photo, decorative = false, loading = 'lazy', ...attributes } = Astro.props;
+const alt = decorative ? '' : photo.alt;
+---
+{typeof photo.src === 'string'
+  ? <Image src={photo.src} {alt} inferSize {loading} {...attributes} />
+  : <Image src={photo.src} {alt} {loading} {...attributes} />}

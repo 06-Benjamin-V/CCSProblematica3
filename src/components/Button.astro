@@ -1,0 +1,25 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type VarianteBoton = 'primary' | 'secondary' | 'light' | 'ghost' | 'danger' | 'overlay' | 'vidrio';
+
+type Props = HTMLAttributes<'button'> & {
+  variant?: VarianteBoton;
+  size?: 'medium' | 'large';
+  iconOnly?: boolean;
+};
+
+const {
+  variant = 'light',
+  size = 'medium',
+  iconOnly,
+  class: className,
+  type = 'button',
+  ...attributes
+} = Astro.props;
+---
+<button
+  {type}
+  class:list={['boton', `boton--${variant}`, { 'boton--l': size === 'large', 'boton--icono': iconOnly }, className]}
+  {...attributes}
+><slot /></button>

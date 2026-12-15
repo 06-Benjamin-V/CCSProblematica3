@@ -1,0 +1,49 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import ChevronIcon from '@/components/icons/ChevronIcon.svg';
+
+type Props = HTMLAttributes<'nav'> & {
+  /** Nombre accesible, por ejemplo «Páginas de publicaciones». */
+  label: string;
+};
+
+// Navegación entre páginas; los números los crea Paginacion (lib/paginacion.ts).
+const { label, class: className, ...atributos } = Astro.props;
+---
+<nav class:list={['paginacion', className]} aria-label={label} hidden {...atributos}>
+  <button type="button" class="boton boton--secondary boton--icono" aria-label="Página anterior" data-anterior>
+    <ChevronIcon class="paginacion__atras" aria-hidden="true" />
+  </button>
+  <ol data-paginas></ol>
+  <button type="button" class="boton boton--secondary boton--icono" aria-label="Página siguiente" data-siguiente>
+    <ChevronIcon aria-hidden="true" />
+  </button>
+</nav>
+
+<style>
+  .paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .paginacion[hidden] { display: none; }
+  ol { display: flex; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .paginacion :global(.paginacion__atras) { rotate: 180deg; }
+  .paginacion :global(svg) { width: 24px; height: 24px; }
+  .boton:disabled { opacity: .45; cursor: default; }
+  .boton:disabled:hover { background: #fff; }
+
+  .paginacion :global(.pagina) {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radio-pildora);
+    background: transparent;
+    color: var(--texto);
+    font: var(--texto-control);
+    cursor: pointer;
+  }
+  .paginacion :global(.pagina:hover) { background: var(--arena-100); }
+  .paginacion :global(.pagina[aria-current]) { background: var(--tinta-900); color: #fff; }
+</style>

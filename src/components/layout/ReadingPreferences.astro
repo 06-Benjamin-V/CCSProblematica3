@@ -1,0 +1,405 @@
+---
+import Button from '@/components/Button.astro';
+import BookIcon from '@/components/icons/BookIcon.svg';
+import CloseIcon from '@/components/icons/CloseIcon.svg';
+import ContrastIcon from '@/components/icons/ContrastIcon.svg';
+import DocumentIcon from '@/components/icons/DocumentIcon.svg';
+import InfoIcon from '@/components/icons/InfoIcon.svg';
+import AccessibilityIcon from '@/components/icons/AccessibilityIcon.svg';
+import TextSizeIcon from '@/components/icons/TextSizeIcon.svg';
+import { TAMANOS_TEXTO } from '@/lib/preferencias';
+
+const segmentos = {
+  contraste: [['habitual', 'Habitual'], ['alto', 'Alto contraste']],
+  espaciado: [['habitual', 'Habitual'], ['amplio', 'Amplio']],
+} as const;
+---
+<div class="lanzador">
+  <button
+    type="button"
+    class="lanzador__boton"
+    data-abrir-preferencias
+    aria-label="Accesibilidad"
+    aria-keyshortcuts="Alt+A"
+    aria-haspopup="dialog"
+    aria-controls="preferencias-lectura"
+  >
+    <span class="lanzador__circulo"><AccessibilityIcon aria-hidden="true" /></span>
+  </button>
+  <span class="lanzador__ayuda" aria-hidden="true">Accesibilidad · Alt+A</span>
+</div>
+
+<dialog id="preferencias-lectura" class="panel" aria-labelledby="preferencias-titulo" aria-describedby="preferencias-descripcion">
+  <form method="dialog" class="panel__contenido">
+    <header class="panel__encabezado">
+      <h2 id="preferencias-titulo">Preferencias de lectura</h2>
+      <button type="submit" class="panel__cerrar" aria-label="Cerrar preferencias"><CloseIcon aria-hidden="true" /></button>
+    </header>
+    <p id="preferencias-descripcion" class="panel__descripcion">Ajusta cómo se ve y se escucha el sitio.</p>
+
+    <fieldset class="opcion">
+      <legend class="opcion__encabezado"><TextSizeIcon aria-hidden="true" /><span class="opcion__titulo">Tamaño del texto</span></legend>
+      <div class="segmentado">
+        {TAMANOS_TEXTO.map(valor => (
+          <label><input type="radio" name="texto" value={valor} /><span>{valor} %</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="vista-previa" aria-hidden="true">
+      <span>Vista previa</span>
+      <p>Agua que guarda memoria, camino de aves y juncos.</p>
+    </div>
+
+    <fieldset class="opcion">
+      <legend class="opcion__encabezado">
+        <ContrastIcon aria-hidden="true" />
+        <span class="opcion__texto">
+          <span class="opcion__titulo">Contraste</span>
+          <span class="opcion__ayuda">Alto contraste usa negro sobre blanco y bordes más marcados.</span>
+        </span>
+      </legend>
+      <div class="segmentado">
+        {segmentos.contraste.map(([valor, etiqueta]) => (
+          <label><input type="radio" name="contraste" value={valor} /><span>{etiqueta}</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <label class="opcion opcion--interruptor">
+      <BookIcon aria-hidden="true" />
+      <span class="opcion__texto">
+        <span class="opcion__titulo">Modo lectura</span>
+        <span class="opcion__ayuda">Una sola columna, más espacio entre líneas y sin imágenes decorativas.</span>
+      </span>
+      <input type="checkbox" role="switch" name="lectura" />
+    </label>
+
+    <fieldset class="opcion">
+      <legend class="opcion__encabezado">
+        <TextSizeIcon aria-hidden="true" />
+        <span class="opcion__texto">
+          <span class="opcion__titulo">Espaciado del texto</span>
+          <span class="opcion__ayuda">Más espacio entre letras, palabras y líneas.</span>
+        </span>
+      </legend>
+      <div class="segmentado">
+        {segmentos.espaciado.map(([valor, etiqueta]) => (
+          <label><input type="radio" name="espaciado" value={valor} /><span>{etiqueta}</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <label class="opcion opcion--interruptor">
+      <InfoIcon aria-hidden="true" />
+      <span class="opcion__texto">
+        <span class="opcion__titulo">Reducir movimiento</span>
+        <span class="opcion__ayuda">Sin animaciones ni desplazamiento automático del carrusel.</span>
+      </span>
+      <input type="checkbox" role="switch" name="reducirMovimiento" />
+    </label>
+
+    <label class="opcion opcion--interruptor">
+      <DocumentIcon aria-hidden="true" />
+      <span class="opcion__texto">
+        <span class="opcion__titulo">Transcripciones abiertas</span>
+        <span class="opcion__ayuda">Las transcripciones de audio y video aparecen desplegadas.</span>
+      </span>
+      <input type="checkbox" role="switch" name="transcripciones" />
+    </label>
+
+    <footer class="panel__acciones">
+      <Button variant="ghost" data-restablecer>Restablecer</Button>
+      <Button variant="primary" type="submit" size="large">Listo</Button>
+    </footer>
+  </form>
+</dialog>
+
+<script>
+  import {
+    guardarPreferencias,
+    leerPreferencias,
+    preferenciasIniciales,
+    type Preferencias,
+  } from '@/lib/preferencias';
+
+  const dialogo = document.querySelector<HTMLDialogElement>('#preferencias-lectura')!;
+  const formulario = dialogo.querySelector('form')!;
+  let origen: HTMLElement | null = null;
+
+  function mostrar(p: Preferencias) {
+    for (const campo of formulario.querySelectorAll<HTMLInputElement>('input')) {
+      const valor = p[campo.name as keyof Preferencias];
+      campo.checked = campo.type === 'checkbox' ? Boolean(valor) : campo.value === valor;
+    }
+  }
+
+  function leerFormulario(): Preferencias {
+    const datos = new FormData(formulario);
+    const activo = (nombre: string) => datos.has(nombre);
+    return {
+      texto: datos.get('texto') as Preferencias['texto'],
+      contraste: datos.get('contraste') as Preferencias['contraste'],
+      espaciado: datos.get('espaciado') as Preferencias['espaciado'],
+      lectura: activo('lectura'),
+      reducirMovimiento: activo('reducirMovimiento'),
+      transcripciones: activo('transcripciones'),
+    };
+  }
+
+  function abrir(desde: HTMLElement | null) {
+    if (dialogo.open) return;
+    origen = desde;
+    mostrar(leerPreferencias());
+    dialogo.showModal();
+  }
+
+  guardarPreferencias(leerPreferencias());
+
+  formulario.addEventListener('change', () => guardarPreferencias(leerFormulario()));
+
+  formulario.querySelector('[data-restablecer]')!.addEventListener('click', () => {
+    const iniciales = preferenciasIniciales();
+    mostrar(iniciales);
+    guardarPreferencias(iniciales);
+  });
+
+  dialogo.addEventListener('click', evento => {
+    if (evento.target === dialogo) dialogo.close();
+  });
+
+  dialogo.addEventListener('close', () => {
+    // El foco vuelve a quien abrió el panel, aunque haya sido un menú ya cerrado.
+    (origen?.isConnected && origen.checkVisibility() ? origen : document.querySelector<HTMLElement>('.lanzador__boton'))?.focus();
+  });
+
+  document.addEventListener('click', evento => {
+    const disparador = (evento.target as Element | null)?.closest<HTMLElement>('[data-abrir-preferencias]');
+    if (disparador) abrir(disparador);
+  });
+
+  document.addEventListener('keydown', evento => {
+    if (evento.altKey && !evento.ctrlKey && !evento.metaKey && evento.code === 'KeyA') {
+      evento.preventDefault();
+      abrir(document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    }
+  });
+</script>
+
+<style>
+  .lanzador {
+    position: fixed;
+    z-index: 20;
+    right: max(24px, env(safe-area-inset-right));
+    bottom: max(24px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .lanzador__boton {
+    order: 2;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 1px solid #ffffff40;
+    border-radius: 50%;
+    background: var(--tinta-900);
+    box-shadow: var(--elevacion-2);
+    cursor: pointer;
+  }
+  .lanzador__circulo {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--ambar-300);
+    color: var(--tinta-900);
+  }
+  .lanzador__ayuda {
+    padding: 8px 12px;
+    border-radius: var(--radio-s);
+    background: var(--tinta-900);
+    color: #fff;
+    font: var(--texto-etiqueta);
+    white-space: nowrap;
+    opacity: 0;
+    translate: 6px 0;
+    pointer-events: none;
+    transition: opacity 160ms ease, translate 160ms ease;
+  }
+  .lanzador:has(.lanzador__boton:hover, .lanzador__boton:focus-visible) .lanzador__ayuda {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .panel {
+    width: min(100%, 520px);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 0 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--superficie);
+    color: var(--texto);
+    box-shadow: var(--elevacion-3);
+    overscroll-behavior: contain;
+  }
+  .panel::backdrop { background: #19171466; }
+  .panel[open] { animation: entrar 220ms ease-out; }
+  @keyframes entrar { from { translate: 40px 0; opacity: 0; } }
+
+  .panel__contenido {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-height: 100%;
+    padding: 36px 36px 32px;
+  }
+  .panel__encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .panel__encabezado h2 {
+    color: var(--titulo);
+    font: var(--texto-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  .panel__cerrar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--arena-100);
+    color: var(--texto);
+    cursor: pointer;
+  }
+  .panel__descripcion {
+    margin: 0;
+    color: var(--texto-suave);
+    font: var(--texto-pequeno);
+  }
+
+  .opcion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 18px 0 0;
+    border: 0;
+    border-top: 1px solid var(--linea);
+  }
+  .opcion__encabezado, .opcion--interruptor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+  }
+  .opcion__encabezado { float: left; width: 100%; }
+  .opcion__encabezado + * { clear: both; }
+  .opcion svg { flex: none; color: var(--accion); }
+  .opcion__texto { display: flex; flex: 1; flex-direction: column; gap: 2px; }
+  .opcion__titulo { font: var(--texto-control); }
+  .opcion__ayuda { color: var(--texto-suave); font: var(--texto-meta); }
+  .opcion--interruptor { flex-direction: row; cursor: pointer; }
+
+  .segmentado {
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--radio-pildora);
+    background: var(--arena-100);
+  }
+  html[data-contraste="alto"] .segmentado { box-shadow: inset 0 0 0 1px var(--linea); }
+  .segmentado label { flex: 1; position: relative; display: flex; }
+  .segmentado input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .segmentado span {
+    flex: 1;
+    padding: 10px 16px;
+    border-radius: var(--radio-pildora);
+    font: var(--texto-pequeno);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .segmentado input:checked + span {
+    background: #fff;
+    box-shadow: var(--elevacion-1);
+    font: var(--texto-control);
+    line-height: 1.55;
+  }
+  .segmentado input:focus-visible + span { outline: 3px solid var(--foco); outline-offset: 2px; }
+
+  input[role="switch"] {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 30px;
+    margin: 0;
+    border-radius: var(--radio-pildora);
+    background: var(--piedra-200);
+    cursor: pointer;
+    transition: background-color 160ms ease;
+  }
+  input[role="switch"]::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px #2a231f33;
+    transition: translate 160ms ease;
+  }
+  input[role="switch"]:checked { background: var(--accion); }
+  input[role="switch"]:checked::after { translate: 22px 0; }
+  @media (forced-colors: active) {
+    input[role="switch"] { border: 1px solid CanvasText; }
+    input[role="switch"]:checked::after { background: Highlight; }
+  }
+
+  .vista-previa {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border-radius: var(--radio-m);
+    background: #fff;
+  }
+  .vista-previa span { color: var(--texto-suave); font: var(--texto-etiqueta); }
+  .vista-previa p { margin: 0; font: 400 1.625rem / 1.7 var(--fuente); }
+
+  .panel__acciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+  }
+
+  @media (max-width: 40rem) {
+    .lanzador { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
+    .lanzador__boton { width: 56px; height: 56px; }
+    .lanzador__circulo { width: 42px; height: 42px; }
+    .lanzador__ayuda { display: none; }
+    .panel__contenido { padding: 24px 20px; }
+  }
+</style>
