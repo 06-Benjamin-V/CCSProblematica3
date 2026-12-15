@@ -1,0 +1,19 @@
+---
+import { PaginaPendiente } from '@/features/panel/components/PaginaPendiente';
+import Documento from '@/layouts/Documento.astro';
+
+// Páginas provisionales: cada sección pasa a su propio archivo al construirse.
+export const getStaticPaths = () => ([
+  { params: { seccion: 'contenidos' }, props: { id: 'contenidos', titulo: 'Contenidos' } },
+  { params: { seccion: 'comentarios' }, props: { id: 'comentarios', titulo: 'Comentarios' } },
+  { params: { seccion: 'videos' }, props: { id: 'videos', titulo: 'Canal de YouTube' } },
+  { params: { seccion: 'perfil' }, props: { id: 'perfil', titulo: 'Perfil de la escuela' } },
+  { params: { seccion: 'subir-fotos' }, props: { id: 'fotos', titulo: 'Subir fotos' } },
+  { params: { seccion: 'editor' }, props: { id: 'editor', titulo: 'Editor' } },
+] as const);
+
+const { id, titulo } = Astro.props;
+---
+<Documento title={`${titulo} | Panel de encargados`} indexar={false}>
+  <PaginaPendiente client:only="preact" seccion={id} {titulo} />
+</Documento>

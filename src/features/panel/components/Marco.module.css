@@ -1,0 +1,15 @@
+.escritorio { display: flex; align-items: flex-start; min-height: 100dvh; }
+.contenido { display: flex; flex: 1; flex-direction: column; outline: none; }
+.escritorio .contenido { gap: 32px; min-width: 0; max-width: 1280px; margin-inline: auto; padding: 40px 56px 120px; }
+
+.movil { display: flex; flex-direction: column; min-height: 100dvh; }
+.movil .contenido { gap: 20px; width: 100%; max-width: 640px; margin-inline: auto; padding: 20px 16px 32px; }
+
+.pie { padding: 20px 16px 104px; background: var(--arena-150); color: var(--texto-suave); font: var(--texto-meta); }
+.pie p { margin: 0 0 4px; font: inherit; }
+.pie .pieTitulo { color: var(--texto); font: var(--texto-etiqueta); }
+.pie a { display: inline-flex; align-items: center; min-height: 32px; color: var(--titulo); font: var(--texto-etiqueta); }
+
+.fallo { margin: 40px auto; padding: 0 20px; color: var(--texto); font: var(--texto-cuerpo); text-align: center; }
+.mensaje { position: fixed; z-index: 20; bottom: 24px; left: 50%; width: max-content; max-width: calc(100vw - 48px); margin: 0; padding: 12px 20px; border-radius: var(--radio-pildora); background: var(--tinta-900); color: #fff; font: var(--texto-control); transform: translateX(-50%); }
+.mensaje:empty { padding: 0; }
