@@ -8,7 +8,6 @@ export const getStaticPaths = () => ([
   { params: { seccion: 'videos' }, props: { id: 'videos', titulo: 'Canal de YouTube' } },
   { params: { seccion: 'perfil' }, props: { id: 'perfil', titulo: 'Perfil de la escuela' } },
   { params: { seccion: 'subir-fotos' }, props: { id: 'fotos', titulo: 'Subir fotos' } },
-  { params: { seccion: 'editor' }, props: { id: 'editor', titulo: 'Editor' } },
 ] as const);
 
 const { id, titulo } = Astro.props;
