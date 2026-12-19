@@ -4,7 +4,6 @@ import Documento from '@/layouts/Documento.astro';
 
 // Páginas provisionales: cada sección pasa a su propio archivo al construirse.
 export const getStaticPaths = () => ([
-  { params: { seccion: 'videos' }, props: { id: 'videos', titulo: 'Canal de YouTube' } },
   { params: { seccion: 'perfil' }, props: { id: 'perfil', titulo: 'Perfil de la escuela' } },
   { params: { seccion: 'subir-fotos' }, props: { id: 'fotos', titulo: 'Subir fotos' } },
 ] as const);
