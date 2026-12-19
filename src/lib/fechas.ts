@@ -55,7 +55,8 @@ export function horaODia(iso: string) {
 }
 
 export function fechaEdicion(iso: string) {
-  if (Date.now() - new Date(iso).getTime() < 60_000) return 'Ahora';
+  const pasado = Date.now() - new Date(iso).getTime();
+  if (pasado >= 0 && pasado < 60_000) return 'Ahora';
   const dias = diasDesde(iso);
   if (dias <= 1) return `${dias <= 0 ? 'Hoy' : 'Ayer'}, ${hora.format(new Date(iso))}`;
   return fechaCorta(iso, { anio: true });
