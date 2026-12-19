@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 /** Carga datos al montar; `undefined` mientras llegan y `error` si la carga falla. */
 export function useDatos<T>(cargar: () => Promise<T>, dependencias: readonly unknown[]) {
@@ -30,4 +30,29 @@ export function useEscritorio() {
     return () => { preferencias.disconnect(); removeEventListener('resize', medir); };
   }, []);
   return escritorio;
+}
+
+export function useDesplegable() {
+  const [abierto, cambiar] = useState(false);
+  const raiz = useRef<HTMLDivElement>(null);
+  const boton = useRef<HTMLButtonElement>(null);
+  const cerrar = () => { cambiar(false); boton.current?.focus(); };
+
+  useLayoutEffect(() => {
+    if (!abierto) return;
+    const fuera = (evento: Event) => { if (!raiz.current?.contains(evento.target as Node)) cambiar(false); };
+    // En Safari, al pulsar un botón el foco va a <main>, que contiene el menú: no es salir.
+    const focoFuera = (evento: FocusEvent) => { if (!(evento.target as Node).contains(raiz.current)) fuera(evento); };
+    const tecla = (evento: KeyboardEvent) => { if (evento.key === 'Escape') cerrar(); };
+    document.addEventListener('pointerdown', fuera);
+    document.addEventListener('focusin', focoFuera);
+    document.addEventListener('keydown', tecla);
+    return () => {
+      document.removeEventListener('pointerdown', fuera);
+      document.removeEventListener('focusin', focoFuera);
+      document.removeEventListener('keydown', tecla);
+    };
+  }, [abierto]);
+
+  return { abierto, alternar: () => cambiar(!abierto), cerrar, soltar: () => cambiar(false), raiz, boton };
 }
