@@ -10,6 +10,7 @@ export interface Panel {
   readonly pendientes: readonly ComentarioPendiente[];
   readonly escritorio: boolean;
   marcarLeidos(): void;
+  actualizarPendientes(): Promise<void>;
   abrir(ventana: 'crear' | 'ajustes' | 'computador'): void;
 }
 

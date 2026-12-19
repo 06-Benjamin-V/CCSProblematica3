@@ -63,6 +63,10 @@ function MarcoConSesion({ seccion, titulo, pantallaCompleta, children, cuenta }:
     escritorio,
     ...datos,
     abrir,
+    async actualizarPendientes() {
+      const pendientes = await listarPendientes(cuenta.escuelaId);
+      cambiar(actual => actual && { ...actual, pendientes });
+    },
     marcarLeidos() {
       cambiar({ ...datos, avisos: datos.avisos.map(aviso => ({ ...aviso, leido: true })) });
       marcarAvisosLeidos(cuenta).catch(() => {
