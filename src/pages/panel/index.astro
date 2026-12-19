@@ -1,0 +1,7 @@
+---
+import { PaginaResumen } from '@/features/panel/components/PaginaResumen';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Resumen | Panel de encargados" indexar={false}>
+  <PaginaResumen client:only="preact" />
+</Documento>

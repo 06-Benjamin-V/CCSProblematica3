@@ -1,0 +1,18 @@
+/* Ventana de diálogo R360, sobre el elemento <dialog>. */
+.ventana {
+  width: min(100% - 32px, 560px);
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  border: 0;
+  border-radius: var(--radio-l);
+  background: #fff;
+  color: var(--texto);
+  box-shadow: var(--elevacion-3);
+}
+.ventana--s { width: min(100% - 32px, 480px); }
+.ventana::backdrop { background: #2a231f99; }
+.ventana__encabezado { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ventana h2 { margin: 0; color: var(--texto); font: var(--texto-h3); letter-spacing: -0.01em; }
+.ventana__texto { margin: 12px 0 24px; color: var(--texto-suave); font: var(--texto-cuerpo); }
+.ventana__acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+html:has(.ventana[open]) { overflow: hidden; }

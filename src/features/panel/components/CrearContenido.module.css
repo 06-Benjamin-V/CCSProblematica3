@@ -1,0 +1,18 @@
+.tipos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0 0; padding: 0; list-style: none; }
+.tipo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  min-height: 68px;
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-s);
+  background: var(--arena-100);
+  color: var(--texto);
+  font: var(--texto-control);
+  text-decoration: none;
+}
+.tipo > span { color: var(--titulo); }
+.tipo:hover { border-color: var(--piedra-200); background: var(--arena-150); }
+@media (max-width: 30rem) { .tipos { grid-template-columns: 1fr; } }

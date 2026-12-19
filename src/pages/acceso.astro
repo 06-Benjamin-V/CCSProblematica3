@@ -1,0 +1,172 @@
+---
+import '@/styles/campos.css';
+import '@/styles/ventana.css';
+import fotoEscuela from '@/assets/fotos/escuela-monte-verde.webp';
+import Button from '@/components/Button.astro';
+import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import Photo from '@/components/Photo.astro';
+import Documento from '@/layouts/Documento.astro';
+import { rutas } from '@/lib/rutas';
+---
+<Documento title="Acceso para encargados | Trafkintu Kimün" description="Ingreso al panel de encargados de las escuelas." indexar={false}>
+  <main id="contenido" class="acceso" tabindex="-1">
+    <div class="marca">
+      <a class="boton boton--secondary boton--icono marca__volver" href={rutas.inicio} aria-label="Volver al inicio"><ArrowIcon aria-hidden="true" /></a>
+      <a class="marca__nombre" href={rutas.inicio}>Trafkintu Kimün</a>
+    </div>
+
+    <div class="foto">
+      <Photo photo={{ src: fotoEscuela, alt: '' }} widths={[400, 800, 1200]} sizes="(max-width: 64rem) 100vw, 45vw" loading="eager" />
+      <div class="foto__texto">
+        <p class="foto__frase">“Compartir también es cuidar.”</p>
+        <p>Cada escuela publica desde su propio espacio.</p>
+      </div>
+    </div>
+
+    <!-- post: sin JavaScript, la contraseña no debe terminar en la dirección. -->
+    <form class="formulario" method="post" novalidate data-acceso>
+      <h1>Acceso para encargados</h1>
+      <p class="formulario__texto">Ingresa con la cuenta que te entregó tu escuela.</p>
+
+      <p class="alerta" role="alert" data-alerta hidden></p>
+
+      <div class="campo">
+        <label for="correo">Correo institucional</label>
+        <input id="correo" name="correo" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@escuela.cl" required aria-describedby="correo-error" />
+        <p id="correo-error" class="campo__error" hidden></p>
+      </div>
+      <div class="campo">
+        <label for="contrasena">Contraseña</label>
+        <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required aria-describedby="contrasena-error" />
+        <p id="contrasena-error" class="campo__error" hidden></p>
+      </div>
+
+      <div class="opciones">
+        <label class="mantener"><input type="checkbox" name="mantener" /> Mantener la sesión en este equipo</label>
+        <Button variant="ghost" aria-haspopup="dialog" data-recuperar>Recuperar acceso</Button>
+      </div>
+      <noscript><p class="formulario__texto">Para ingresar, activa JavaScript en tu navegador.</p></noscript>
+      <Button variant="primary" size="large" type="submit">Ingresar</Button>
+    </form>
+  </main>
+
+  <dialog class="ventana ventana--s" aria-labelledby="recuperar-titulo" data-recuperar-ventana>
+    <h2 id="recuperar-titulo">Recuperar acceso</h2>
+    <p class="ventana__texto">La recuperación por correo estará disponible cuando se conecten las cuentas de las escuelas.</p>
+    <form method="dialog" class="ventana__acciones"><Button variant="primary" type="submit" autofocus>Entendido</Button></form>
+  </dialog>
+</Documento>
+
+<script>
+  import { ingresar } from '@/data/panel/consultas';
+  import { abrirSesion, destinoTrasIngresar, leerSesion } from '@/lib/sesion';
+
+  const formulario = document.querySelector<HTMLFormElement>('[data-acceso]')!;
+  const alerta = formulario.querySelector<HTMLElement>('[data-alerta]')!;
+  const correo = formulario.querySelector<HTMLInputElement>('#correo')!;
+  const contrasena = formulario.querySelector<HTMLInputElement>('#contrasena')!;
+  const recuperar = document.querySelector<HTMLDialogElement>('[data-recuperar-ventana]')!;
+
+  if (leerSesion()) location.replace(destinoTrasIngresar());
+
+  function marcar(campo: HTMLInputElement, mensaje: string) {
+    const error = document.getElementById(`${campo.id}-error`)!;
+    error.textContent = mensaje;
+    error.hidden = !mensaje;
+    campo.setAttribute('aria-invalid', String(Boolean(mensaje)));
+    return !mensaje;
+  }
+
+  function avisar(mensaje: string) {
+    alerta.textContent = mensaje;
+    alerta.hidden = !mensaje;
+  }
+
+  for (const campo of [correo, contrasena]) {
+    campo.addEventListener('input', () => { if (campo.getAttribute('aria-invalid') === 'true') marcar(campo, ''); });
+  }
+
+  formulario.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    avisar('');
+    const correoValido = marcar(correo, correo.value.trim() === ''
+      ? 'Escribe tu correo institucional.'
+      : correo.validity.typeMismatch ? 'Revisa el correo: debe ser como nombre@escuela.cl.' : '');
+    const contrasenaValida = marcar(contrasena, contrasena.value === '' ? 'Escribe tu contraseña.' : '');
+    if (!correoValido) return correo.focus();
+    if (!contrasenaValida) return contrasena.focus();
+
+    const boton = formulario.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    boton.disabled = true;
+    try {
+      const cuenta = await ingresar(correo.value, contrasena.value);
+      if (cuenta) {
+        abrirSesion(cuenta, new FormData(formulario).has('mantener'));
+        location.assign(destinoTrasIngresar());
+        return;
+      }
+      // Sin decir cuál de los dos falló, para no revelar qué cuentas existen.
+      avisar('El correo o la contraseña no coinciden. Revísalos e inténtalo otra vez.');
+    } catch {
+      avisar('No pudimos comprobar tu cuenta. Inténtalo otra vez en un momento.');
+    }
+    boton.disabled = false;
+  });
+
+  document.querySelector('[data-recuperar]')!.addEventListener('click', () => recuperar.showModal());
+  recuperar.addEventListener('click', evento => { if (evento.target === recuperar) recuperar.close(); });
+</script>
+
+<style>
+  .acceso {
+    display: grid;
+    grid-template: 1fr auto auto 1fr / minmax(0, 640fr) minmax(0, 752fr);
+    min-height: 100dvh;
+    padding: 24px;
+    outline: none;
+  }
+  .foto {
+    position: sticky;
+    top: 24px;
+    grid-area: 1 / 1 / -1 / 2;
+    height: calc(100dvh - 48px);
+    min-height: 480px;
+    overflow: hidden;
+    border-radius: var(--radio-l);
+  }
+  .foto :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, #191714d9); }
+  .foto__texto { position: absolute; z-index: 1; inset: auto 48px 48px; color: #fff; }
+  .foto__texto p { margin: 12px 0 0; font: var(--texto-pequeno); }
+  .foto__texto .foto__frase { margin: 0; font: italic 400 1.3125rem / 1.75 var(--fuente); }
+
+  .marca,
+  .formulario { grid-column: 2; width: min(100% - 48px, 440px); margin-inline: auto; }
+  .marca { grid-row: 2; margin-bottom: 24px; }
+  .marca__volver { display: none; }
+  .marca__nombre { color: var(--titulo); font: var(--texto-tarjeta); text-decoration: none; }
+  .marca__nombre:hover { text-decoration: underline; }
+  .formulario { grid-row: 3; display: flex; flex-direction: column; gap: 24px; }
+  h1 { color: var(--texto); font: 600 3rem / 1.1 var(--fuente); letter-spacing: -0.025em; }
+  .formulario__texto { margin: 0; color: var(--texto-suave); font: var(--texto-cuerpo); }
+  .alerta { margin: 0; padding: 12px 16px; border: 1px solid #8a1c12; border-radius: var(--radio-s); background: #fff; color: #8a1c12; font: var(--texto-pequeno); }
+  .alerta[hidden] { display: none; }
+  .opciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
+  .mantener { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: var(--texto-pequeno); cursor: pointer; }
+  .mantener input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accion); }
+  .formulario > :global(.boton:disabled) { opacity: .7; cursor: progress; }
+
+  @media (max-width: 64rem) {
+    .acceso { display: flex; flex-direction: column; gap: 24px; max-width: 560px; margin-inline: auto; padding: 16px 20px 96px; }
+    .marca { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; width: 100%; margin: 0; text-align: center; }
+    .marca__volver { display: inline-flex; }
+    .marca__volver :global(svg) { transform: rotate(180deg); }
+    .foto { position: relative; top: 0; flex: none; height: 150px; min-height: 0; border-radius: var(--radio-m); }
+    .foto::after, .foto__texto { display: none; }
+    .formulario { flex: 1; width: 100%; gap: 20px; }
+    h1 { font: var(--texto-h3); letter-spacing: -0.01em; }
+    .opciones { flex-direction: column; align-items: flex-start; }
+    .opciones :global(.boton--ghost) { margin-left: -5px; }
+    .formulario > :global(.boton) { margin-top: auto; }
+  }
+</style>

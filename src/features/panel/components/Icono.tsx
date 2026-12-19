@@ -1,0 +1,41 @@
+import abrir from '@/components/icons/ExpandIcon.svg?raw';
+import ajustes from '@/components/icons/SettingsIcon.svg?raw';
+import alerta from '@/components/icons/AlertIcon.svg?raw';
+import campana from '@/components/icons/BellIcon.svg?raw';
+import cerrar from '@/components/icons/CloseIcon.svg?raw';
+import comentario from '@/components/icons/CommentIcon.svg?raw';
+import documento from '@/components/icons/DocumentIcon.svg?raw';
+import editar from '@/components/icons/EditIcon.svg?raw';
+import hoja from '@/components/icons/LeafIcon.svg?raw';
+import imagen from '@/components/icons/ImageIcon.svg?raw';
+import inicio from '@/components/icons/HomeIcon.svg?raw';
+import libro from '@/components/icons/BookIcon.svg?raw';
+import listo from '@/components/icons/CheckIcon.svg?raw';
+import mas from '@/components/icons/PlusIcon.svg?raw';
+import menu from '@/components/icons/MenuIcon.svg?raw';
+import panel from '@/components/icons/PanelIcon.svg?raw';
+import reloj from '@/components/icons/ClockIcon.svg?raw';
+import siguiente from '@/components/icons/ChevronIcon.svg?raw';
+import video from '@/components/icons/VideoIcon.svg?raw';
+import s from './Icono.module.css';
+
+// Los mismos SVG del sitio público. Preact no puede usar los componentes de
+// Astro, así que se insertan como texto; son archivos del propio proyecto.
+const iconos = {
+  abrir, ajustes, alerta, campana, cerrar, comentario, documento, editar, hoja, imagen,
+  inicio, libro, listo, mas, menu, panel, reloj, siguiente, video,
+};
+
+export type NombreIcono = keyof typeof iconos;
+
+/** Icono decorativo: el texto o la etiqueta de quien lo usa da el significado. */
+export function Icono({ nombre, medida = 20 }: { nombre: NombreIcono; medida?: number }) {
+  return (
+    <span
+      class={s.icono}
+      style={{ width: `${medida}px`, height: `${medida}px` }}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: iconos[nombre] }}
+    />
+  );
+}
