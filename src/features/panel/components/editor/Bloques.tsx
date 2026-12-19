@@ -43,12 +43,24 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
 
   const cambiarBloque = (nuevo: BloqueEditor) => alCambiar(bloques.map(bloque => (bloque.id === nuevo.id ? nuevo : bloque)));
 
+  const fijas = tipo === 'ficha' ? 1 : 0;
+
   const moverBloque = (desde: number, hasta: number, accion?: string) => {
-    if (hasta < 0 || hasta >= bloques.length || desde === hasta) return;
+    if (desde < fijas || hasta < fijas || hasta >= bloques.length || desde === hasta) return;
     const bloque = bloques[desde]!;
     alCambiar(mover(bloques, desde, hasta));
     foco.current = { id: bloque.id, selector: accion && `[data-accion="${accion}"]` };
     alAnunciar(`Bloque movido al lugar ${hasta + 1} de ${bloques.length}`);
+  };
+
+  const reemplazarFoto = async (bloque: Extract<BloqueEditor, { tipo: 'foto' }>, archivo: File) => {
+    try {
+      cambiarBloque({ ...bloque, imagen: await alSubirImagen(archivo), credito: undefined });
+      seleccionar(bloque.id);
+      foco.current = { id: bloque.id, selector: 'input[required]' };
+    } catch {
+      alAnunciar('No pudimos subir la fotografía. Vuelve a intentarlo.');
+    }
   };
 
   const insertar = (bloque: BloqueEditor, enfocar?: string) => {
@@ -64,7 +76,7 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
       const caja = fila.getBoundingClientRect();
       return y < caja.top + caja.height / 2;
     });
-    return indice === -1 ? filas.length : indice;
+    return Math.max(indice === -1 ? filas.length : indice, fijas);
   };
 
   const terminarArrastre = () => {
@@ -107,9 +119,10 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
       {bloques.map((bloque, posicion) => {
         const nombre = nombreBloque(bloque);
         const unico = bloque.tipo === 'galeria' && tipo === 'album';
+        const fija = posicion < fijas;
         const herramientas = (
           <div class={s.herramientas} role="group" aria-label={`Acciones del bloque: ${nombre}`}>
-            <button type="button" data-accion="subir" aria-label="Subir bloque" title="Subir" disabled={posicion === 0} onClick={() => moverBloque(posicion, posicion - 1, 'subir')}>
+            <button type="button" data-accion="subir" aria-label="Subir bloque" title="Subir" disabled={posicion <= fijas} onClick={() => moverBloque(posicion, posicion - 1, 'subir')}>
               <span class={s.arriba}><Icono nombre="flecha" /></span>
             </button>
             <button type="button" data-accion="bajar" aria-label="Bajar bloque" title="Bajar" disabled={posicion === bloques.length - 1} onClick={() => moverBloque(posicion, posicion + 1, 'bajar')}>
@@ -157,6 +170,7 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
             data-bloque={bloque.id}
             data-destino={destino === posicion ? 'antes' : destino === bloques.length && posicion === bloques.length - 1 ? 'despues' : undefined}
           >
+            {fija ? <span /> : (
             <span
               class={s.manilla}
               draggable
@@ -172,6 +186,7 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
             >
               <Icono nombre="arrastrar" medida={18} />
             </span>
+            )}
             <div
               class={s.bloque}
               data-seleccionado={activo}
@@ -185,7 +200,15 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
               onDragEnd={() => { aplazada.current = false; seleccionar(bloque.id); }}
             >
               {bloque.tipo === 'texto' && <BloqueTexto bloque={bloque} seleccionado={activo} poema={tipo === 'poema'} herramientas={herramientas} alCambiar={cambiarBloque} />}
-              {bloque.tipo === 'foto' && <BloqueFoto bloque={bloque} seleccionado={activo} herramientas={herramientas} alCambiar={cambiarBloque} />}
+              {bloque.tipo === 'foto' && (
+                <BloqueFoto
+                  bloque={bloque}
+                  seleccionado={activo}
+                  herramientas={fija ? undefined : herramientas}
+                  alCambiar={cambiarBloque}
+                  alReemplazar={fija ? archivo => reemplazarFoto(bloque, archivo) : undefined}
+                />
+              )}
               {(bloque.tipo === 'video' || bloque.tipo === 'audio') && <BloqueMedio bloque={bloque} seleccionado={activo} herramientas={herramientas} alCambiar={cambiarBloque} />}
               {bloque.tipo === 'galeria' && (
                 <BloqueGaleria
@@ -204,6 +227,7 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
 
       <Insertador
         vacio={bloques.length === 0}
+        soloTexto={tipo === 'poema' || tipo === 'ficha'}
         alInsertarTexto={() => insertar({ id: nuevoId(), tipo: 'texto', formato: 'parrafo', html: '' }, '[contenteditable]')}
         alInsertarFoto={async archivo => insertar({ id: nuevoId(), tipo: 'foto', imagen: await alSubirImagen(archivo), pie: '', tamano: 'mediana' }, 'input[required]')}
         alInsertarMedio={async (archivo, medio) => insertar({ id: nuevoId(), tipo: medio, medio: await alSubirMedio(archivo, medio), pie: '' }, 'input')}
@@ -215,13 +239,14 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
 
 interface PropsInsertador {
   vacio: boolean;
+  soloTexto: boolean;
   alInsertarTexto: () => void;
   alInsertarFoto: (archivo: File) => Promise<void>;
   alInsertarMedio: (archivo: File, tipo: 'audio' | 'video') => Promise<void>;
   alAnunciar: (mensaje: string) => void;
 }
 
-function Insertador({ vacio, alInsertarTexto, alInsertarFoto, alInsertarMedio, alAnunciar }: PropsInsertador) {
+function Insertador({ vacio, soloTexto, alInsertarTexto, alInsertarFoto, alInsertarMedio, alAnunciar }: PropsInsertador) {
   const [abierto, abrir] = useState(false);
   const [subiendo, cambiarSubiendo] = useState(false);
   const archivos = useRef<Record<string, HTMLInputElement | null>>({});
@@ -240,16 +265,17 @@ function Insertador({ vacio, alInsertarTexto, alInsertarFoto, alInsertarMedio, a
     }
   };
 
-  const opciones: readonly { clave: string; icono: NombreIcono; etiqueta: string; acepta?: string; accion?: (archivo: File) => Promise<void> }[] = [
+  const todas: readonly { clave: string; icono: NombreIcono; etiqueta: string; acepta?: string; accion?: (archivo: File) => Promise<void> }[] = [
     { clave: 'texto', icono: 'texto', etiqueta: 'Texto' },
     { clave: 'foto', icono: 'imagen', etiqueta: 'Fotografía', acepta: 'image/*', accion: alInsertarFoto },
     { clave: 'video', icono: 'video', etiqueta: 'Video', acepta: 'video/*', accion: archivo => alInsertarMedio(archivo, 'video') },
     { clave: 'audio', icono: 'audio', etiqueta: 'Audio', acepta: 'audio/*', accion: archivo => alInsertarMedio(archivo, 'audio') },
   ];
+  const opciones = soloTexto ? todas.slice(0, 1) : todas;
 
   return (
     <div class={s.insertador}>
-      {vacio && <p class={s.invitacion}>Comienza a escribir o elige qué agregar:</p>}
+      {vacio && <p class={s.invitacion}>{soloTexto ? 'Comienza a escribir:' : 'Comienza a escribir o elige qué agregar:'}</p>}
       <div class={s.linea}>
         {visible
           ? (
@@ -282,7 +308,13 @@ function Insertador({ vacio, alInsertarTexto, alInsertarFoto, alInsertarMedio, a
             </div>
           )
           : (
-            <button type="button" class={s.mas} aria-label="Agregar un bloque" aria-expanded="false" onClick={() => abrir(true)}>
+            <button
+              type="button"
+              class={s.mas}
+              aria-label={soloTexto ? 'Agregar un bloque de texto' : 'Agregar un bloque'}
+              aria-expanded={soloTexto ? undefined : 'false'}
+              onClick={() => (soloTexto ? alInsertarTexto() : abrir(true))}
+            >
               <Icono nombre="mas" />
             </button>
           )}

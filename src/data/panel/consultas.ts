@@ -1,7 +1,7 @@
 import type { EscuelaId } from '@/data/publico/modelos';
 import { leerGuardado, guardar } from '@/lib/almacen';
 import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
-import { documentoDeEjemplo, documentoNuevo } from './documentos';
+import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
 import { contenidos, cuentas, panel } from './mock';
 import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, Indicadores, MedioEditor, TipoContenido } from './modelos';
 
@@ -145,9 +145,9 @@ function filaDe(cuenta: Cuenta, documento: DocumentoEditor, anterior?: Contenido
 export async function abrirDocumento(cuenta: Cuenta, tipo: TipoContenido, id?: string): Promise<DocumentoEditor | undefined> {
   if (!id) return documentoNuevo(tipo);
   const guardado = leerDocumentos(cuenta)[id];
-  if (guardado) return guardado;
+  if (guardado) return ajustarBloques(guardado);
   const fila = (await listarContenidos(cuenta)).find(contenido => contenido.id === id);
-  return fila && documentoDeEjemplo(fila);
+  return fila && ajustarBloques(documentoDeEjemplo(fila));
 }
 
 /** Devuelve la fecha del guardado. Falla si el navegador no tiene espacio. */

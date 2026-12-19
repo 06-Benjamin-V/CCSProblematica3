@@ -7,7 +7,7 @@ export interface Requisito {
 }
 
 export const imagenesDe = (bloques: readonly BloqueEditor[]) =>
-  bloques.flatMap(bloque => (bloque.tipo === 'foto' ? [bloque.imagen] : bloque.tipo === 'galeria' ? bloque.imagenes : []));
+  bloques.flatMap(bloque => (bloque.tipo === 'foto' ? [bloque.imagen].filter(imagen => imagen.src) : bloque.tipo === 'galeria' ? bloque.imagenes : []));
 
 function textoAlternativo(documento: DocumentoEditor): Requisito {
   const faltan = imagenesDe(documento.bloques).filter(imagen => !imagen.alt.trim()).length;
@@ -40,7 +40,7 @@ export function revisar(documento: DocumentoEditor): readonly Requisito[] {
       { texto: 'Lectura en audio (opcional)', listo: Boolean(narracion) || bloques.some(bloque => bloque.tipo === 'audio'), opcional: true },
     ];
     case 'ficha': {
-      const conFoto = bloques.some(bloque => bloque.tipo === 'foto');
+      const conFoto = bloques.some(bloque => bloque.tipo === 'foto' && bloque.imagen.src);
       return [
         { texto: conTitulo ? 'Nombre común escrito' : 'Falta el nombre común', listo: conTitulo },
         { texto: conFoto ? 'Fotografía principal' : 'Falta la fotografía principal', listo: conFoto },

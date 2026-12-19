@@ -111,3 +111,6 @@
 .subiendo { padding: 0 12px; color: var(--texto-suave); font: var(--texto-meta); }
 .mas { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--piedra-200); border-radius: 50%; background: #fff; color: var(--texto); cursor: pointer; }
 .mas:hover { background: var(--arena-100); }
+.fotoPrincipal { aspect-ratio: 16 / 9; gap: 6px; }
+.cambiarFoto { margin-left: auto; cursor: pointer; }
+.cambiarFoto:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; }

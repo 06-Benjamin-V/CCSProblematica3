@@ -14,6 +14,7 @@ function Bloque({ bloque, poema }: { bloque: BloqueEditor; poema: boolean }) {
         ? <h3 class={s.subtituloVista} dangerouslySetInnerHTML={{ __html: limpiarHtml(bloque.html) }} />
         : <div class={`${s.textoVista} ${poema ? s.poemaVista : ''}`} dangerouslySetInnerHTML={{ __html: limpiarHtml(bloque.html) }} />;
     case 'foto': {
+      if (!bloque.imagen.src) return null;
       const pie = [bloque.pie, bloque.credito && textoCredito(bloque.credito)].filter(Boolean).join(' · ');
       return (
         <figure class={s.figuraVista} data-tamano={bloque.tamano}>
