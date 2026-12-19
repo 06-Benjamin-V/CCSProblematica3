@@ -59,13 +59,13 @@ export async function guardarAjustes(cuenta: Cuenta, ajustes: Ajustes): Promise<
 // Cambios hechos desde «Contenidos». Hasta conectar Supabase se guardan en este
 // navegador y se aplican sobre los datos de ejemplo.
 interface CambiosContenidos {
-  readonly retirados: readonly string[];
+  readonly retirados: Readonly<Record<string, string>>;
   readonly eliminados: readonly string[];
   readonly copias: readonly ContenidoPanel[];
 }
 
 const claveContenidos = (correo: string) => `trafkintu:panel:contenidos:${correo}`;
-const sinCambios: CambiosContenidos = { retirados: [], eliminados: [], copias: [] };
+const sinCambios: CambiosContenidos = { retirados: {}, eliminados: [], copias: [] };
 const leerCambios = (cuenta: Cuenta) => ({ ...sinCambios, ...leerGuardado<Partial<CambiosContenidos>>(claveContenidos(cuenta.correo)) });
 const guardarCambios = (cuenta: Cuenta, cambios: CambiosContenidos) => guardar(claveContenidos(cuenta.correo), cambios);
 
@@ -74,14 +74,17 @@ export async function listarContenidos(cuenta: Cuenta): Promise<readonly Conteni
   const { retirados, eliminados, copias } = leerCambios(cuenta);
   return [...copias, ...contenidos[cuenta.escuelaId]]
     .filter(contenido => !eliminados.includes(contenido.id))
-    .map(contenido => (retirados.includes(contenido.id) ? { ...contenido, estado: 'retirado' as const } : contenido))
+    .map(contenido => {
+      const fecha = retirados[contenido.id];
+      return fecha ? { ...contenido, estado: 'retirado' as const, actualizado: fecha } : contenido;
+    })
     .sort((a, b) => b.actualizado.localeCompare(a.actualizado));
 }
 
 /** Deja de mostrarlo en el sitio público; se puede volver a publicar desde el editor. */
 export async function retirarContenido(cuenta: Cuenta, id: string): Promise<void> {
   const cambios = leerCambios(cuenta);
-  guardarCambios(cuenta, { ...cambios, retirados: [...cambios.retirados, id] });
+  guardarCambios(cuenta, { ...cambios, retirados: { ...cambios.retirados, [id]: new Date().toISOString() } });
 }
 
 /** Solo para contenidos que no están publicados. No se puede deshacer. */
