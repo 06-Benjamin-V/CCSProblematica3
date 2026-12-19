@@ -25,3 +25,16 @@ export function mover<T>(lista: readonly T[], desde: number, hasta: number): T[]
   copia.splice(hasta, 0, elemento!);
   return copia;
 }
+
+export function desplazarAlArrastrar() {
+  const barra = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+  const margen = 96;
+  const desplazar = (evento: DragEvent) => {
+    const arriba = evento.clientY - barra;
+    const abajo = innerHeight - evento.clientY;
+    if (arriba < margen) scrollBy(0, -Math.ceil((margen - arriba) / 4));
+    else if (abajo < margen) scrollBy(0, Math.ceil((margen - abajo) / 4));
+  };
+  document.addEventListener('dragover', desplazar, true);
+  return () => document.removeEventListener('dragover', desplazar, true);
+}

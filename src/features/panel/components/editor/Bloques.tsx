@@ -6,7 +6,7 @@ import { BloqueFoto } from './BloqueFoto';
 import { BloqueGaleria } from './BloqueGaleria';
 import { BloqueMedio } from './BloqueMedio';
 import { BloqueTexto } from './BloqueTexto';
-import { copiarBloque, mover, nombreBloque } from './operaciones';
+import { copiarBloque, desplazarAlArrastrar, mover, nombreBloque } from './operaciones';
 import s from './Bloques.module.css';
 
 const TIPO_ARRASTRE = 'application/x-trafkintu-bloque';
@@ -29,8 +29,9 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
   const [seleccionado, seleccionar] = useState<string | null>(null);
   const [destino, marcarDestino] = useState<number | null>(null);
   const arrastrado = useRef<string | null>(null);
-  const desplazar = useRef<((evento: DragEvent) => void) | null>(null);
+  const detenerDesplazamiento = useRef<(() => void) | null>(null);
   const foco = useRef<Foco | null>(null);
+  const aplazada = useRef(false);
   const lista = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -69,21 +70,13 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
   const terminarArrastre = () => {
     arrastrado.current = null;
     marcarDestino(null);
-    if (desplazar.current) document.removeEventListener('dragover', desplazar.current);
-    desplazar.current = null;
+    detenerDesplazamiento.current?.();
+    detenerDesplazamiento.current = null;
   };
 
   const empezarArrastre = (id: string) => {
     arrastrado.current = id;
-    const barra = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-    desplazar.current = evento => {
-      const margen = 96;
-      const arriba = evento.clientY - barra;
-      const abajo = innerHeight - evento.clientY;
-      if (arriba < margen) scrollBy(0, -Math.ceil((margen - arriba) / 4));
-      else if (abajo < margen) scrollBy(0, Math.ceil((margen - abajo) / 4));
-    };
-    document.addEventListener('dragover', desplazar.current);
+    detenerDesplazamiento.current = desplazarAlArrastrar();
   };
 
   useEffect(() => terminarArrastre, []);
@@ -179,7 +172,18 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
             >
               <Icono nombre="arrastrar" medida={18} />
             </span>
-            <div class={s.bloque} data-seleccionado={activo} onFocusIn={() => seleccionar(bloque.id)} onPointerDown={() => seleccionar(bloque.id)}>
+            <div
+              class={s.bloque}
+              data-seleccionado={activo}
+              // Seleccionar al presionar una foto mueve el mosaico y cancela su arrastre.
+              onPointerDown={evento => {
+                aplazada.current = Boolean((evento.target as Element).closest('[draggable="true"]'));
+                if (!aplazada.current) seleccionar(bloque.id);
+              }}
+              onFocusIn={() => { if (!aplazada.current) seleccionar(bloque.id); }}
+              onClick={() => { aplazada.current = false; seleccionar(bloque.id); }}
+              onDragEnd={() => { aplazada.current = false; seleccionar(bloque.id); }}
+            >
               {bloque.tipo === 'texto' && <BloqueTexto bloque={bloque} seleccionado={activo} poema={tipo === 'poema'} herramientas={herramientas} alCambiar={cambiarBloque} />}
               {bloque.tipo === 'foto' && <BloqueFoto bloque={bloque} seleccionado={activo} herramientas={herramientas} alCambiar={cambiarBloque} />}
               {(bloque.tipo === 'video' || bloque.tipo === 'audio') && <BloqueMedio bloque={bloque} seleccionado={activo} herramientas={herramientas} alCambiar={cambiarBloque} />}

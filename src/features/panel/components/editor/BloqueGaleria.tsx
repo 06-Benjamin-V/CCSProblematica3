@@ -1,8 +1,8 @@
 import type { VNode } from 'preact';
-import { useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { BloqueEditor, ImagenEditor } from '@/data/panel/modelos';
 import { Icono } from '../Icono';
-import { mover } from './operaciones';
+import { desplazarAlArrastrar, mover } from './operaciones';
 import { Credito } from './Credito';
 import { Segmentos } from './Segmentos';
 import s from './Bloques.module.css';
@@ -26,6 +26,16 @@ export function BloqueGaleria({ bloque, seleccionado, herramientas, alCambiar, a
   const [subiendo, cambiarSubiendo] = useState(false);
   const [destino, marcarDestino] = useState<number | null>(null);
   const arrastrada = useRef<number | null>(null);
+  const detenerDesplazamiento = useRef<(() => void) | null>(null);
+
+  const terminarArrastre = () => {
+    arrastrada.current = null;
+    marcarDestino(null);
+    detenerDesplazamiento.current?.();
+    detenerDesplazamiento.current = null;
+  };
+
+  useEffect(() => terminarArrastre, []);
   const { imagenes, portada } = bloque;
   const indice = imagenes.findIndex(imagen => imagen.id === elegida);
   const actual = imagenes[indice];
@@ -76,6 +86,7 @@ export function BloqueGaleria({ bloque, seleccionado, herramientas, alCambiar, a
             draggable
             onDragStart={evento => {
               arrastrada.current = posicion;
+              detenerDesplazamiento.current = desplazarAlArrastrar();
               evento.dataTransfer!.setData(TIPO_ARRASTRE, imagen.id);
               evento.dataTransfer!.effectAllowed = 'move';
               evento.stopPropagation();
@@ -92,10 +103,9 @@ export function BloqueGaleria({ bloque, seleccionado, herramientas, alCambiar, a
               evento.preventDefault();
               evento.stopPropagation();
               moverFoto(arrastrada.current, posicion);
-              arrastrada.current = null;
-              marcarDestino(null);
+              terminarArrastre();
             }}
-            onDragEnd={() => { arrastrada.current = null; marcarDestino(null); }}
+            onDragEnd={terminarArrastre}
           >
             <button
               type="button"
