@@ -88,3 +88,65 @@ export interface ContenidoPanel {
   /** Dirección en el sitio público, si se puede ver ahí. */
   readonly enlace?: string;
 }
+
+/** Atribución de una imagen que no es de elaboración propia. */
+export interface CreditoImagen {
+  readonly autor: string;
+  readonly licencia: string;
+  readonly enlace: string;
+}
+
+export interface ImagenEditor {
+  readonly id: string;
+  readonly src: string;
+  /** Obligatorio para publicar. */
+  readonly alt: string;
+}
+
+/** Archivo de audio o video subido desde el editor. */
+export interface MedioEditor {
+  readonly src: string;
+  readonly nombre: string;
+  readonly duracionSegundos: number;
+  readonly transcripcion: string;
+}
+
+export type TamanoFoto = 'pequena' | 'mediana' | 'grande' | 'completa';
+
+export type BloqueEditor =
+  | { readonly id: string; readonly tipo: 'texto'; readonly formato: 'parrafo' | 'subtitulo'; readonly html: string }
+  | { readonly id: string; readonly tipo: 'foto'; readonly imagen: ImagenEditor; readonly pie: string; readonly tamano: TamanoFoto; readonly credito?: CreditoImagen }
+  | { readonly id: string; readonly tipo: 'video'; readonly medio: MedioEditor; readonly pie: string }
+  | { readonly id: string; readonly tipo: 'audio'; readonly medio: MedioEditor; readonly pie: string }
+  | { readonly id: string; readonly tipo: 'galeria'; readonly columnas: 2 | 3 | 4; readonly imagenes: readonly ImagenEditor[]; readonly portada?: string; readonly credito?: CreditoImagen };
+
+export type TipoBloque = BloqueEditor['tipo'];
+
+/** Campos de la columna lateral; cada tipo usa los suyos. */
+export interface DatosEditor {
+  readonly categoria: string;
+  readonly autoria: string;
+  /** Fecha de publicación (AAAA-MM-DD); vacía, se usa el día en que se publica. */
+  readonly fecha: string;
+  /** Poema o relato. */
+  readonly formato: string;
+  /** Flora o fauna. */
+  readonly grupo: string;
+  readonly nombreCientifico: string;
+  readonly fuente: string;
+}
+
+/** Contenido abierto en el editor. Se guarda solo mientras se escribe. */
+export interface DocumentoEditor {
+  readonly id: string;
+  readonly tipo: TipoContenido;
+  readonly estado: EstadoContenido;
+  readonly titulo: string;
+  /** Resumen breve o presentación, según el tipo. */
+  readonly bajada: string;
+  readonly datos: DatosEditor;
+  readonly narracion?: MedioEditor;
+  readonly bloques: readonly BloqueEditor[];
+  /** Último guardado, fecha y hora ISO. */
+  readonly guardado: string;
+}
