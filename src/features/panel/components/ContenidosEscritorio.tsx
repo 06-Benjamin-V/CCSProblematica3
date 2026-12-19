@@ -48,7 +48,7 @@ interface Confirmacion {
 function Miniatura({ contenido }: { contenido: ContenidoPanel }) {
   return contenido.foto
     ? <img class={s.miniatura} src={srcFoto(contenido.foto)} alt="" width={52} height={52} />
-    : <span class={s.miniatura}><Icono nombre={tipos[contenido.tipo].icono} medida={22} /></span>;
+    : <span class={s.miniatura}><Icono nombre="documento" medida={22} /></span>;
 }
 
 export function ContenidosEscritorio({ contenidos, acciones }: { contenidos: readonly ContenidoPanel[]; acciones: AccionesContenido }) {

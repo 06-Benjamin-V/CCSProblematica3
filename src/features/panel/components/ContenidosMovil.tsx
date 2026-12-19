@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { ContenidoPanel, EstadoContenido } from '@/data/panel/modelos';
-import { editadoHace } from '@/lib/fechas';
+import { editadoHace, fechaEdicion } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
 import { tipos } from '../etiquetas';
 import { Estado } from './Estado';
@@ -22,6 +22,7 @@ function meta(contenido: ContenidoPanel) {
   if (contenido.tipo === 'album' && contenido.fotos) {
     return `${tipo} · ${contenido.fotos.length} ${contenido.fotos.length === 1 ? 'fotografía' : 'fotografías'}`;
   }
+  if (contenido.estado === 'publicado') return `${tipo} · ${fechaEdicion(contenido.actualizado)}`;
   return `${tipo} · editado ${editadoHace(contenido.actualizado)}`;
 }
 
@@ -46,7 +47,7 @@ export function ContenidosMovil({ contenidos }: { contenidos: readonly Contenido
         <Icono nombre="info" />
         <p><strong>Desde el teléfono puedes revisar el estado y subir fotos.</strong>Para escribir o editar, usa un computador.</p>
       </div>
-      <a class={`boton boton--primary ${s.subir}`} href={rutas.panel.subirFotos}><Icono nombre="imagen" /> Subir fotos</a>
+      <a class={`boton boton--primary ${s.subir}`} href={rutas.panel.subirFotos}>Subir fotos</a>
 
       <Filtros etiqueta="Estado" opciones={opciones} valor={estado} alCambiar={filtrar} />
 

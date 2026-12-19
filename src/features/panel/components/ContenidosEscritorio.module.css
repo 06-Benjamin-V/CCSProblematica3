@@ -1,8 +1,8 @@
-.contenidos { display: flex; flex-direction: column; gap: 24px; container-type: inline-size; }
+.contenidos { display: flex; flex-direction: column; gap: 28px; container-type: inline-size; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.buscador { display: flex; flex: 1 1 360px; align-items: center; gap: 10px; min-height: 52px; padding: 4px 4px 4px 18px; border: 1px solid var(--piedra-200); border-radius: var(--radio-pildora); background: #fff; color: var(--texto-suave); }
+.buscador { display: flex; flex: 1 1 360px; align-items: center; gap: 10px; min-height: 52px; padding: 4px 4px 4px 18px; border: 1px solid var(--linea); border-radius: var(--radio-pildora); background: #fff; color: var(--texto-suave); box-shadow: var(--elevacion-1); }
 .buscador:focus-within { border-color: var(--tinta-900); }
 .buscador input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--texto); font: var(--texto-pequeno); }
 .buscador input::placeholder { color: var(--texto-suave); }
@@ -15,11 +15,10 @@
 .tabla { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .tabla th { padding: 14px 20px; background: var(--arena-100); color: var(--texto-suave); font: var(--texto-etiqueta); text-align: left; }
 .tabla td { padding: 14px 20px; border-top: 1px solid var(--linea); color: var(--texto-suave); font: var(--texto-pequeno); vertical-align: middle; }
-.tipo { width: 140px; }
-.estado { width: 150px; }
-.fecha { width: 170px; }
+.tipo { width: 156px; }
+.estado { width: 166px; }
+.fecha { width: 186px; }
 .acciones { width: 140px; }
-th.acciones { text-align: right; }
 .acciones > div { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .acciones :global(.boton) { min-height: 44px; }
 

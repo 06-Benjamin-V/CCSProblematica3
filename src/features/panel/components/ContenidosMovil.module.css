@@ -2,7 +2,7 @@
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .info { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radio-s); background: var(--arena-150); color: var(--titulo); }
-.info p { margin: 0; color: var(--texto-suave); font: var(--texto-meta); }
+.info p { margin: 0; color: var(--texto); font: var(--texto-pequeno); }
 .info strong { display: block; margin-bottom: 2px; color: var(--texto); font: var(--texto-control); line-height: 1.4; }
 .subir { justify-content: center; width: 100%; min-height: 48px; }
 
