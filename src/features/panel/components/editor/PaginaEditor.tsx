@@ -15,13 +15,19 @@ export function PaginaEditor() {
 
 const esTipo = (valor: string | null): valor is TipoContenido => Boolean(valor && valor in tipos);
 
-function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
+interface PropsAviso {
+  titulo: string;
+  texto: string;
+  volver?: { href: string; etiqueta: string };
+}
+
+export function Aviso({ titulo, texto, volver = { href: rutas.panel.contenidos, etiqueta: 'Volver a contenidos' } }: PropsAviso) {
   return (
     <div class={s.aviso}>
       <span class={s.circulo}><Icono nombre="editar" medida={24} /></span>
       <h1>{titulo}</h1>
       <p>{texto}</p>
-      <a class="boton boton--primary" href={rutas.panel.contenidos}>Volver a contenidos</a>
+      <a class="boton boton--primary" href={volver.href}>{volver.etiqueta}</a>
     </div>
   );
 }
