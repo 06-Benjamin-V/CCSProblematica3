@@ -10,7 +10,7 @@ import { srcFoto } from '../etiquetas';
 import { useDatos } from '../ganchos';
 import { AvisoBreve, type Aviso as AvisoPanel } from './AvisoBreve';
 import { Credito } from './editor/Credito';
-import { Aviso } from './editor/PaginaEditor';
+import { MensajePagina } from './MensajePagina';
 import { Icono } from './Icono';
 import { Marco } from './Marco';
 import { Selector, type Opcion } from './Selector';
@@ -43,7 +43,7 @@ function Perfil() {
 
   if (!escritorio) {
     return (
-      <Aviso
+      <MensajePagina
         titulo="Para editar el perfil, usa un computador"
         texto="El perfil de la escuela necesita una pantalla más grande. Tus cambios guardados te esperan en el panel del computador."
         volver={{ href: rutas.panel.resumen, etiqueta: 'Volver al resumen' }}

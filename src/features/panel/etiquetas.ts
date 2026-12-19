@@ -1,4 +1,4 @@
-import type { TipoContenido } from '@/data/panel/modelos';
+import type { TipoContenido, VisibilidadVideo } from '@/data/panel/modelos';
 import type { EscuelaId, Foto } from '@/data/publico/modelos';
 import type { NombreIcono } from './components/Icono';
 
@@ -6,6 +6,8 @@ export const escuelas: Record<EscuelaId, { nombre: string; iniciales: string }> 
   'monte-verde': { nombre: 'Monte Verde', iniciales: 'MV' },
   'ruca-raqui': { nombre: 'Ruca Raqui', iniciales: 'RR' },
 };
+
+export const visibilidades: Record<VisibilidadVideo, string> = { publico: 'Público', 'no-listado': 'No listado' };
 
 export const tipos: Record<TipoContenido, { nombre: string; corto: string; plural: string; detalle: string; icono: NombreIcono }> = {
   publicacion: { nombre: 'Publicación', corto: 'Publicación', plural: 'Publicaciones', detalle: 'Texto, fotos y video', icono: 'documento' },

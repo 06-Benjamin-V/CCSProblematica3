@@ -4,7 +4,7 @@ import type { ContenidoPanel, EstadoContenido, VideoPanel } from '@/data/panel/m
 import { reloj } from '@/lib/duracion';
 import { editadoHace, fechaEdicion } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
-import { srcFoto, tipos } from '../etiquetas';
+import { srcFoto, tipos, visibilidades } from '../etiquetas';
 import { Estado } from './Estado';
 import s from './VistaRapida.module.css';
 
@@ -12,8 +12,6 @@ function editado(iso: string) {
   const fecha = fechaEdicion(iso);
   return /^\d/.test(fecha) ? `editado el ${fecha}` : `editado ${fecha.toLowerCase()}`;
 }
-
-export const visibilidades = { publico: 'Público', 'no-listado': 'No listado' } as const;
 
 interface PropsLateral {
   titulo: string;

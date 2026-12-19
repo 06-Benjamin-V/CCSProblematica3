@@ -4,15 +4,15 @@ import type { EstadoContenido, VideoPanel, VisibilidadVideo } from '@/data/panel
 import { reloj } from '@/lib/duracion';
 import { rutas } from '@/lib/rutas';
 import { usePanel } from '../contexto';
-import { srcFoto } from '../etiquetas';
+import { srcFoto, visibilidades } from '../etiquetas';
 import { useDatos } from '../ganchos';
-import { Aviso } from './editor/PaginaEditor';
+import { MensajePagina } from './MensajePagina';
 import { Encabezado } from './Encabezado';
 import { nombreEstado } from './Estado';
 import { Icono } from './Icono';
 import { Marco } from './Marco';
 import { Selector, type Opcion } from './Selector';
-import { visibilidades, VistaVideo } from './VistaRapida';
+import { VistaVideo } from './VistaRapida';
 import s from './PaginaVideos.module.css';
 
 type Orden = 'recientes' | 'antiguos';
@@ -50,7 +50,7 @@ function Videos() {
 
   if (!escritorio) {
     return (
-      <Aviso
+      <MensajePagina
         titulo="Para gestionar videos, usa un computador"
         texto="El canal de YouTube se administra desde una pantalla más grande. Tus videos te esperan en el panel del computador."
         volver={{ href: rutas.panel.resumen, etiqueta: 'Volver al resumen' }}
