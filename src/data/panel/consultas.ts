@@ -1,7 +1,9 @@
 import type { EscuelaId } from '@/data/publico/modelos';
 import { leerGuardado, guardar } from '@/lib/almacen';
+import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
+import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
 import { contenidos, cuentas, panel } from './mock';
-import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPendiente, ContenidoPanel, Cuenta, Indicadores } from './modelos';
+import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, Indicadores, MedioEditor, TipoContenido } from './modelos';
 
 // Datos del panel. Hoy salen de mock.ts y los cambios quedan en este navegador;
 // con Supabase se reemplaza el contenido de estas funciones, no quien las usa.
@@ -72,7 +74,13 @@ const guardarCambios = (cuenta: Cuenta, cambios: CambiosContenidos) => guardar(c
 /** Todos los contenidos de la escuela, del más reciente al más antiguo. */
 export async function listarContenidos(cuenta: Cuenta): Promise<readonly ContenidoPanel[]> {
   const { retirados, eliminados, copias } = leerCambios(cuenta);
-  return [...copias, ...contenidos[cuenta.escuelaId]]
+  const documentos = leerDocumentos(cuenta);
+  const base = [...copias, ...contenidos[cuenta.escuelaId]];
+  const nuevos = Object.values(documentos).filter(documento => !base.some(contenido => contenido.id === documento.id));
+  return [...nuevos.map(documento => filaDe(cuenta, documento)), ...base.map(contenido => {
+    const documento = documentos[contenido.id];
+    return documento ? filaDe(cuenta, documento, contenido) : contenido;
+  })]
     .filter(contenido => !eliminados.includes(contenido.id))
     .map(contenido => {
       const fecha = retirados[contenido.id];
@@ -112,4 +120,56 @@ export async function duplicarContenido(cuenta: Cuenta, original: ContenidoPanel
   const cambios = leerCambios(cuenta);
   guardarCambios(cuenta, { ...cambios, copias: [copia, ...cambios.copias] });
   return copia;
+}
+
+const claveDocumentos = (correo: string) => `trafkintu:panel:documentos:${correo}`;
+const leerDocumentos = (cuenta: Cuenta) => leerGuardado<Record<string, DocumentoEditor>>(claveDocumentos(cuenta.correo)) ?? {};
+
+function filaDe(cuenta: Cuenta, documento: DocumentoEditor, anterior?: ContenidoPanel): ContenidoPanel {
+  const primera = documento.bloques.flatMap(bloque =>
+    bloque.tipo === 'foto' ? [bloque.imagen] : bloque.tipo === 'galeria' ? bloque.imagenes : [])[0];
+  return {
+    ...anterior,
+    id: documento.id,
+    tipo: documento.tipo,
+    titulo: documento.titulo.trim() || 'Sin título',
+    estado: documento.estado,
+    autor: anterior?.autor ?? cuenta.nombre,
+    detalle: anterior?.detalle ?? `Por ${cuenta.nombre}`,
+    actualizado: documento.guardado,
+    foto: primera ? { src: primera.src, alt: '' } : anterior?.foto,
+  };
+}
+
+/** Sin `id`, un contenido nuevo del tipo indicado. `undefined` si el contenido no existe. */
+export async function abrirDocumento(cuenta: Cuenta, tipo: TipoContenido, id?: string): Promise<DocumentoEditor | undefined> {
+  if (!id) return documentoNuevo(tipo);
+  const guardado = leerDocumentos(cuenta)[id];
+  if (guardado) return ajustarBloques(guardado);
+  const fila = (await listarContenidos(cuenta)).find(contenido => contenido.id === id);
+  return fila && ajustarBloques(documentoDeEjemplo(fila));
+}
+
+/** Devuelve la fecha del guardado. Falla si el navegador no tiene espacio. */
+export async function guardarDocumento(cuenta: Cuenta, documento: DocumentoEditor): Promise<string> {
+  const guardado = new Date().toISOString();
+  const documentos = { ...leerDocumentos(cuenta), [documento.id]: { ...documento, guardado } };
+  localStorage.setItem(claveDocumentos(cuenta.correo), JSON.stringify(documentos));
+  return guardado;
+}
+
+/** La persona responsable lo revisa antes de que aparezca en el sitio. */
+export async function enviarARevision(cuenta: Cuenta, documento: DocumentoEditor): Promise<void> {
+  await guardarDocumento(cuenta, { ...documento, estado: 'revision' });
+}
+
+/** Hasta conectar Supabase Storage, la foto comprimida queda dentro del documento. */
+export async function subirImagen(_cuenta: Cuenta, archivo: File): Promise<string> {
+  return aDataUrl(await comprimirImagen(archivo));
+}
+
+/** Hasta conectar Supabase Storage, el archivo solo dura mientras la página está abierta. */
+export async function subirMedio(_cuenta: Cuenta, archivo: File, tipo: 'audio' | 'video'): Promise<MedioEditor> {
+  const src = URL.createObjectURL(archivo);
+  return { src, nombre: archivo.name.replace(/\.[^.]+$/, ''), duracionSegundos: await duracionDe(src, tipo), transcripcion: '' };
 }

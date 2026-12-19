@@ -17,6 +17,8 @@ interface Props {
   seccion: SeccionPanel;
   /** Título que muestra la barra del teléfono. */
   titulo: string;
+  /** En computador, sin menú lateral: la página trae su propia barra, como el editor. */
+  pantallaCompleta?: boolean;
   children: ComponentChildren;
 }
 
@@ -29,7 +31,7 @@ export function Marco(props: Props) {
   return cuenta ? <MarcoConSesion {...props} cuenta={cuenta} /> : null;
 }
 
-function MarcoConSesion({ seccion, titulo, children, cuenta }: Props & { cuenta: Cuenta }) {
+function MarcoConSesion({ seccion, titulo, pantallaCompleta, children, cuenta }: Props & { cuenta: Cuenta }) {
   const escritorio = useEscritorio();
   const [ventana, abrir] = useState<Parameters<Panel['abrir']>[0] | null>(null);
   const [mensaje, avisar] = useState('');
@@ -72,8 +74,8 @@ function MarcoConSesion({ seccion, titulo, children, cuenta }: Props & { cuenta:
 
   return (
     <ContextoPanel.Provider value={panel}>
-      <div class={escritorio ? s.escritorio : s.movil}>
-        {escritorio ? <MenuLateral seccion={seccion} /> : <BarraMovil seccion={seccion} titulo={titulo} />}
+      <div class={escritorio ? (pantallaCompleta ? s.completa : s.escritorio) : s.movil}>
+        {escritorio ? !pantallaCompleta && <MenuLateral seccion={seccion} /> : <BarraMovil seccion={seccion} titulo={titulo} />}
         <main id="contenido" class={s.contenido} tabIndex={-1}>{children}</main>
         {!escritorio && (
           <footer class={s.pie}>

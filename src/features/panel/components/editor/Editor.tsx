@@ -1,0 +1,158 @@
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { nuevoId } from '@/data/panel/documentos';
+import { enviarARevision, subirImagen, subirMedio } from '@/data/panel/consultas';
+import type { DocumentoEditor, TipoContenido } from '@/data/panel/modelos';
+import { rutas } from '@/lib/rutas';
+import { usePanel } from '../../contexto';
+import { dejarAviso } from '../AvisoBreve';
+import { Icono } from '../Icono';
+import { BarraEditor, type Modo } from './BarraEditor';
+import { Bloques } from './Bloques';
+import { Lateral } from './Lateral';
+import { listoParaPublicar, revisar } from './revision';
+import { RevisarPublicar } from './RevisarPublicar';
+import { useAutoguardado } from './useAutoguardado';
+import { VistaPrevia } from './VistaPrevia';
+import '@/styles/campos.css';
+import s from './Editor.module.css';
+
+const etiquetaTitulo: Record<TipoContenido, string> = {
+  publicacion: 'Título',
+  album: 'Título del álbum',
+  poema: 'Título',
+  ficha: 'Nombre común',
+};
+
+const enviado: Record<TipoContenido, string> = {
+  publicacion: 'Publicación enviada a revisión',
+  album: 'Álbum enviado a revisión',
+  poema: 'Poema enviado a revisión',
+  ficha: 'Ficha enviada a revisión',
+};
+
+const ajustarAlto = (campo: HTMLTextAreaElement | null) => {
+  if (!campo) return;
+  campo.style.height = 'auto';
+  campo.style.height = `${campo.scrollHeight}px`;
+};
+
+export function Editor({ inicial }: { inicial: DocumentoEditor }) {
+  const { cuenta } = usePanel();
+  const id = useId();
+  const [documento, cambiar] = useState(inicial);
+  const [modo, cambiarModo] = useState<Modo>('editar');
+  const [revisando, abrirRevision] = useState(false);
+  const [faltaTitulo, marcarTitulo] = useState(false);
+  const [anuncio, anunciar] = useState('');
+  const titulo = useRef<HTMLTextAreaElement>(null);
+  const bajada = useRef<HTMLTextAreaElement>(null);
+  const guardado = useAutoguardado(cuenta, documento);
+  const requisitos = revisar(documento);
+
+  const actualizar = (cambios: Partial<DocumentoEditor>) => cambiar(anterior => ({ ...anterior, ...cambios }));
+
+  useEffect(() => {
+    ajustarAlto(titulo.current);
+    ajustarAlto(bajada.current);
+  }, [modo]);
+
+  useEffect(() => {
+    const direccion = new URL(location.href);
+    if (guardado.tipo !== 'guardado' || guardado.fecha === inicial.guardado || direccion.searchParams.get('id') === documento.id) return;
+    direccion.searchParams.set('id', documento.id);
+    history.replaceState(null, '', direccion);
+  }, [guardado]);
+
+  const pedirPublicacion = () => {
+    if (listoParaPublicar(documento)) { abrirRevision(true); return; }
+    cambiarModo('editar');
+    if (!documento.titulo.trim()) {
+      marcarTitulo(true);
+      requestAnimationFrame(() => titulo.current?.focus());
+    } else {
+      requestAnimationFrame(() => document.getElementById('antes-de-publicar')?.focus());
+    }
+  };
+
+  const publicar = async () => {
+    await enviarARevision(cuenta, documento);
+    dejarAviso({ titulo: enviado[documento.tipo], detalle: `«${documento.titulo.trim()}» aparecerá en el sitio cuando se apruebe.` });
+    location.assign(rutas.panel.contenidos);
+  };
+
+  const subirFoto = async (archivo: File) => ({ id: nuevoId(), src: await subirImagen(cuenta, archivo), alt: '' });
+  const ficha = documento.tipo === 'ficha';
+
+  return (
+    <div class={s.editor}>
+      <BarraEditor documento={documento} guardado={guardado} modo={modo} alCambiarModo={cambiarModo} alPublicar={pedirPublicacion} />
+      <div class={s.cuerpo}>
+        {modo === 'vista'
+          ? <VistaPrevia documento={documento} />
+          : (
+            <>
+              <section class={s.lienzo} aria-label="Contenido">
+                <div class={s.encabezadoTitulo} data-error={faltaTitulo}>
+                  <label for={`${id}-titulo`}>{etiquetaTitulo[documento.tipo]}</label>
+                  <span class={s.obligatorio}>Obligatorio</span>
+                </div>
+                <textarea
+                  ref={titulo}
+                  id={`${id}-titulo`}
+                  class={s.titulo}
+                  rows={1}
+                  value={documento.titulo}
+                  placeholder={ficha ? 'Escribe el nombre común' : 'Escribe el título'}
+                  required
+                  aria-invalid={faltaTitulo}
+                  aria-describedby={faltaTitulo ? `${id}-titulo-error` : undefined}
+                  onInput={evento => {
+                    ajustarAlto(evento.currentTarget);
+                    actualizar({ titulo: evento.currentTarget.value.replace(/\n/g, ' ') });
+                    if (evento.currentTarget.value.trim()) marcarTitulo(false);
+                  }}
+                  onKeyDown={evento => { if (evento.key === 'Enter') evento.preventDefault(); }}
+                />
+                {faltaTitulo && (
+                  <p id={`${id}-titulo-error`} class={s.errorTitulo}>
+                    <Icono nombre="alerta" medida={16} />Escribe un título para poder publicar. Es lo primero que verán las familias.
+                  </p>
+                )}
+                <textarea
+                  ref={bajada}
+                  class={`${s.bajada} ${ficha ? s.cientifico : ''}`}
+                  rows={1}
+                  aria-label={ficha ? 'Nombre científico' : documento.tipo === 'poema' ? 'Presentación breve' : 'Resumen breve'}
+                  value={ficha ? documento.datos.nombreCientifico : documento.bajada}
+                  placeholder={ficha ? 'Nombre científico' : documento.tipo === 'poema' ? 'Presentación breve (opcional)' : 'Agrega un resumen breve (opcional)'}
+                  onInput={evento => {
+                    ajustarAlto(evento.currentTarget);
+                    const valor = evento.currentTarget.value;
+                    actualizar(ficha ? { datos: { ...documento.datos, nombreCientifico: valor } } : { bajada: valor });
+                  }}
+                />
+                <Bloques
+                  tipo={documento.tipo}
+                  bloques={documento.bloques}
+                  alCambiar={bloques => actualizar({ bloques })}
+                  alSubirImagen={subirFoto}
+                  alSubirMedio={(archivo, tipo) => subirMedio(cuenta, archivo, tipo)}
+                  alAnunciar={anunciar}
+                />
+              </section>
+              <Lateral
+                documento={documento}
+                requisitos={requisitos}
+                alCambiarDatos={datos => actualizar({ datos })}
+                alCambiarNarracion={narracion => actualizar({ narracion })}
+                alSubirNarracion={archivo => subirMedio(cuenta, archivo, 'audio')}
+                alAnunciar={anunciar}
+              />
+            </>
+          )}
+      </div>
+      <p class={s.oculto} role="status">{anuncio}</p>
+      {revisando && <RevisarPublicar alPublicar={publicar} alCerrar={() => abrirRevision(false)} />}
+    </div>
+  );
+}

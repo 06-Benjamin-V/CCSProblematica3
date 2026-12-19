@@ -1,9 +1,9 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { duplicarContenido, eliminarContenido, listarContenidos, retirarContenido } from '@/data/panel/consultas';
 import type { ContenidoPanel } from '@/data/panel/modelos';
 import { usePanel } from '../contexto';
 import { useDatos } from '../ganchos';
-import { AvisoBreve, type Aviso } from './AvisoBreve';
+import { AvisoBreve, tomarAviso, type Aviso } from './AvisoBreve';
 import { ContenidosEscritorio } from './ContenidosEscritorio';
 import { ContenidosMovil } from './ContenidosMovil';
 import { Marco } from './Marco';
@@ -22,6 +22,13 @@ function Contenidos() {
   const { cuenta, escritorio } = usePanel();
   const { datos, error, cambiar } = useDatos(() => listarContenidos(cuenta), [cuenta]);
   const [aviso, avisar] = useState<Aviso | null>(null);
+  const cargado = Boolean(datos);
+
+  // Después de montar la región del aviso, para que el lector de pantalla lo anuncie.
+  useEffect(() => {
+    const pendiente = cargado && tomarAviso();
+    if (pendiente) avisar(pendiente);
+  }, [cargado]);
 
   const recargar = async () => { const lista = await listarContenidos(cuenta); cambiar(() => lista); };
 
