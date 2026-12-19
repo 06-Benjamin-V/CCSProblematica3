@@ -53,3 +53,18 @@ export function haceCuanto(iso: string) {
 export function horaODia(iso: string) {
   return diasDesde(iso) <= 0 ? hora.format(new Date(iso)) : diaRelativo(iso);
 }
+
+/** Última modificación en una tabla: «Hoy, 10:42», «Ayer, 16:00» o «7 nov 2026». */
+export function fechaEdicion(iso: string) {
+  const dias = diasDesde(iso);
+  if (dias <= 1) return `${dias <= 0 ? 'Hoy' : 'Ayer'}, ${hora.format(new Date(iso))}`;
+  return fechaCorta(iso, { anio: true });
+}
+
+/** Para completar «editado …»: «hace 25 min», «ayer», «hace 2 días» o «el 6 nov 2026». */
+export function editadoHace(iso: string) {
+  const dias = diasDesde(iso);
+  if (dias <= 0) return haceCuanto(iso).toLowerCase();
+  if (dias === 1) return 'ayer';
+  return dias < 7 ? `hace ${dias} días` : `el ${fechaCorta(iso, { anio: true })}`;
+}
