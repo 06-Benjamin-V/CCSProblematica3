@@ -1,8 +1,10 @@
 import fotoEstero from '@/assets/fotos/estero-humedal.webp';
 import fotoLago from '@/assets/fotos/orilla-lago-budi.webp';
 import fotoRuka from '@/assets/fotos/visita-ruka.webp';
-import type { EscuelaId } from '@/data/publico/modelos';
-import type { Actividad, Aviso, Borrador, ComentarioPendiente, Cuenta, Indicadores } from './modelos';
+import { albumes, especies, poemas, publicaciones } from '@/data/publico/mock';
+import type { EscuelaId, Foto } from '@/data/publico/modelos';
+import { rutas } from '@/lib/rutas';
+import type { Actividad, Aviso, Borrador, ComentarioPendiente, ContenidoPanel, Cuenta, EstadoContenido, Indicadores, TipoContenido } from './modelos';
 
 // Datos de ejemplo del panel, hasta conectar Supabase. Las fechas se calculan
 // desde ahora para que «Hace 1 h» o «Ayer» sigan teniendo sentido.
@@ -83,4 +85,98 @@ export const panel: Record<EscuelaId, DatosPanel> = {
       { id: 'n1', titulo: 'Monte Verde comentó una publicación', contenido: 'Lo que aprendimos contando cisnes', fecha: hace(130), leido: false },
     ],
   },
+};
+
+// Contenidos de cada escuela. Los publicados salen del catálogo del sitio
+// público, así «Ver en el sitio» abre una página que existe.
+const mediodia = (fecha: string) => `${fecha}T12:00:00-03:00`;
+
+interface Fila {
+  readonly id: string;
+  readonly tipo: TipoContenido;
+  readonly titulo: string;
+  readonly estado: EstadoContenido;
+  readonly autor: string;
+  readonly detalle?: string;
+  readonly actualizado: string;
+  readonly foto?: Foto;
+  readonly fotos?: readonly Foto[];
+  readonly enlace?: string;
+}
+
+const fila = ({ detalle, ...datos }: Fila): ContenidoPanel => ({ ...datos, detalle: detalle ?? `Por ${datos.autor}` });
+
+const publicacion = (id: string, autor: string, actualizado: string, estado: EstadoContenido = 'publicado') => {
+  const datos = publicaciones.find(item => item.id === id)!;
+  return fila({ id, tipo: 'publicacion', titulo: datos.titulo, estado, autor, actualizado, foto: datos.foto, enlace: rutas.publicacion(id) });
+};
+
+const album = (id: string, autor: string, actualizado: string, estado: EstadoContenido = 'publicado') => {
+  const datos = albumes.find(item => item.id === id)!;
+  return fila({
+    id, tipo: 'album', titulo: datos.titulo, estado, autor, actualizado,
+    foto: datos.foto, fotos: datos.fotos.map(foto => foto.foto), enlace: rutas.album(id),
+  });
+};
+
+const poema = (id: string, autor: string, actualizado: string) => {
+  const datos = poemas.find(item => item.id === id)!;
+  const cargo = autor.split(' ')[0];
+  return fila({
+    id, tipo: 'poema', titulo: datos.titulo, estado: 'publicado', autor, actualizado,
+    detalle: `${datos.autoria} · publicado por ${cargo}`, enlace: rutas.poema(id),
+  });
+};
+
+const ficha = (id: string, autor: string, actualizado: string, estado: EstadoContenido = 'publicado') => {
+  const datos = especies.find(item => item.id === id)!;
+  return fila({
+    id, tipo: 'ficha', titulo: datos.nombreComun, estado, autor, actualizado,
+    detalle: `Ficha de ${datos.grupo}`, enlace: rutas.especie(datos.territorioId, id),
+  });
+};
+
+const ENCARGADA = 'Encargada de contenidos';
+const RESPONSABLE_MV = 'Encargado responsable';
+const ENCARGADO = 'Encargado de contenidos';
+const RESPONSABLE_RR = 'Encargada responsable';
+
+export const contenidos: Record<EscuelaId, readonly ContenidoPanel[]> = {
+  'monte-verde': [
+    publicacion('humedal', ENCARGADA, dia(0, 10, 42)),
+    album('visita', RESPONSABLE_MV, dia(0, 9, 15), 'borrador'),
+    poema('agua', ENCARGADA, mediodia('2026-11-07')),
+    fila({ id: 'juncos', tipo: 'publicacion', titulo: 'Juncos y totoras del humedal', estado: 'revision', autor: ENCARGADA, actualizado: mediodia('2026-11-06'), foto: { src: fotoEstero, alt: '' } }),
+    fila({ id: 'totora-borrador', tipo: 'ficha', titulo: 'Totora', estado: 'borrador', autor: ENCARGADA, detalle: 'Ficha de flora', actualizado: mediodia('2026-11-04') }),
+    album('salida-comunidad', RESPONSABLE_MV, mediodia('2026-10-28'), 'retirado'),
+    poema('semilla', ENCARGADA, mediodia('2026-10-27')),
+    publicacion('ruka', RESPONSABLE_MV, mediodia('2026-10-25')),
+    publicacion('semillas', ENCARGADA, mediodia('2026-10-22')),
+    album('manana', ENCARGADA, mediodia('2026-10-20')),
+    publicacion('manana-agua', RESPONSABLE_MV, mediodia('2026-10-15')),
+    poema('totora', ENCARGADA, mediodia('2026-10-14')),
+    ficha('trile-chivilcan', ENCARGADA, mediodia('2026-10-10')),
+    ficha('cisne-chivilcan', RESPONSABLE_MV, mediodia('2026-10-08')),
+    ficha('coipo-chivilcan', ENCARGADA, mediodia('2026-10-05')),
+    poema('lluvia', ENCARGADA, mediodia('2026-09-22')),
+    poema('fogon', RESPONSABLE_MV, mediodia('2026-08-28')),
+    album('sonidos-humedal', RESPONSABLE_MV, mediodia('2026-07-30')),
+  ],
+  'ruca-raqui': [
+    fila({ id: 'palabras-lago', tipo: 'publicacion', titulo: 'Palabras que nos enseña el lago', estado: 'borrador', autor: ENCARGADO, actualizado: hace(25), foto: { src: fotoLago, alt: '' } }),
+    album('lago', ENCARGADO, mediodia('2026-11-20')),
+    album('isla-huapi', RESPONSABLE_RR, mediodia('2026-11-10')),
+    publicacion('memorias', ENCARGADO, mediodia('2026-11-06')),
+    poema('aves', ENCARGADO, mediodia('2026-11-02')),
+    publicacion('cisnes', RESPONSABLE_RR, mediodia('2026-10-29')),
+    poema('isla', ENCARGADO, mediodia('2026-10-20')),
+    ficha('trile-budi', RESPONSABLE_RR, mediodia('2026-10-18'), 'revision'),
+    publicacion('lago-sala', ENCARGADO, mediodia('2026-10-15')),
+    ficha('cisne-budi', ENCARGADO, mediodia('2026-10-12')),
+    ficha('totora-budi', ENCARGADO, mediodia('2026-10-09')),
+    poema('sala-lago', RESPONSABLE_RR, mediodia('2026-10-06')),
+    poema('cuello-negro', ENCARGADO, mediodia('2026-09-10')),
+    album('escribir-lago', ENCARGADO, mediodia('2026-08-22')),
+    album('aves-lago', RESPONSABLE_RR, mediodia('2026-06-12')),
+  ],
 };

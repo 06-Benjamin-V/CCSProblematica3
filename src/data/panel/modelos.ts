@@ -66,3 +66,25 @@ export interface Ajustes {
   readonly avisarComentarios: boolean;
   readonly avisarPublicaciones: boolean;
 }
+
+/** Estado editorial de un contenido (RF-11). */
+export type EstadoContenido = 'publicado' | 'borrador' | 'revision' | 'retirado';
+
+/** Fila de «Contenidos»: cualquier publicación, álbum, poema o ficha de la escuela. */
+export interface ContenidoPanel {
+  readonly id: string;
+  readonly tipo: TipoContenido;
+  readonly titulo: string;
+  readonly estado: EstadoContenido;
+  /** Encargado que lo creó; se usa en el filtro «Autor». */
+  readonly autor: string;
+  /** Segunda línea de la fila, por ejemplo «Autoría colectiva · publicado por Encargada». */
+  readonly detalle: string;
+  /** Última modificación, fecha y hora ISO. */
+  readonly actualizado: string;
+  readonly foto?: Foto;
+  /** Fotografías de un álbum, para la vista rápida. */
+  readonly fotos?: readonly Foto[];
+  /** Dirección en el sitio público, si se puede ver ahí. */
+  readonly enlace?: string;
+}
