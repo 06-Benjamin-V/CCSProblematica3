@@ -197,3 +197,10 @@ export interface VideoPanel {
   /** Dirección en YouTube; falta mientras el video no se sube al canal. */
   readonly youtube?: string;
 }
+
+/** Fotos que un encargado envía desde el teléfono para sumarlas a un álbum. */
+export interface EnvioFotos {
+  readonly albumId: string;
+  readonly fotos: readonly ImagenEditor[];
+  readonly credito?: CreditoImagen;
+}
