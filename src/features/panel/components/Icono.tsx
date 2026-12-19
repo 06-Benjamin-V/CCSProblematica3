@@ -28,6 +28,7 @@ import reproducir from '@/components/icons/PlayIcon.svg?raw';
 import siguiente from '@/components/icons/ChevronIcon.svg?raw';
 import texto from '@/components/icons/TextSizeIcon.svg?raw';
 import transcripcion from '@/components/icons/TranscriptIcon.svg?raw';
+import ubicacion from '@/components/icons/LocationIcon.svg?raw';
 import ver from '@/components/icons/EyeIcon.svg?raw';
 import video from '@/components/icons/VideoIcon.svg?raw';
 import s from './Icono.module.css';
@@ -37,7 +38,7 @@ import s from './Icono.module.css';
 const iconos = {
   abrir, ajustes, alerta, arrastrar, audio, buscar, campana, cerrar, comentario, documento, duplicar, editar, eliminar,
   flecha, hoja, imagen, info, inicio, libro, listo, mas, masAcciones, menu, panel, pausa, reloj, reproducir, siguiente,
-  texto, transcripcion, ver, video,
+  texto, transcripcion, ubicacion, ver, video,
 };
 
 export type NombreIcono = keyof typeof iconos;
