@@ -1,0 +1,7 @@
+---
+import { PaginaContenidos } from '@/features/panel/components/PaginaContenidos';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Contenidos | Panel de encargados" indexar={false}>
+  <PaginaContenidos client:only="preact" />
+</Documento>

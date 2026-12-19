@@ -10,11 +10,14 @@
   --tinta-900: #2a231f;
   --tinta-950: #191714;
   --verde-100: #edf5e7;
+  --verde-150: #e8f0df;
   --verde-700: #39751b;
   --verde-800: #2f6116;
   --verde-900: #2b4d1d;
   --terracota-900: #601700;
   --ambar-300: #f1c66e;
+  --rojo-200: #ffb4a9;
+  --rojo-800: #8a1c12;
   --foco: #1776aa;
 
   --superficie: var(--marfil-50);

@@ -5,6 +5,7 @@ import { rutas } from '@/lib/rutas';
 import { usePanel } from '../contexto';
 import { enMinuscula, escuelas, tipos } from '../etiquetas';
 import { Encabezado } from './Encabezado';
+import { Estado } from './Estado';
 import { Icono, type NombreIcono } from './Icono';
 import s from './ResumenEscritorio.module.css';
 
@@ -35,7 +36,7 @@ function TarjetaBorrador({ borrador }: { borrador: Borrador }) {
           {guardado.en === 'servidor' ? `Guardado en el servidor ${enMinuscula(haceCuanto(guardado.fecha))}` : 'Guardado en este equipo · sin sincronizar'}
         </p>
       </div>
-      <span class={s.estado}><Icono nombre="editar" medida={16} />Borrador</span>
+      <Estado estado="borrador" />
       <a class="boton boton--secondary" href={rutas.panel.editar(tipo, borrador.id)} aria-label={`Continuar: ${titulo}`}>Continuar</a>
     </li>
   );
