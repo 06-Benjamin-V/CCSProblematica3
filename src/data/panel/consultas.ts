@@ -3,7 +3,7 @@ import { borrarGuardado, leerGuardado, guardar } from '@/lib/almacen';
 import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
 import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
 import { contenidos, cuentas, panel, perfiles, videos } from './mock';
-import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, Indicadores, MedioEditor, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
+import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, EnvioFotos, Indicadores, MedioEditor, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
 
 // Datos del panel. Hoy salen de mock.ts y los cambios quedan en este navegador;
 // con Supabase se reemplaza el contenido de estas funciones, no quien las usa.
@@ -238,4 +238,15 @@ export async function guardarPerfil(cuenta: Cuenta, perfil: PerfilEscuela): Prom
 export async function publicarPerfil(cuenta: Cuenta, perfil: PerfilEscuela): Promise<void> {
   guardar(clavePerfil(cuenta.escuelaId, 'publicado'), perfil);
   borrarGuardado(clavePerfil(cuenta.escuelaId, 'borrador'));
+}
+
+export async function listarAlbumes(cuenta: Cuenta): Promise<readonly ContenidoPanel[]> {
+  return (await listarContenidos(cuenta)).filter(contenido => contenido.tipo === 'album' && contenido.estado !== 'retirado');
+}
+
+/** Hasta conectar Supabase Storage solo queda el registro: las fotos no caben en el navegador. */
+export async function enviarFotos(cuenta: Cuenta, { albumId, fotos, credito }: EnvioFotos): Promise<void> {
+  const clave = `trafkintu:panel:fotos-enviadas:${cuenta.correo}`;
+  const envio = { albumId, credito, descripciones: fotos.map(foto => foto.alt.trim()), fecha: new Date().toISOString() };
+  guardar(clave, [...leerGuardado<unknown[]>(clave) ?? [], envio]);
 }
