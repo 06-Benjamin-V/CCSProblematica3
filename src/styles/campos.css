@@ -16,7 +16,8 @@
 .campo textarea { min-height: 96px; resize: vertical; }
 .campo input::placeholder,
 .campo textarea::placeholder { color: var(--texto-suave); opacity: 1; }
-.campo input[aria-invalid="true"] { border: 2px solid #8a1c12; padding: 11px 15px; }
+.campo input[aria-invalid="true"],
+.campo textarea[aria-invalid="true"] { border: 2px solid #8a1c12; padding: 11px 15px; }
 .campo input:read-only { background: var(--arena-100); color: var(--texto-suave); }
 .campo__error { margin: 0; color: #8a1c12; font: var(--texto-meta); }
 .campo__error[hidden] { display: none; }
