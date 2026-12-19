@@ -3,7 +3,7 @@ import { leerGuardado, guardar } from '@/lib/almacen';
 import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
 import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
 import { contenidos, cuentas, panel } from './mock';
-import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, Indicadores, MedioEditor, TipoContenido } from './modelos';
+import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, Indicadores, MedioEditor, TipoContenido } from './modelos';
 
 // Datos del panel. Hoy salen de mock.ts y los cambios quedan en este navegador;
 // con Supabase se reemplaza el contenido de estas funciones, no quien las usa.
@@ -27,8 +27,47 @@ export async function obtenerResumen(escuelaId: EscuelaId): Promise<Resumen> {
   return panel[escuelaId];
 }
 
+const claveComentarios = (escuelaId: EscuelaId) => `trafkintu:panel:comentarios:${escuelaId}`;
+const leerComentarios = (escuelaId: EscuelaId) => leerGuardado<ComentarioPanel[]>(claveComentarios(escuelaId)) ?? [...panel[escuelaId].comentarios];
+const cambiarComentarios = (escuelaId: EscuelaId, cambio: (lista: ComentarioPanel[]) => ComentarioPanel[]) =>
+  guardar(claveComentarios(escuelaId), cambio(leerComentarios(escuelaId)));
+
+/** Del más reciente al más antiguo. */
+export async function listarComentarios(escuelaId: EscuelaId): Promise<readonly ComentarioPanel[]> {
+  return leerComentarios(escuelaId).toSorted((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
 export async function listarPendientes(escuelaId: EscuelaId): Promise<readonly ComentarioPendiente[]> {
-  return panel[escuelaId].pendientes;
+  return leerComentarios(escuelaId)
+    .filter(comentario => comentario.estado === 'pendiente')
+    .map(({ id, escuelaId: autora, publicacion }) => ({ id, escuelaId: autora, contenido: publicacion }));
+}
+
+export async function aprobarComentario(cuenta: Cuenta, id: string): Promise<void> {
+  cambiarComentarios(cuenta.escuelaId, lista => lista.map(comentario => (comentario.id === id ? { ...comentario, estado: 'publicado', edicionPedida: undefined } : comentario)));
+}
+
+export async function pedirEdicion(cuenta: Cuenta, id: string): Promise<void> {
+  cambiarComentarios(cuenta.escuelaId, lista => lista.map(comentario => (comentario.id === id ? { ...comentario, edicionPedida: true } : comentario)));
+}
+
+export async function retirarComentario(cuenta: Cuenta, id: string): Promise<void> {
+  cambiarComentarios(cuenta.escuelaId, lista => lista.filter(comentario => comentario.id !== id));
+}
+
+export async function responderComentario(cuenta: Cuenta, comentario: ComentarioPanel, texto: string): Promise<void> {
+  const respuesta: ComentarioPanel = {
+    id: crypto.randomUUID(),
+    publicacionId: comentario.publicacionId,
+    publicacion: comentario.publicacion,
+    escuelaId: cuenta.escuelaId,
+    cargo: cuenta.cargo,
+    fecha: new Date().toISOString(),
+    texto,
+    estado: 'publicado',
+    respondeA: comentario.id,
+  };
+  cambiarComentarios(cuenta.escuelaId, lista => [respuesta, ...lista]);
 }
 
 const claveLeidos = (correo: string) => `trafkintu:panel:avisos-leidos:${correo}`;

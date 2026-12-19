@@ -51,6 +51,21 @@ export interface ComentarioPendiente {
   readonly contenido: string;
 }
 
+/** Comentario en una publicación de la escuela; los pendientes los retuvo el filtro de lenguaje. */
+export interface ComentarioPanel {
+  readonly id: string;
+  readonly publicacionId: string;
+  readonly publicacion: string;
+  readonly escuelaId: EscuelaId;
+  readonly cargo: string;
+  /** Fecha y hora ISO. */
+  readonly fecha: string;
+  readonly texto: string;
+  readonly estado: 'publicado' | 'pendiente';
+  readonly respondeA?: string;
+  readonly edicionPedida?: boolean;
+}
+
 export interface Aviso {
   readonly id: string;
   readonly titulo: string;

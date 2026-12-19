@@ -1,10 +1,10 @@
 import fotoEstero from '@/assets/fotos/estero-humedal.webp';
 import fotoLago from '@/assets/fotos/orilla-lago-budi.webp';
 import fotoRuka from '@/assets/fotos/visita-ruka.webp';
-import { albumes, especies, poemas, publicaciones } from '@/data/publico/mock';
+import { albumes, comentarios, especies, poemas, publicaciones } from '@/data/publico/mock';
 import type { EscuelaId, Foto } from '@/data/publico/modelos';
 import { rutas } from '@/lib/rutas';
-import type { Actividad, Aviso, Borrador, ComentarioPendiente, ContenidoPanel, Cuenta, EstadoContenido, Indicadores, TipoContenido } from './modelos';
+import type { Actividad, Aviso, Borrador, ComentarioPanel, ContenidoPanel, Cuenta, EstadoContenido, Indicadores, TipoContenido } from './modelos';
 
 // Datos de ejemplo del panel, hasta conectar Supabase. Las fechas se calculan
 // desde ahora para que «Hace 1 h» o «Ayer» sigan teniendo sentido.
@@ -27,9 +27,15 @@ interface DatosPanel {
   readonly indicadores: Indicadores;
   readonly borradores: readonly Borrador[];
   readonly actividad: readonly Actividad[];
-  readonly pendientes: readonly ComentarioPendiente[];
+  readonly comentarios: readonly ComentarioPanel[];
   readonly avisos: readonly Aviso[];
 }
+
+/** Los comentarios del sitio público que recibió cada escuela en sus publicaciones. */
+const publicados = (escuelaId: EscuelaId): ComentarioPanel[] => comentarios.flatMap(comentario => {
+  const publicacion = publicaciones.find(item => item.id === comentario.publicacionId);
+  return publicacion?.escuelaId === escuelaId ? [{ ...comentario, publicacion: publicacion.titulo, estado: 'publicado' as const }] : [];
+});
 
 export const panel: Record<EscuelaId, DatosPanel> = {
   'monte-verde': {
@@ -56,7 +62,19 @@ export const panel: Record<EscuelaId, DatosPanel> = {
       { id: 'a2', tipo: 'hojas', cantidad: 12, contenido: 'Agua que guarda memoria', fecha: hace(90) },
       { id: 'a3', tipo: 'publicado', contenido: 'Una mañana junto al agua', fecha: dia(1, 16) },
     ],
-    pendientes: [{ id: 'c1', escuelaId: 'ruca-raqui', contenido: 'Aprender a escuchar el humedal' }],
+    comentarios: [
+      {
+        id: 'p1',
+        publicacionId: 'humedal',
+        publicacion: 'Aprender a escuchar el humedal',
+        escuelaId: 'ruca-raqui',
+        cargo: 'Encargada',
+        fecha: hace(120),
+        texto: 'Qué i… el que escribió esto.',
+        estado: 'pendiente',
+      },
+      ...publicados('monte-verde'),
+    ],
     avisos: [
       { id: 'n1', titulo: 'Comentario por revisar', contenido: 'Aprender a escuchar el humedal', fecha: hace(60), leido: false },
       { id: 'n2', titulo: 'Publicación en revisión', contenido: 'Juncos y totoras del humedal', fecha: dia(1, 17, 20), leido: false },
@@ -80,7 +98,7 @@ export const panel: Record<EscuelaId, DatosPanel> = {
       { id: 'a1', tipo: 'comentario', escuelaId: 'monte-verde', contenido: 'Lo que aprendimos contando cisnes', fecha: hace(130) },
       { id: 'a2', tipo: 'hojas', cantidad: 7, contenido: 'Camino a Isla Huapi', fecha: dia(1, 12) },
     ],
-    pendientes: [],
+    comentarios: publicados('ruca-raqui'),
     avisos: [
       { id: 'n1', titulo: 'Monte Verde comentó una publicación', contenido: 'Lo que aprendimos contando cisnes', fecha: hace(130), leido: false },
     ],
