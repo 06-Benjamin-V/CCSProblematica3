@@ -1,9 +1,9 @@
 import type { EscuelaId } from '@/data/publico/modelos';
-import { leerGuardado, guardar } from '@/lib/almacen';
+import { borrarGuardado, leerGuardado, guardar } from '@/lib/almacen';
 import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
 import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
-import { contenidos, cuentas, panel } from './mock';
-import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, Indicadores, MedioEditor, TipoContenido } from './modelos';
+import { contenidos, cuentas, panel, perfiles, videos } from './mock';
+import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, Indicadores, MedioEditor, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
 
 // Datos del panel. Hoy salen de mock.ts y los cambios quedan en este navegador;
 // con Supabase se reemplaza el contenido de estas funciones, no quien las usa.
@@ -211,4 +211,31 @@ export async function subirImagen(_cuenta: Cuenta, archivo: File): Promise<strin
 export async function subirMedio(_cuenta: Cuenta, archivo: File, tipo: 'audio' | 'video'): Promise<MedioEditor> {
   const src = URL.createObjectURL(archivo);
   return { src, nombre: archivo.name.replace(/\.[^.]+$/, ''), duracionSegundos: await duracionDe(src, tipo), transcripcion: '' };
+}
+
+export async function listarVideos(escuelaId: EscuelaId): Promise<readonly VideoPanel[]> {
+  return videos[escuelaId];
+}
+
+const clavePerfil = (escuelaId: EscuelaId, version: 'borrador' | 'publicado') => `trafkintu:panel:perfil:${version}:${escuelaId}`;
+
+export interface EstadoPerfil {
+  readonly perfil: PerfilEscuela;
+  readonly sinPublicar: boolean;
+}
+
+export async function obtenerPerfil(escuelaId: EscuelaId): Promise<EstadoPerfil> {
+  const borrador = leerGuardado<PerfilEscuela>(clavePerfil(escuelaId, 'borrador'));
+  const publicado = leerGuardado<PerfilEscuela>(clavePerfil(escuelaId, 'publicado')) ?? perfiles[escuelaId];
+  return { perfil: borrador ?? publicado, sinPublicar: Boolean(borrador) };
+}
+
+export async function guardarPerfil(cuenta: Cuenta, perfil: PerfilEscuela): Promise<void> {
+  guardar(clavePerfil(cuenta.escuelaId, 'borrador'), perfil);
+}
+
+/** La página pública es estática: los cambios se ven al terminar el siguiente despliegue. */
+export async function publicarPerfil(cuenta: Cuenta, perfil: PerfilEscuela): Promise<void> {
+  guardar(clavePerfil(cuenta.escuelaId, 'publicado'), perfil);
+  borrarGuardado(clavePerfil(cuenta.escuelaId, 'borrador'));
 }

@@ -4,10 +4,9 @@ import { rutas } from '@/lib/rutas';
 import { usePanel } from '../../contexto';
 import { tipos } from '../../etiquetas';
 import { useDatos } from '../../ganchos';
-import { Icono } from '../Icono';
 import { Marco } from '../Marco';
+import { MensajePagina } from '../MensajePagina';
 import { Editor } from './Editor';
-import s from './Editor.module.css';
 
 export function PaginaEditor() {
   return <Marco seccion="contenidos" titulo="Editor" pantallaCompleta><Contenido /></Marco>;
@@ -15,16 +14,9 @@ export function PaginaEditor() {
 
 const esTipo = (valor: string | null): valor is TipoContenido => Boolean(valor && valor in tipos);
 
-function Aviso({ titulo, texto }: { titulo: string; texto: string }) {
-  return (
-    <div class={s.aviso}>
-      <span class={s.circulo}><Icono nombre="editar" medida={24} /></span>
-      <h1>{titulo}</h1>
-      <p>{texto}</p>
-      <a class="boton boton--primary" href={rutas.panel.contenidos}>Volver a contenidos</a>
-    </div>
-  );
-}
+const Aviso = ({ titulo, texto }: { titulo: string; texto: string }) => (
+  <MensajePagina titulo={titulo} texto={texto} volver={{ href: rutas.panel.contenidos, etiqueta: 'Volver a contenidos' }} />
+);
 
 function Contenido() {
   const { cuenta, escritorio } = usePanel();

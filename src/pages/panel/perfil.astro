@@ -1,0 +1,7 @@
+---
+import { PaginaPerfil } from '@/features/panel/components/PaginaPerfil';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Perfil de la escuela | Panel de encargados" indexar={false}>
+  <PaginaPerfil client:only="preact" />
+</Documento>
