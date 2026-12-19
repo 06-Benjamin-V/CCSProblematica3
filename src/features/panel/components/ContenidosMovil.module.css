@@ -1,0 +1,21 @@
+.contenidos { display: flex; flex-direction: column; gap: 16px; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.info { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--radio-s); background: var(--arena-150); color: var(--titulo); }
+.info p { margin: 0; color: var(--texto-suave); font: var(--texto-meta); }
+.info strong { display: block; margin-bottom: 2px; color: var(--texto); font: var(--texto-control); line-height: 1.4; }
+.subir { justify-content: center; width: 100%; min-height: 48px; }
+
+.lista { margin: 0; padding: 0 16px; border: 1px solid var(--linea); border-radius: var(--radio-m); background: #fff; list-style: none; }
+.lista li + li { border-top: 1px solid var(--linea); }
+.fila { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.caja { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radio-s); background: var(--arena-150); color: var(--titulo); }
+.texto { flex: 1; min-width: 0; color: var(--texto-suave); font: var(--texto-meta); }
+.texto strong { display: block; color: var(--texto); font: var(--texto-control); line-height: 1.4; }
+.vacio { margin: 0; padding: 24px; border: 1px dashed var(--piedra-200); border-radius: var(--radio-m); color: var(--texto-suave); font: var(--texto-pequeno); text-align: center; }
+
+.editar { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 16px 0 24px; }
+.circulo { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 4px; border-radius: 50%; background: var(--arena-150); color: var(--titulo); }
+.editar h3 { margin: 0; color: var(--texto); font: var(--texto-tarjeta); }
+.editar p { margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
+.editar .estado { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font: var(--texto-meta); }
