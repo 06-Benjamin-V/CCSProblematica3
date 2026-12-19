@@ -1,10 +1,10 @@
 import fotoEstero from '@/assets/fotos/estero-humedal.webp';
 import fotoLago from '@/assets/fotos/orilla-lago-budi.webp';
 import fotoRuka from '@/assets/fotos/visita-ruka.webp';
-import { albumes, comentarios, especies, poemas, publicaciones } from '@/data/publico/mock';
+import { albumes, comentarios, escuelas, especies, poemas, publicaciones } from '@/data/publico/mock';
 import type { EscuelaId, Foto } from '@/data/publico/modelos';
 import { rutas } from '@/lib/rutas';
-import type { Actividad, Aviso, Borrador, ComentarioPanel, ContenidoPanel, Cuenta, EstadoContenido, Indicadores, TipoContenido } from './modelos';
+import type { Actividad, Aviso, Borrador, ComentarioPanel, ContenidoPanel, Cuenta, EstadoContenido, Indicadores, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
 
 // Datos de ejemplo del panel, hasta conectar Supabase. Las fechas se calculan
 // desde ahora para que «Hace 1 h» o «Ayer» sigan teniendo sentido.
@@ -197,4 +197,40 @@ export const contenidos: Record<EscuelaId, readonly ContenidoPanel[]> = {
     album('escribir-lago', ENCARGADO, mediodia('2026-08-22')),
     album('aves-lago', RESPONSABLE_RR, mediodia('2026-06-12')),
   ],
+};
+
+export const perfiles = Object.fromEntries(escuelas.map(escuela => {
+  const [comuna = '', territorio = ''] = escuela.lugar.split(' · ');
+  const perfil: PerfilEscuela = {
+    titulo: escuela.titulo,
+    comuna,
+    territorio,
+    enlace: '',
+    presentacion: escuela.presentacion,
+    ubicacion: escuela.ubicacion,
+    correo: escuela.correo,
+    emblema: escuela.foto,
+    portada: escuela.portada,
+  };
+  return [escuela.id, perfil];
+})) as Record<EscuelaId, PerfilEscuela>;
+
+const videosDe = (escuelaId: EscuelaId): VideoPanel[] => publicaciones
+  .filter(publicacion => publicacion.escuelaId === escuelaId)
+  .flatMap(publicacion => (publicacion.cuerpo ?? []).flatMap(bloque => (bloque.tipo === 'video'
+    ? [{
+      id: `${publicacion.id}-video`,
+      titulo: bloque.video.titulo,
+      duracionSegundos: bloque.video.duracionSegundos,
+      visibilidad: 'no-listado' as const,
+      estado: 'publicado' as const,
+      portada: bloque.video.portada,
+      subido: mediodia(publicacion.fecha),
+      publicacion: { id: publicacion.id, titulo: publicacion.titulo },
+    }]
+    : [])));
+
+export const videos: Record<EscuelaId, readonly VideoPanel[]> = {
+  'monte-verde': videosDe('monte-verde'),
+  'ruca-raqui': videosDe('ruca-raqui'),
 };

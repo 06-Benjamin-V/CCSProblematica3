@@ -165,3 +165,35 @@ export interface DocumentoEditor {
   /** Último guardado, fecha y hora ISO. */
   readonly guardado: string;
 }
+
+/** Datos del perfil público de la escuela que edita el encargado (RF-13). */
+export interface PerfilEscuela {
+  readonly titulo: string;
+  readonly comuna: string;
+  readonly territorio: string;
+  readonly enlace: string;
+  readonly presentacion: string;
+  readonly ubicacion: string;
+  readonly correo: string;
+  readonly emblema: Foto;
+  readonly portada: Foto;
+  readonly creditoPortada?: CreditoImagen;
+}
+
+export type VisibilidadVideo = 'publico' | 'no-listado';
+
+/** Video del canal de YouTube de la plataforma, subido desde el editor. */
+export interface VideoPanel {
+  readonly id: string;
+  readonly titulo: string;
+  readonly duracionSegundos: number;
+  readonly visibilidad: VisibilidadVideo;
+  readonly estado: EstadoContenido;
+  readonly portada: Foto;
+  /** Fecha y hora ISO. */
+  readonly subido: string;
+  /** Publicación que lo muestra. */
+  readonly publicacion?: { readonly id: string; readonly titulo: string };
+  /** Dirección en YouTube; falta mientras el video no se sube al canal. */
+  readonly youtube?: string;
+}
