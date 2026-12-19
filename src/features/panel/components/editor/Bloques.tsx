@@ -27,8 +27,9 @@ interface Foco {
 
 export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio, alAnunciar }: Props) {
   const [seleccionado, seleccionar] = useState<string | null>(null);
-  const [destino, marcarDestino] = useState<{ id: string; lado: 'antes' | 'despues' } | null>(null);
+  const [destino, marcarDestino] = useState<number | null>(null);
   const arrastrado = useRef<string | null>(null);
+  const desplazar = useRef<((evento: DragEvent) => void) | null>(null);
   const foco = useRef<Foco | null>(null);
   const lista = useRef<HTMLDivElement>(null);
 
@@ -56,8 +57,60 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
     foco.current = { id: bloque.id, selector: enfocar };
   };
 
+  const posicionDestino = (y: number) => {
+    const filas = [...lista.current!.querySelectorAll<HTMLElement>(':scope > [data-bloque]')];
+    const indice = filas.findIndex(fila => {
+      const caja = fila.getBoundingClientRect();
+      return y < caja.top + caja.height / 2;
+    });
+    return indice === -1 ? filas.length : indice;
+  };
+
+  const terminarArrastre = () => {
+    arrastrado.current = null;
+    marcarDestino(null);
+    if (desplazar.current) document.removeEventListener('dragover', desplazar.current);
+    desplazar.current = null;
+  };
+
+  const empezarArrastre = (id: string) => {
+    arrastrado.current = id;
+    const barra = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
+    desplazar.current = evento => {
+      const margen = 96;
+      const arriba = evento.clientY - barra;
+      const abajo = innerHeight - evento.clientY;
+      if (arriba < margen) scrollBy(0, -Math.ceil((margen - arriba) / 4));
+      else if (abajo < margen) scrollBy(0, Math.ceil((margen - abajo) / 4));
+    };
+    document.addEventListener('dragover', desplazar.current);
+  };
+
+  useEffect(() => terminarArrastre, []);
+
   return (
-    <div ref={lista} class={s.bloques}>
+    <div
+      ref={lista}
+      class={s.bloques}
+      onDragOver={evento => {
+        if (!arrastrado.current) return;
+        evento.preventDefault();
+        evento.dataTransfer!.dropEffect = 'move';
+        marcarDestino(posicionDestino(evento.clientY));
+      }}
+      onDragLeave={evento => {
+        if (!lista.current!.contains(evento.relatedTarget as Node | null)) marcarDestino(null);
+      }}
+      onDrop={evento => {
+        if (!arrastrado.current) return;
+        evento.preventDefault();
+        const desde = bloques.findIndex(item => item.id === arrastrado.current);
+        let hasta = posicionDestino(evento.clientY);
+        if (desde < hasta) hasta -= 1;
+        terminarArrastre();
+        moverBloque(desde, hasta);
+      }}
+    >
       {bloques.map((bloque, posicion) => {
         const nombre = nombreBloque(bloque);
         const unico = bloque.tipo === 'galeria' && tipo === 'album';
@@ -109,22 +162,7 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
             key={bloque.id}
             class={s.fila}
             data-bloque={bloque.id}
-            data-destino={destino?.id === bloque.id ? destino.lado : undefined}
-            onDragOver={evento => {
-              if (!evento.dataTransfer?.types.includes(TIPO_ARRASTRE)) return;
-              evento.preventDefault();
-              const caja = evento.currentTarget.getBoundingClientRect();
-              marcarDestino({ id: bloque.id, lado: evento.clientY < caja.top + caja.height / 2 ? 'antes' : 'despues' });
-            }}
-            onDrop={evento => {
-              if (!arrastrado.current || !destino) return;
-              evento.preventDefault();
-              const desde = bloques.findIndex(item => item.id === arrastrado.current);
-              let hasta = posicion + (destino.lado === 'despues' ? 1 : 0);
-              if (desde < hasta) hasta -= 1;
-              moverBloque(desde, hasta);
-              marcarDestino(null);
-            }}
+            data-destino={destino === posicion ? 'antes' : destino === bloques.length && posicion === bloques.length - 1 ? 'despues' : undefined}
           >
             <span
               class={s.manilla}
@@ -132,12 +170,12 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
               aria-hidden="true"
               title="Arrastra para mover"
               onDragStart={evento => {
-                arrastrado.current = bloque.id;
+                empezarArrastre(bloque.id);
                 evento.dataTransfer!.setData(TIPO_ARRASTRE, bloque.id);
                 evento.dataTransfer!.effectAllowed = 'move';
                 evento.dataTransfer!.setDragImage(evento.currentTarget.parentElement!, 16, 16);
               }}
-              onDragEnd={() => { arrastrado.current = null; marcarDestino(null); }}
+              onDragEnd={terminarArrastre}
             >
               <Icono nombre="arrastrar" medida={18} />
             </span>
