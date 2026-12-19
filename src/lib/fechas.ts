@@ -54,8 +54,8 @@ export function horaODia(iso: string) {
   return diasDesde(iso) <= 0 ? hora.format(new Date(iso)) : diaRelativo(iso);
 }
 
-/** Última modificación en una tabla: «Hoy, 10:42», «Ayer, 16:00» o «7 nov 2026». */
 export function fechaEdicion(iso: string) {
+  if (Date.now() - new Date(iso).getTime() < 60_000) return 'Ahora';
   const dias = diasDesde(iso);
   if (dias <= 1) return `${dias <= 0 ? 'Hoy' : 'Ayer'}, ${hora.format(new Date(iso))}`;
   return fechaCorta(iso, { anio: true });
