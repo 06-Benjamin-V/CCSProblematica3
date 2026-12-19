@@ -22,7 +22,6 @@
 .borradorTexto h3 { color: var(--texto); font: var(--texto-control); line-height: 1.4; }
 .borradorTexto p { margin: 4px 0 0; color: var(--texto-suave); font: var(--texto-meta); }
 .borradorTexto .guardado { display: flex; align-items: center; gap: 6px; }
-.estado { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: var(--radio-pildora); background: var(--arena-100); color: var(--texto-suave); font: var(--texto-etiqueta); }
 .borrador :global(.boton) { flex: none; min-height: 40px; }
 
 .actividad { padding: 4px 20px; border-radius: var(--radio-l); background: #fff; box-shadow: var(--elevacion-1); }
