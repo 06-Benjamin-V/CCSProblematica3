@@ -4,6 +4,8 @@ import '@/styles/ventana.css';
 import fotoEscuela from '@/assets/fotos/escuela-monte-verde.webp';
 import Button from '@/components/Button.astro';
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
+import EyeIcon from '@/components/icons/EyeIcon.svg';
+import EyeOffIcon from '@/components/icons/EyeOffIcon.svg';
 import Photo from '@/components/Photo.astro';
 import Documento from '@/layouts/Documento.astro';
 import { rutas } from '@/lib/rutas';
@@ -37,7 +39,13 @@ import { rutas } from '@/lib/rutas';
       </div>
       <div class="campo">
         <label for="contrasena">Contraseña</label>
-        <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" required aria-describedby="contrasena-error" />
+        <div class="contrasena">
+          <input id="contrasena" name="contrasena" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required aria-describedby="contrasena-error" />
+          <button type="button" class="contrasena__ver" aria-label="Mostrar la contraseña" aria-controls="contrasena" data-ver-contrasena>
+            <EyeIcon class="contrasena__mostrar" aria-hidden="true" />
+            <EyeOffIcon class="contrasena__ocultar" aria-hidden="true" />
+          </button>
+        </div>
         <p id="contrasena-error" class="campo__error" hidden></p>
       </div>
 
@@ -69,6 +77,14 @@ import { rutas } from '@/lib/rutas';
 
   if (leerSesion()) location.replace(destinoTrasIngresar());
 
+  const verContrasena = formulario.querySelector<HTMLButtonElement>('[data-ver-contrasena]')!;
+  const mostrarContrasena = (visible: boolean) => {
+    contrasena.type = visible ? 'text' : 'password';
+    verContrasena.setAttribute('aria-label', visible ? 'Ocultar la contraseña' : 'Mostrar la contraseña');
+    verContrasena.toggleAttribute('data-visible', visible);
+  };
+  verContrasena.addEventListener('click', () => mostrarContrasena(contrasena.type === 'password'));
+
   function marcar(campo: HTMLInputElement, mensaje: string) {
     const error = document.getElementById(`${campo.id}-error`)!;
     error.textContent = mensaje;
@@ -96,6 +112,8 @@ import { rutas } from '@/lib/rutas';
     if (!correoValido) return correo.focus();
     if (!contrasenaValida) return contrasena.focus();
 
+    // Oculta de nuevo, para que el navegador la reconozca como contraseña al guardarla.
+    mostrarContrasena(false);
     const boton = formulario.querySelector<HTMLButtonElement>('[type="submit"]')!;
     boton.disabled = true;
     try {
@@ -151,6 +169,13 @@ import { rutas } from '@/lib/rutas';
   .formulario__texto { margin: 0; color: var(--texto-suave); font: var(--texto-cuerpo); }
   .alerta { margin: 0; padding: 12px 16px; border: 1px solid #8a1c12; border-radius: var(--radio-s); background: #fff; color: #8a1c12; font: var(--texto-pequeno); }
   .alerta[hidden] { display: none; }
+  .contrasena { position: relative; }
+  .contrasena input { padding-right: 60px; }
+  .contrasena input::-ms-reveal { display: none; }
+  .contrasena__ver { position: absolute; top: 50%; right: 6px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--texto-suave); cursor: pointer; transform: translateY(-50%); }
+  .contrasena__ver:hover { background: var(--arena-100); color: var(--texto); }
+  .contrasena__ver:not([data-visible]) .contrasena__ocultar,
+  .contrasena__ver[data-visible] .contrasena__mostrar { display: none; }
   .opciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; }
   .mantener { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: var(--texto-pequeno); cursor: pointer; }
   .mantener input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accion); }
