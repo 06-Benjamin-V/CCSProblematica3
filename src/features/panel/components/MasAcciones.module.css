@@ -10,7 +10,8 @@
 .menu a:hover,
 .menu button:hover { background: var(--arena-100); }
 .menu .peligro { color: var(--rojo-800); }
-.separador { height: 1px; background: var(--arena-200); }
+.separado { position: relative; margin-top: 3px; }
+.separado::before { content: ''; position: absolute; top: -3px; left: 0; right: 0; height: 1px; background: var(--arena-200); }
 
 @media (prefers-reduced-motion: reduce) {
   .boton { transition: none; }
