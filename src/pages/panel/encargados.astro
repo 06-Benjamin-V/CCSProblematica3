@@ -1,0 +1,7 @@
+---
+import { PaginaEncargados } from '@/features/panel/components/PaginaEncargados';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Encargados | Panel de encargados" indexar={false}>
+  <PaginaEncargados client:only="preact" />
+</Documento>
