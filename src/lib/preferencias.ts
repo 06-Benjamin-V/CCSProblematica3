@@ -7,6 +7,7 @@ export const TAMANOS_TEXTO = ['100', '125', '150', '175'] as const;
 
 export interface Preferencias {
   texto: (typeof TAMANOS_TEXTO)[number];
+  tema: 'claro' | 'oscuro';
   contraste: 'habitual' | 'alto';
   espaciado: 'habitual' | 'amplio';
   lectura: boolean;
@@ -17,6 +18,7 @@ export interface Preferencias {
 export function preferenciasIniciales(): Preferencias {
   return {
     texto: '100',
+    tema: 'claro',
     contraste: 'habitual',
     espaciado: 'habitual',
     lectura: false,
@@ -39,6 +41,7 @@ export function leerPreferencias(): Preferencias {
 export function aplicarPreferencias(p: Preferencias) {
   const raiz = document.documentElement.dataset;
   raiz.texto = p.texto;
+  raiz.tema = p.tema;
   raiz.contraste = p.contraste;
   raiz.espaciado = p.espaciado;
   raiz.lectura = String(p.lectura);

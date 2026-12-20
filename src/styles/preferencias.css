@@ -23,6 +23,60 @@ html[data-contraste="alto"] {
   --velo-foto: 0.92;
 }
 
+html[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  --marfil-50: #1e1a17;
+  --arena-100: #352e29;
+  --arena-150: #3e3630;
+  --arena-200: #4a4039;
+  --piedra-200: #63574d;
+  --verde-100: #2a3a20;
+  --verde-150: #2f4124;
+  --verde-700: #9bcf7b;
+  --verde-800: #b4dd99;
+  --verde-900: #cbe6b8;
+  --terracota-900: #b9532f;
+  --terracota-950: #a04525;
+  --rojo-200: #5c1f17;
+  --rojo-800: #ffb4a9;
+  --foco: #6cc0f0;
+
+  --texto: #f1eae3;
+  --texto-suave: #c3b6aa;
+  --titulo: #f3b89f;
+  --accion: #3f7f20;
+  --accion-hover: #4a8a2a;
+  --accion-texto: var(--verde-700);
+  --tarjeta: #292420;
+  --realce: #574c43;
+  --borde-campo: #93806f;
+  --inverso: #f1eae3;
+  --sobre-inverso: #2a231f;
+  --halo-foco: #1e1a17;
+  --pista-scroll: #352e29;
+
+  --elevacion-1: 0 0 0 1px #ffffff14, 0 12px 28px -12px #00000080;
+  --elevacion-2: 0 0 0 1px #ffffff1a, 0 24px 56px -16px #000000a6;
+  --elevacion-3: 0 0 0 1px #ffffff1f, 0 32px 80px -24px #000000bf;
+  --elevacion-barra: 0 0 0 1px #ffffff1a, 0 24px 56px -16px #000000a6;
+}
+
+html[data-tema="oscuro"][data-contraste="alto"] {
+  --superficie: #000;
+  --tarjeta: #000;
+  --arena-100: #1a1614;
+  --texto: #fff;
+  --texto-suave: #f1eae3;
+  --titulo: #ffd3c2;
+  --linea: #e0d0c1;
+  --piedra-200: #e0d0c1;
+  --borde-campo: #e0d0c1;
+  --accion-texto: #cbe6b8;
+  --inverso: #fff;
+  --sobre-inverso: #000;
+}
+
 /* Valores de WCAG 1.4.12: deben ganar sobre los estilos de cada componente. */
 html[data-espaciado="amplio"] :is(p, li, dd, label, a, h1, h2, h3, span) {
   line-height: 1.9 !important;

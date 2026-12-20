@@ -35,6 +35,7 @@ const {
 				const p = JSON.parse(localStorage.getItem('trafkintu:preferencias') || '{}');
 				const raiz = document.documentElement.dataset;
 				if (p.texto) raiz.texto = p.texto;
+				if (p.tema) raiz.tema = p.tema;
 				if (p.contraste) raiz.contraste = p.contraste;
 				if (p.espaciado) raiz.espaciado = p.espaciado;
 				if (p.lectura) raiz.lectura = 'true';
