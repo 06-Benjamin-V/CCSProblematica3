@@ -1,12 +1,31 @@
 import type { EscuelaId, Foto } from '@/data/publico/modelos';
 
-/** Cuenta de un encargado. En la base corresponde a `usuario`, enlazado a Supabase Auth. */
+export type Cargo = 'Encargada' | 'Encargado';
+
+/** Cuenta del panel. En la base corresponde a `usuario`, enlazado a Supabase Auth. */
 export interface Cuenta {
   readonly correo: string;
   /** Nombre visible, por ejemplo «Encargada de contenidos». */
   readonly nombre: string;
-  readonly cargo: 'Encargada' | 'Encargado';
+  readonly cargo: Cargo | 'Administración';
+  /** El administrador trabaja con cualquier escuela y crea las cuentas de los encargados. */
+  readonly rol: 'encargado' | 'administrador';
+  /** Escuela a la que pertenece; para el administrador, la que está viendo. */
   readonly escuelaId: EscuelaId;
+}
+
+/** Cuenta de un encargado, como la ve el administrador. */
+export interface CuentaEncargado extends Cuenta {
+  /** Desactivada, no puede ingresar; lo que publicó se conserva. */
+  readonly activa: boolean;
+}
+
+export interface NuevoEncargado {
+  readonly nombre: string;
+  readonly correo: string;
+  readonly cargo: Cargo;
+  readonly escuelaId: EscuelaId;
+  readonly contrasena: string;
 }
 
 export type TipoContenido = 'publicacion' | 'album' | 'poema' | 'ficha';

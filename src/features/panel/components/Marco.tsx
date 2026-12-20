@@ -1,10 +1,12 @@
-import type { ComponentChildren } from 'preact';
+import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { guardarAjustes, listarAvisos, listarPendientes, marcarAvisosLeidos, obtenerAjustes } from '@/data/panel/consultas';
 import type { Ajustes, Cuenta } from '@/data/panel/modelos';
+import type { EscuelaId } from '@/data/publico/modelos';
 import { rutas } from '@/lib/rutas';
-import { leerSesion } from '@/lib/sesion';
+import { leerSesion, verEscuela } from '@/lib/sesion';
 import { ContextoPanel, type Panel } from '../contexto';
+import { escuelas } from '../etiquetas';
 import { useConexion, useDatos, useEscritorio, useSesionVencida } from '../ganchos';
 import { AjustesCuenta } from './AjustesCuenta';
 import { AvisoBreve, type Aviso } from './AvisoBreve';
@@ -28,14 +30,14 @@ interface Props {
 
 /** Estructura común del panel: exige una sesión y pone menú, ventanas y datos compartidos. */
 export function Marco(props: Props) {
-  const [cuenta] = useState(leerSesion);
+  const [cuenta, cambiar] = useState(leerSesion);
   useEffect(() => {
     if (!cuenta) location.replace(rutas.accesoDesde(location.pathname + location.search));
   }, []);
-  return cuenta ? <MarcoConSesion {...props} cuenta={cuenta} /> : null;
+  return cuenta ? <MarcoConSesion {...props} cuenta={cuenta} alVerEscuela={id => cambiar(verEscuela(cuenta, id))} /> : null;
 }
 
-function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, children, cuenta }: Props & { cuenta: Cuenta }) {
+function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, children, cuenta, alVerEscuela }: Props & { cuenta: Cuenta; alVerEscuela: (id: EscuelaId) => void }) {
   const escritorio = useEscritorio();
   const [ventana, abrir] = useState<Parameters<Panel['abrir']>[0] | null>(null);
   const [mensaje, avisar] = useState('');
@@ -74,6 +76,10 @@ function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, chil
     escritorio,
     ...datos,
     abrir,
+    verEscuela(id) {
+      alVerEscuela(id);
+      avisar(`Estás viendo ${escuelas[id].nombre}`);
+    },
     async actualizarPendientes() {
       const pendientes = await listarPendientes(cuenta.escuelaId);
       cambiar(actual => actual && { ...actual, pendientes });
@@ -91,7 +97,10 @@ function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, chil
     <ContextoPanel.Provider value={panel}>
       <div class={escritorio ? (pantallaCompleta ? s.completa : s.escritorio) : s.movil}>
         {escritorio ? !pantallaCompleta && <MenuLateral seccion={seccion} /> : <BarraMovil seccion={seccion} titulo={titulo} />}
-        <main id="contenido" class={s.contenido} tabIndex={-1}>{children}</main>
+        <main id="contenido" class={s.contenido} tabIndex={-1}>
+          {/* Al cambiar de escuela, la página empieza de nuevo: sin filtros ni ventanas de la anterior. */}
+          <Fragment key={cuenta.escuelaId}>{children}</Fragment>
+        </main>
         {!escritorio && (
           <footer class={s.pie}>
             <p class={s.pieTitulo}>Trafkintu Kimün · Panel de encargados</p>

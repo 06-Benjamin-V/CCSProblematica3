@@ -3,7 +3,7 @@ import { borrarGuardado, leerGuardado, guardar } from '@/lib/almacen';
 import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
 import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
 import { contenidos, cuentas, panel, perfiles, videos } from './mock';
-import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, DocumentoEditor, EnvioFotos, Indicadores, MedioEditor, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
+import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, CuentaEncargado, DocumentoEditor, EnvioFotos, Indicadores, MedioEditor, NuevoEncargado, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
 
 // Datos del panel. Hoy salen de mock.ts y los cambios quedan en este navegador;
 // con Supabase se reemplaza el contenido de estas funciones, no quien las usa.
@@ -14,7 +14,42 @@ import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPe
  */
 export async function ingresar(correo: string, contrasena: string): Promise<Cuenta | undefined> {
   const buscado = correo.trim().toLowerCase();
-  return contrasena ? cuentas.find(cuenta => cuenta.correo === buscado) : undefined;
+  if (!contrasena) return undefined;
+  const encargado = leerEncargados().find(cuenta => cuenta.correo === buscado);
+  if (encargado) {
+    const { activa, ...cuenta } = encargado;
+    return activa ? cuenta : undefined;
+  }
+  return cuentas.find(cuenta => cuenta.correo === buscado);
+}
+
+const CLAVE_ENCARGADOS = 'trafkintu:panel:encargados';
+const leerEncargados = () => leerGuardado<CuentaEncargado[]>(CLAVE_ENCARGADOS)
+  ?? cuentas.filter(cuenta => cuenta.rol === 'encargado').map(cuenta => ({ ...cuenta, activa: true }));
+
+function exigirAdministrador(cuenta: Cuenta) {
+  if (cuenta.rol !== 'administrador') throw new Error('Solo para administradores');
+}
+
+/** De todas las escuelas. */
+export async function listarEncargados(cuenta: Cuenta): Promise<readonly CuentaEncargado[]> {
+  exigirAdministrador(cuenta);
+  return leerEncargados();
+}
+
+/** Devuelve `false` si el correo ya tiene una cuenta. La contraseña no se guarda: la recibirá Supabase Auth. */
+export async function crearEncargado(cuenta: Cuenta, { contrasena: _, ...nuevo }: NuevoEncargado): Promise<boolean> {
+  exigirAdministrador(cuenta);
+  const correo = nuevo.correo.trim().toLowerCase();
+  const actuales = leerEncargados();
+  if ([...cuentas, ...actuales].some(otra => otra.correo === correo)) return false;
+  guardar(CLAVE_ENCARGADOS, [...actuales, { ...nuevo, correo, rol: 'encargado', activa: true }]);
+  return true;
+}
+
+export async function cambiarAcceso(cuenta: Cuenta, correo: string, activa: boolean): Promise<void> {
+  exigirAdministrador(cuenta);
+  guardar(CLAVE_ENCARGADOS, leerEncargados().map(encargado => (encargado.correo === correo ? { ...encargado, activa } : encargado)));
 }
 
 export interface Resumen {
@@ -70,16 +105,16 @@ export async function responderComentario(cuenta: Cuenta, comentario: Comentario
   cambiarComentarios(cuenta.escuelaId, lista => [respuesta, ...lista]);
 }
 
-const claveLeidos = (correo: string) => `trafkintu:panel:avisos-leidos:${correo}`;
+const claveLeidos = ({ correo, escuelaId }: Cuenta) => `trafkintu:panel:avisos-leidos:${correo}:${escuelaId}`;
 
 /** Del más reciente al más antiguo. */
 export async function listarAvisos(cuenta: Cuenta): Promise<readonly Aviso[]> {
-  const leidos = new Set(leerGuardado<string[]>(claveLeidos(cuenta.correo)) ?? []);
+  const leidos = new Set(leerGuardado<string[]>(claveLeidos(cuenta)) ?? []);
   return panel[cuenta.escuelaId].avisos.map(aviso => (leidos.has(aviso.id) ? { ...aviso, leido: true } : aviso));
 }
 
 export async function marcarAvisosLeidos(cuenta: Cuenta): Promise<void> {
-  guardar(claveLeidos(cuenta.correo), panel[cuenta.escuelaId].avisos.map(aviso => aviso.id));
+  guardar(claveLeidos(cuenta), panel[cuenta.escuelaId].avisos.map(aviso => aviso.id));
 }
 
 const claveAjustes = (correo: string) => `trafkintu:panel:ajustes:${correo}`;
@@ -105,10 +140,10 @@ interface CambiosContenidos {
   readonly copias: readonly ContenidoPanel[];
 }
 
-const claveContenidos = (correo: string) => `trafkintu:panel:contenidos:${correo}`;
+const claveContenidos = (escuelaId: EscuelaId) => `trafkintu:panel:contenidos:${escuelaId}`;
 const sinCambios: CambiosContenidos = { retirados: {}, eliminados: [], copias: [] };
-const leerCambios = (cuenta: Cuenta) => ({ ...sinCambios, ...leerGuardado<Partial<CambiosContenidos>>(claveContenidos(cuenta.correo)) });
-const guardarCambios = (cuenta: Cuenta, cambios: CambiosContenidos) => guardar(claveContenidos(cuenta.correo), cambios);
+const leerCambios = (cuenta: Cuenta) => ({ ...sinCambios, ...leerGuardado<Partial<CambiosContenidos>>(claveContenidos(cuenta.escuelaId)) });
+const guardarCambios = (cuenta: Cuenta, cambios: CambiosContenidos) => guardar(claveContenidos(cuenta.escuelaId), cambios);
 
 /** Todos los contenidos de la escuela, del más reciente al más antiguo. */
 export async function listarContenidos(cuenta: Cuenta): Promise<readonly ContenidoPanel[]> {
@@ -161,8 +196,8 @@ export async function duplicarContenido(cuenta: Cuenta, original: ContenidoPanel
   return copia;
 }
 
-const claveDocumentos = (correo: string) => `trafkintu:panel:documentos:${correo}`;
-const leerDocumentos = (cuenta: Cuenta) => leerGuardado<Record<string, DocumentoEditor>>(claveDocumentos(cuenta.correo)) ?? {};
+const claveDocumentos = (escuelaId: EscuelaId) => `trafkintu:panel:documentos:${escuelaId}`;
+const leerDocumentos = (cuenta: Cuenta) => leerGuardado<Record<string, DocumentoEditor>>(claveDocumentos(cuenta.escuelaId)) ?? {};
 
 function filaDe(cuenta: Cuenta, documento: DocumentoEditor, anterior?: ContenidoPanel): ContenidoPanel {
   const primera = documento.bloques.flatMap(bloque =>
@@ -193,7 +228,7 @@ export async function abrirDocumento(cuenta: Cuenta, tipo: TipoContenido, id?: s
 export async function guardarDocumento(cuenta: Cuenta, documento: DocumentoEditor): Promise<string> {
   const guardado = new Date().toISOString();
   const documentos = { ...leerDocumentos(cuenta), [documento.id]: { ...documento, guardado } };
-  localStorage.setItem(claveDocumentos(cuenta.correo), JSON.stringify(documentos));
+  localStorage.setItem(claveDocumentos(cuenta.escuelaId), JSON.stringify(documentos));
   return guardado;
 }
 
@@ -252,7 +287,7 @@ export async function listarAlbumes(cuenta: Cuenta): Promise<readonly ContenidoP
 /** Hasta conectar Supabase Storage solo queda el registro: las fotos no caben en el navegador. */
 export async function enviarFotos(cuenta: Cuenta, { albumId, fotos, credito }: EnvioFotos): Promise<void> {
   exigirConexion();
-  const clave = `trafkintu:panel:fotos-enviadas:${cuenta.correo}`;
+  const clave = `trafkintu:panel:fotos-enviadas:${cuenta.escuelaId}`;
   const envio = { albumId, credito, descripciones: fotos.map(foto => foto.alt.trim()), fecha: new Date().toISOString() };
   guardar(clave, [...leerGuardado<unknown[]>(clave) ?? [], envio]);
 }

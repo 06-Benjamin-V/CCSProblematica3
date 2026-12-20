@@ -4,10 +4,11 @@ import { rutas } from '@/lib/rutas';
 import { cerrarSesion } from '@/lib/sesion';
 import { usePanel } from '../contexto';
 import { escuelas, iniciales } from '../etiquetas';
+import { ElegirEscuela } from './ElegirEscuela';
 import { Icono, type NombreIcono } from './Icono';
 import s from './MenuLateral.module.css';
 
-export type SeccionPanel = 'resumen' | 'contenidos' | 'comentarios' | 'videos' | 'perfil' | 'avisos' | 'fotos' | 'editor';
+export type SeccionPanel = 'resumen' | 'contenidos' | 'comentarios' | 'videos' | 'perfil' | 'avisos' | 'fotos' | 'editor' | 'encargados';
 
 const CLAVE = 'trafkintu:panel:menu-contraido';
 
@@ -18,11 +19,13 @@ const enlaces: { id: SeccionPanel; etiqueta: string; icono: NombreIcono; href: s
   { id: 'videos', etiqueta: 'Canal de YouTube', icono: 'video', href: rutas.panel.videos },
   { id: 'perfil', etiqueta: 'Perfil de la escuela', icono: 'editar', href: rutas.panel.perfil },
 ];
+const enlaceEncargados = { id: 'encargados', etiqueta: 'Encargados', icono: 'usuario', href: rutas.panel.encargados } as const;
 
 /** Menú del panel en computador. Contraído muestra solo los iconos y recuerda su estado. */
 export function MenuLateral({ seccion }: { seccion: SeccionPanel }) {
   const { cuenta, ajustes, pendientes, abrir } = usePanel();
   const [contraido, cambiar] = useState(() => leerGuardado<boolean>(CLAVE) === true);
+  const administrador = cuenta.rol === 'administrador';
   const textoAlternar = contraido ? 'Expandir el menú' : 'Contraer el menú';
 
   const alternar = () => {
@@ -40,7 +43,7 @@ export function MenuLateral({ seccion }: { seccion: SeccionPanel }) {
           <Icono nombre="panel" />
         </button>
       </div>
-      {!contraido && <p class={s.escuela}>{escuelas[cuenta.escuelaId].nombre}</p>}
+      {!contraido && (administrador ? <ElegirEscuela /> : <p class={s.escuela}>{escuelas[cuenta.escuelaId].nombre}</p>)}
 
       <button type="button" class={`boton boton--primary ${s.crear}`} aria-haspopup="dialog" title={ayuda('Crear contenido')} onClick={() => abrir('crear')}>
         <Icono nombre="mas" /><span class={s.texto}>Crear contenido</span>
@@ -48,7 +51,7 @@ export function MenuLateral({ seccion }: { seccion: SeccionPanel }) {
 
       <nav aria-label="Secciones del panel">
         <ul>
-          {enlaces.map(({ id, etiqueta, icono, href }) => (
+          {(administrador ? [...enlaces, enlaceEncargados] : enlaces).map(({ id, etiqueta, icono, href }) => (
             <li key={id}>
               <a class={s.enlace} href={href} aria-current={id === seccion ? 'page' : undefined} title={ayuda(etiqueta)}>
                 <Icono nombre={icono} />

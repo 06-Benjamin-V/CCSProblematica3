@@ -32,7 +32,7 @@
 .escuela::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .menu .crear { flex: none; min-height: 40px; }
 
-.menu ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.menu nav ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .enlace {
   display: flex;
   align-items: center;

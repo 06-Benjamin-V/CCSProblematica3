@@ -19,8 +19,9 @@ const dia = (dias: number, hora: number, minuto = 0) => {
 };
 
 export const cuentas: readonly Cuenta[] = [
-  { correo: 'encargada@monteverde.cl', nombre: 'Encargada de contenidos', cargo: 'Encargada', escuelaId: 'monte-verde' },
-  { correo: 'encargado@rucaraqui.cl', nombre: 'Encargado de contenidos', cargo: 'Encargado', escuelaId: 'ruca-raqui' },
+  { correo: 'encargada@monteverde.cl', nombre: 'Encargada de contenidos', cargo: 'Encargada', rol: 'encargado', escuelaId: 'monte-verde' },
+  { correo: 'encargado@rucaraqui.cl', nombre: 'Encargado de contenidos', cargo: 'Encargado', rol: 'encargado', escuelaId: 'ruca-raqui' },
+  { correo: 'admin@trafkintu.cl', nombre: 'Administración', cargo: 'Administración', rol: 'administrador', escuelaId: 'monte-verde' },
 ];
 
 interface DatosPanel {

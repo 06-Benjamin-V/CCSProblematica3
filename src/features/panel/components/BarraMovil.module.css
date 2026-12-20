@@ -8,11 +8,12 @@ header.barra { position: sticky; z-index: 5; top: 0; }
 .menu { width: 100%; max-width: none; height: 100dvh; max-height: none; padding: 0; border: 0; background: var(--superficie); color: var(--texto); }
 html:has(.menu[open]) { overflow: hidden; }
 .contenido { padding: 12px 16px 96px; }
-.contenido ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.escuela { margin-bottom: 12px; }
+.contenido > ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .enlace { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 54px; padding: 12px; border-radius: var(--radio-s); color: var(--texto); font: var(--texto-tarjeta); text-decoration: none; }
 .enlace[aria-current] { background: var(--arena-150); color: var(--titulo); }
 .cantidad { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 7px; border-radius: var(--radio-pildora); background: var(--terracota-900); color: #fff; font: var(--texto-etiqueta); }
-.contenido .secundario { gap: 0; margin-top: 4px; padding-top: 2px; border-top: 1px solid var(--linea); }
+.contenido > .secundario { gap: 0; margin-top: 4px; padding-top: 2px; border-top: 1px solid var(--linea); }
 .secundario a,
 .secundario button { display: flex; align-items: center; width: 100%; min-height: 46px; padding: 8px 12px; border: 0; background: none; color: var(--texto); font: var(--texto-control); text-align: left; text-decoration: none; cursor: pointer; }
 .secundario .salir { color: var(--titulo); }

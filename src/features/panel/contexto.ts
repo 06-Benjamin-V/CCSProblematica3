@@ -1,6 +1,7 @@
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
 import type { Ajustes, Aviso, ComentarioPendiente, Cuenta } from '@/data/panel/modelos';
+import type { EscuelaId } from '@/data/publico/modelos';
 
 /** Lo que comparten todas las páginas del panel. */
 export interface Panel {
@@ -11,6 +12,8 @@ export interface Panel {
   readonly escritorio: boolean;
   marcarLeidos(): void;
   actualizarPendientes(): Promise<void>;
+  /** Solo para el administrador. */
+  verEscuela(escuelaId: EscuelaId): void;
   abrir(ventana: 'crear' | 'ajustes' | 'computador'): void;
 }
 
