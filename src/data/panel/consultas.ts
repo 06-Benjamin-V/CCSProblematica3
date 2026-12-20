@@ -197,8 +197,13 @@ export async function guardarDocumento(cuenta: Cuenta, documento: DocumentoEdito
   return guardado;
 }
 
+function exigirConexion() {
+  if (!navigator.onLine) throw new Error('Sin conexión');
+}
+
 /** La persona responsable lo revisa antes de que aparezca en el sitio. */
 export async function enviarARevision(cuenta: Cuenta, documento: DocumentoEditor): Promise<void> {
+  exigirConexion();
   await guardarDocumento(cuenta, { ...documento, estado: 'revision' });
 }
 
@@ -246,6 +251,7 @@ export async function listarAlbumes(cuenta: Cuenta): Promise<readonly ContenidoP
 
 /** Hasta conectar Supabase Storage solo queda el registro: las fotos no caben en el navegador. */
 export async function enviarFotos(cuenta: Cuenta, { albumId, fotos, credito }: EnvioFotos): Promise<void> {
+  exigirConexion();
   const clave = `trafkintu:panel:fotos-enviadas:${cuenta.correo}`;
   const envio = { albumId, credito, descripciones: fotos.map(foto => foto.alt.trim()), fecha: new Date().toISOString() };
   guardar(clave, [...leerGuardado<unknown[]>(clave) ?? [], envio]);

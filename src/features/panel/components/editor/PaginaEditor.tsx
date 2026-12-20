@@ -9,7 +9,7 @@ import { MensajePagina } from '../MensajePagina';
 import { Editor } from './Editor';
 
 export function PaginaEditor() {
-  return <Marco seccion="contenidos" titulo="Editor" pantallaCompleta><Contenido /></Marco>;
+  return <Marco seccion="contenidos" titulo="Editor" pantallaCompleta avisaConexion><Contenido /></Marco>;
 }
 
 const esTipo = (valor: string | null): valor is TipoContenido => Boolean(valor && valor in tipos);

@@ -25,6 +25,7 @@ import panel from '@/components/icons/PanelIcon.svg?raw';
 import pausa from '@/components/icons/PauseIcon.svg?raw';
 import reloj from '@/components/icons/ClockIcon.svg?raw';
 import reproducir from '@/components/icons/PlayIcon.svg?raw';
+import sinConexion from '@/components/icons/OfflineIcon.svg?raw';
 import siguiente from '@/components/icons/ChevronIcon.svg?raw';
 import texto from '@/components/icons/TextSizeIcon.svg?raw';
 import transcripcion from '@/components/icons/TranscriptIcon.svg?raw';
@@ -37,7 +38,7 @@ import s from './Icono.module.css';
 // Astro, así que se insertan como texto; son archivos del propio proyecto.
 const iconos = {
   abrir, ajustes, alerta, arrastrar, audio, buscar, campana, cerrar, comentario, documento, duplicar, editar, eliminar,
-  flecha, hoja, imagen, info, inicio, libro, listo, mas, masAcciones, menu, panel, pausa, reloj, reproducir, siguiente,
+  flecha, hoja, imagen, info, inicio, libro, listo, mas, masAcciones, menu, panel, pausa, reloj, reproducir, siguiente, sinConexion,
   texto, transcripcion, ubicacion, ver, video,
 };
 

@@ -1,3 +1,4 @@
+import { sesionVencida, vencerSesion } from '@/lib/sesion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 /** Carga datos al montar; `undefined` mientras llegan y `error` si la carga falla. */
@@ -30,6 +31,44 @@ export function useEscritorio() {
     return () => { preferencias.disconnect(); removeEventListener('resize', medir); };
   }, []);
   return escritorio;
+}
+
+export function useConexion() {
+  const [conectado, cambiar] = useState(navigator.onLine);
+  useEffect(() => {
+    const medir = () => cambiar(navigator.onLine);
+    addEventListener('online', medir);
+    addEventListener('offline', medir);
+    return () => { removeEventListener('online', medir); removeEventListener('offline', medir); };
+  }, []);
+  return conectado;
+}
+
+/** `true` cuando la sesión se cerró por falta de actividad. */
+export function useSesionVencida() {
+  const [vencida, cambiar] = useState(false);
+  useEffect(() => {
+    if (vencida) return;
+    let ultima = Date.now();
+    // Se compara la hora porque, con el equipo suspendido, los temporizadores no corren.
+    const revisar = () => {
+      if (!sesionVencida(ultima)) return false;
+      vencerSesion();
+      cambiar(true);
+      return true;
+    };
+    const actividad = () => { if (!revisar()) ultima = Date.now(); };
+    const eventos = ['pointerdown', 'pointermove', 'keydown', 'scroll'] as const;
+    const intervalo = setInterval(revisar, 30_000);
+    document.addEventListener('visibilitychange', revisar);
+    for (const evento of eventos) addEventListener(evento, actividad, { passive: true, capture: true });
+    return () => {
+      clearInterval(intervalo);
+      document.removeEventListener('visibilitychange', revisar);
+      for (const evento of eventos) removeEventListener(evento, actividad, { capture: true });
+    };
+  }, [vencida]);
+  return vencida;
 }
 
 export function useDesplegable() {

@@ -17,6 +17,14 @@ export function leerSesion(): Cuenta | undefined {
   return cuenta?.correo && cuenta.escuelaId ? cuenta : undefined;
 }
 
+const INACTIVIDAD = 60 * 60_000;
+
+/** Tras una hora sin actividad, salvo que se haya elegido mantener la sesión en el equipo. */
+export const sesionVencida = (ultimaActividad: number) =>
+  Date.now() - ultimaActividad >= INACTIVIDAD && leerGuardado(CLAVE) === undefined;
+
+export const vencerSesion = () => borrarGuardado(CLAVE);
+
 export function cerrarSesion() {
   borrarGuardado(CLAVE);
   location.assign(rutas.acceso);

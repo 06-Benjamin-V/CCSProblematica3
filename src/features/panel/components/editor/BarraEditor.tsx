@@ -5,6 +5,7 @@ import { haceCuanto } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
 import { usePanel } from '../../contexto';
 import { tipos } from '../../etiquetas';
+import { useConexion } from '../../ganchos';
 import { Estado } from '../Estado';
 import { Icono } from '../Icono';
 import { Segmentos } from './Segmentos';
@@ -32,9 +33,10 @@ function useMinuto() {
 export function BarraEditor({ documento, guardado, modo, alCambiarModo, alPublicar }: Props) {
   const { cuenta } = usePanel();
   useMinuto();
+  const conectado = useConexion();
   const escuela = escuelas.find(item => item.id === cuenta.escuelaId)?.titulo;
   const mensaje = {
-    guardado: `Guardado en el servidor · ${haceCuanto(guardado.fecha).toLowerCase()}`,
+    guardado: `Guardado en ${conectado ? 'el servidor' : 'este equipo'} · ${haceCuanto(guardado.fecha).toLowerCase()}`,
     guardando: 'Guardando…',
     error: 'No se pudo guardar. Revisa el espacio del navegador.',
   }[guardado.tipo];

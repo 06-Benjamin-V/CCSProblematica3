@@ -6,6 +6,7 @@ import s from './AvisoBreve.module.css';
 export interface Aviso {
   readonly titulo: string;
   readonly detalle: string;
+  readonly sinConexion?: boolean;
 }
 
 const claveAviso = 'trafkintu:panel:aviso';
@@ -28,8 +29,8 @@ export function AvisoBreve({ aviso, alTerminar }: { aviso: Aviso | null; alTermi
   return (
     <div class={s.region} role="status">
       {aviso && (
-        <div class={s.aviso}>
-          <Icono nombre="listo" medida={24} />
+        <div class={`${s.aviso} ${aviso.sinConexion ? s.oscuro : ''}`}>
+          <Icono nombre={aviso.sinConexion ? 'sinConexion' : 'listo'} medida={24} />
           <p><strong>{aviso.titulo}</strong>{aviso.detalle}</p>
         </div>
       )}
