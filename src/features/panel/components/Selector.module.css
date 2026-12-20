@@ -1,0 +1,16 @@
+.selector { position: relative; flex: none; }
+.boton { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 14px 0 18px; border: 1px solid var(--piedra-200); border-radius: var(--radio-pildora); background: #fff; color: var(--texto); font: var(--texto-control); white-space: nowrap; cursor: pointer; }
+.boton:hover,
+.boton[aria-expanded="true"] { background: var(--arena-100); }
+.boton > span { rotate: 90deg; transition: rotate 160ms ease; }
+.boton[aria-expanded="true"] > span { rotate: -90deg; }
+
+.opciones { margin: 0; padding: 0; list-style: none; }
+.opciones:not([hidden]) { position: absolute; z-index: 5; top: calc(100% + 8px); right: 0; display: flex; flex-direction: column; gap: 2px; min-width: 100%; padding: 6px; border: 1px solid var(--arena-200); border-radius: 20px; background: #fff; box-shadow: var(--elevacion-2); }
+.opciones button { display: block; width: 100%; padding: 10px 14px; border: 0; border-radius: var(--radio-s); background: transparent; color: var(--texto); font: var(--texto-pequeno); text-align: left; white-space: nowrap; cursor: pointer; }
+.opciones button:hover { background: var(--arena-100); }
+.opciones [aria-pressed="true"] { background: var(--arena-100); color: var(--titulo); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boton > span { transition: none; }
+}

@@ -1,0 +1,9 @@
+.filtros { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.filtros::-webkit-scrollbar { display: none; }
+.filtro { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 40px; padding: 0 18px; border: 1px solid var(--piedra-200); border-radius: var(--radio-pildora); background: #fff; color: var(--texto); font: var(--texto-control); white-space: nowrap; cursor: pointer; transition: background-color 160ms ease; }
+.filtro:hover { background: var(--arena-100); }
+.filtro[aria-pressed="true"] { border-color: var(--tinta-900); background: var(--tinta-900); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .filtro { transition: none; }
+}

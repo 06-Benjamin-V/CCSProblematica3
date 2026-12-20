@@ -1,0 +1,7 @@
+.region { position: fixed; z-index: 20; bottom: 32px; left: 50%; width: min(600px, 100vw - 48px); transform: translateX(-50%); pointer-events: none; }
+.aviso { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-radius: var(--radio-s); background: var(--verde-100); color: var(--texto); box-shadow: var(--elevacion-1); pointer-events: auto; }
+.aviso > span { color: var(--verde-700); }
+.oscuro { background: var(--tinta-900); color: #fff; }
+.oscuro > span { color: inherit; }
+.aviso p { margin: 0; font: var(--texto-pequeno); }
+.aviso strong { display: block; margin-bottom: 2px; font: var(--texto-control); }

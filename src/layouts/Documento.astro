@@ -1,0 +1,56 @@
+---
+import '@/styles/global.css';
+import ReadingPreferences from '@/components/layout/ReadingPreferences.astro';
+import Scrollbar from '@/components/layout/Scrollbar.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Con false, pide a los buscadores que no muestren la página. */
+  indexar?: boolean;
+}
+
+// Documento común del sitio público (Layout) y del panel: metadatos, estilos
+// globales, enlace para saltar al contenido y preferencias de lectura.
+const {
+  title = 'Trafkintu Kimün',
+  description = 'Intercambio recíproco de saberes entre comunidades escolares.',
+  indexar = true,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/webp" href="/media/icon/LogoBandurria-ajustado.webp" />
+		<meta name="description" content={description} />
+		{!indexar && <meta name="robots" content="noindex" />}
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<script is:inline>
+			// Aplica las preferencias de lectura antes de pintar, para evitar un salto visual.
+			try {
+				const p = JSON.parse(localStorage.getItem('trafkintu:preferencias') || '{}');
+				const raiz = document.documentElement.dataset;
+				if (p.texto) raiz.texto = p.texto;
+				if (p.contraste) raiz.contraste = p.contraste;
+				if (p.espaciado) raiz.espaciado = p.espaciado;
+				if (p.lectura) raiz.lectura = 'true';
+				if (p.reducirMovimiento) raiz.movimiento = 'reducido';
+			} catch {}
+		</script>
+	</head>
+	<body>
+		<Scrollbar viewport />
+		<a class="skip-link" href="#contenido">Saltar al contenido</a>
+		<slot />
+		<ReadingPreferences />
+	</body>
+</html>
+
+<script>
+	// Solo en el sitio publicado: en desarrollo, guardar páginas estorba.
+	if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>

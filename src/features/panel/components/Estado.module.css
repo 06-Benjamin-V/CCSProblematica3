@@ -1,0 +1,4 @@
+.estado { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: var(--radio-pildora); background: var(--arena-100); color: var(--texto-suave); font: var(--texto-etiqueta); white-space: nowrap; }
+.estado[data-estado="publicado"] { background: var(--verde-150); color: var(--verde-900); }
+.estado[data-estado="revision"] { background: var(--ambar-300); color: var(--texto); }
+.estado[data-estado="retirado"] { background: var(--rojo-200); color: var(--rojo-800); }

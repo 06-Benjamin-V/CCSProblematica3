@@ -3,6 +3,7 @@ import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import LockIcon from '@/components/icons/LockIcon.svg';
 import type { Comentario, Escuela } from '@/data/publico/modelos';
 import { fechaCorta } from '@/lib/fechas';
+import { rutas } from '@/lib/rutas';
 
 interface Props {
   comentarios: readonly Comentario[];
@@ -67,18 +68,13 @@ const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(coment
   <p class="participar">
     <LockIcon class="participar__candado" aria-hidden="true" />
     <span>¿Eres encargado de una escuela?</span>
-    <!-- Abre el mismo aviso que «Acceso para encargados» del pie de página. -->
-    <button type="button" class="boton boton--ghost" aria-haspopup="dialog" aria-controls="acceso-encargados" data-ingresar>
+    <a class="boton boton--ghost" href={rutas.acceso}>
       Ingresar para comentar <ArrowIcon aria-hidden="true" />
-    </button>
+    </a>
   </p>
 </section>
 
 <script>
-  document.querySelector('[data-ingresar]')?.addEventListener('click', () =>
-    document.querySelector<HTMLDialogElement>('#acceso-encargados')?.showModal(),
-  );
-
   // Fechas relativas («Hace 2 días») calculadas al abrir la página, porque el
   // sitio se genera de antemano. Sin JavaScript queda la fecha corta.
   const relativa = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });

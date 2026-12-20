@@ -1,0 +1,22 @@
+.panel {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 12px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 404px;
+  max-height: calc(100dvh - 128px);
+  overflow-y: auto;
+  padding: 16px 24px;
+  border: 1px solid var(--linea);
+  border-radius: var(--radio-l);
+  background: #fff;
+  box-shadow: var(--elevacion-2);
+}
+.panel:focus { outline: none; box-shadow: var(--elevacion-2); }
+.encabezado { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.encabezado h2 { color: var(--texto); font: var(--texto-h3); letter-spacing: -0.01em; }
+.vacio { margin: 8px 0 16px; color: var(--texto-suave); font: var(--texto-pequeno); }
+.marcar { align-self: flex-end; }
