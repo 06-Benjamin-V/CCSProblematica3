@@ -49,3 +49,8 @@ const {
 		<ReadingPreferences />
 	</body>
 </html>
+
+<script>
+	// Solo en el sitio publicado: en desarrollo, guardar páginas estorba.
+	if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
