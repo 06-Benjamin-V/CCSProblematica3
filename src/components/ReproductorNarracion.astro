@@ -83,7 +83,7 @@ const linea = variante === 'linea';
     <button
       type="button"
       class="velocidad"
-      aria-label="Velocidad de reproducción: 1×"
+      aria-label="Velocidad 1×"
       data-velocidad
       data-prefijo={linea ? '' : 'Velocidad '}
     >{linea ? '1×' : 'Velocidad 1×'}</button>
@@ -158,7 +158,7 @@ const linea = variante === 'linea';
       audio.playbackRate = siguiente;
       const texto = `${String(siguiente).replace('.', ',')}×`;
       velocidad.textContent = `${velocidad.dataset.prefijo ?? ''}${texto}`;
-      velocidad.setAttribute('aria-label', `Velocidad de reproducción: ${texto}`);
+      velocidad.setAttribute('aria-label', `Velocidad ${texto}`);
     });
   }
 </script>

@@ -32,7 +32,7 @@ for (let inicio = 0, fila = 0; inicio < fotos.length; fila += 1) {
       <button
         type="button"
         class="tesela"
-        aria-label={`Ver fotografía ${indice + 1} de ${fotos.length}: ${foto.titulo}`}
+        aria-label={`${indice + 1} ${foto.titulo}, ver fotografía`}
         data-abrir-visor={indice}
       >
         <Photo
@@ -44,7 +44,7 @@ for (let inicio = 0, fila = 0; inicio < fotos.length; fila += 1) {
           decorative
         />
         <span class="tesela__leyenda" aria-hidden="true">
-          <span class="tesela__numero">{indice + 1}</span>
+          <span class="tesela__numero">{indice + 1}</span>{' '}
           <span>{foto.titulo}</span>
         </span>
       </button>
