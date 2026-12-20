@@ -3,6 +3,13 @@ html[data-texto="125"] { font-size: 125%; }
 html[data-texto="150"] { font-size: 150%; }
 html[data-texto="175"] { font-size: 175%; }
 
+/* Con el texto agrandado, lo que no cabe pasa a otra línea en vez de ensanchar la página. */
+html:is([data-texto="125"], [data-texto="150"], [data-texto="175"]) :is(.boton, .etiqueta, .selector__boton) {
+  max-width: 100%;
+  white-space: normal !important;
+}
+html:is([data-texto="125"], [data-texto="150"], [data-texto="175"]) .boton:not(.boton--icono) { padding-block: 8px; }
+
 html[data-contraste="alto"] {
   --superficie: #fff;
   --texto: #000;
