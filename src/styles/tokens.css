@@ -15,6 +15,7 @@
   --verde-800: #2f6116;
   --verde-900: #2b4d1d;
   --terracota-900: #601700;
+  --terracota-950: #4a1200;
   --ambar-300: #f1c66e;
   --rojo-200: #ffb4a9;
   --rojo-800: #8a1c12;
@@ -30,6 +31,19 @@
   --linea: var(--arena-200);
   --accion: var(--verde-700);
   --accion-hover: var(--verde-800);
+  --accion-texto: var(--accion);
+
+  --tarjeta: #fff;
+  /* Opción elegida dentro de un control segmentado. */
+  --realce: #fff;
+  --borde-campo: #a58d78;
+  /* Elementos que invierten los colores: filtro elegido, avisos breves. */
+  --inverso: var(--tinta-900);
+  --sobre-inverso: #fff;
+  /* Texto secundario sobre fotos y fondos que siempre son oscuros. */
+  --sobre-oscuro: #e0d0c1;
+  --halo-foco: #fff;
+  --pista-scroll: #e8e2d8;
 
   /* Tipografía */
   --fuente: 'Inter Variable', Inter, 'Segoe UI', system-ui, sans-serif;
@@ -57,6 +71,7 @@
   --elevacion-1: 0 0 0 1px #2a231f0f, 0 1px 2px #2a231f0d, 0 12px 28px -12px #2a231f29;
   --elevacion-2: 0 0 0 1px #2a231f0f, 0 1px 2px #2a231f0d, 0 24px 56px -16px #2a231f47;
   --elevacion-3: 0 0 0 1px #2a231f14, 0 32px 80px -24px #2a231f66;
+  --elevacion-barra: 0 0 0 1px #2a231f0f, 0 4px 8px -2px #2a231f0f, 0 24px 56px -16px #2a231f47;
 
   /* Opacidad del velo sobre fotografías con texto */
   --velo-foto: 0.82;

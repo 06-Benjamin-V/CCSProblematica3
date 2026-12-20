@@ -32,7 +32,7 @@ const { label, class: className, ...atributos } = Astro.props;
   .paginacion :global(.paginacion__atras) { rotate: 180deg; }
   .paginacion :global(svg) { width: 24px; height: 24px; }
   .boton:disabled { opacity: .45; cursor: default; }
-  .boton:disabled:hover { background: #fff; }
+  .boton:disabled:hover { background: var(--tarjeta); }
 
   .paginacion :global(.pagina) {
     width: 44px;
@@ -45,5 +45,5 @@ const { label, class: className, ...atributos } = Astro.props;
     cursor: pointer;
   }
   .paginacion :global(.pagina:hover) { background: var(--arena-100); }
-  .paginacion :global(.pagina[aria-current]) { background: var(--tinta-900); color: #fff; }
+  .paginacion :global(.pagina[aria-current]) { background: var(--inverso); color: var(--sobre-inverso); }
 </style>

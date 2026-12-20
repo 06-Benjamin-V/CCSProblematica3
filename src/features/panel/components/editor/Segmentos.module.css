@@ -1,8 +1,8 @@
 .segmentos { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 4px; border-radius: var(--radio-pildora); background: var(--arena-150); }
 .etiqueta { padding: 0 10px; color: var(--texto-suave); font: var(--texto-etiqueta); }
 .segmentos button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radio-pildora); background: transparent; color: var(--texto); font: var(--texto-etiqueta); cursor: pointer; }
-.segmentos button:hover { background: #ffffff8c; }
-.segmentos button[aria-pressed="true"] { background: #fff; box-shadow: 0 1px 2px #2a231f1f; font-weight: 600; }
+.segmentos button:hover { background: color-mix(in srgb, var(--realce) 55%, transparent); }
+.segmentos button[aria-pressed="true"] { background: var(--realce); box-shadow: 0 1px 2px #2a231f1f; font-weight: 600; }
 .grande { padding: 4px; }
 .grande button { min-height: 36px; padding: 0 16px; font: var(--texto-control); }
 .grande button[aria-pressed="false"] { color: var(--texto-suave); }

@@ -12,7 +12,7 @@
   padding: 16px 24px;
   border: 1px solid var(--linea);
   border-radius: var(--radio-l);
-  background: #fff;
+  background: var(--tarjeta);
   box-shadow: var(--elevacion-2);
 }
 .panel:focus { outline: none; box-shadow: var(--elevacion-2); }

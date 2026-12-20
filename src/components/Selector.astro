@@ -127,7 +127,7 @@ const elegida = opciones.find(opcion => opcion.valor === valor) ?? opciones[0];
     min-height: 50px;
     padding: 0 14px 0 18px;
     border: 1px solid var(--piedra-200);
-    background: #fff;
+    background: var(--tarjeta);
     font: var(--texto-control);
   }
   .selector--borde .selector__boton:hover,
@@ -148,7 +148,7 @@ const elegida = opciones.find(opcion => opcion.valor === valor) ?? opciones[0];
     padding: 6px;
     border: 1px solid var(--arena-200);
     border-radius: 20px;
-    background: #fff;
+    background: var(--tarjeta);
     box-shadow: var(--elevacion-2);
   }
   .selector--fin .selector__opciones { right: 0; }

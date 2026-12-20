@@ -13,5 +13,5 @@
 .pie a { display: inline-flex; align-items: center; min-height: 32px; color: var(--titulo); font: var(--texto-etiqueta); }
 
 .fallo { margin: 40px auto; padding: 0 20px; color: var(--texto); font: var(--texto-cuerpo); text-align: center; }
-.mensaje { position: fixed; z-index: 20; bottom: 24px; left: 50%; width: max-content; max-width: calc(100vw - 48px); margin: 0; padding: 12px 20px; border-radius: var(--radio-pildora); background: var(--tinta-900); color: #fff; font: var(--texto-control); transform: translateX(-50%); }
+.mensaje { position: fixed; z-index: 20; bottom: 24px; left: 50%; width: max-content; max-width: calc(100vw - 48px); margin: 0; padding: 12px 20px; border-radius: var(--radio-pildora); background: var(--inverso); color: var(--sobre-inverso); font: var(--texto-control); transform: translateX(-50%); }
 .mensaje:empty { padding: 0; }

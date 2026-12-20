@@ -1,4 +1,4 @@
-.vista { flex-direction: column; gap: 24px; width: min(100%, 480px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 28px 32px 32px; border: 0; background: #fff; color: var(--texto); box-shadow: -8px 0 32px #2a231f29; }
+.vista { flex-direction: column; gap: 24px; width: min(100%, 480px); max-width: none; height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 28px 32px 32px; border: 0; background: var(--tarjeta); color: var(--texto); box-shadow: -8px 0 32px #2a231f29; }
 .vista[open] { display: flex; }
 .vista::backdrop { background: #2a231f66; }
 :where(.vista) p { margin: 0; }

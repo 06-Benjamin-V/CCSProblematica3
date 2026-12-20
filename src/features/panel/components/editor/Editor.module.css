@@ -16,7 +16,7 @@
 
 .cuerpo { display: grid; grid-template-columns: minmax(0, 760px) minmax(280px, 400px); gap: 24px; justify-content: center; align-items: start; padding: 40px 32px 120px; }
 
-.lienzo { min-width: 0; padding: 48px 48px 56px; border-radius: var(--radio-l); background: #fff; box-shadow: var(--elevacion-1); }
+.lienzo { min-width: 0; padding: 48px 48px 56px; border-radius: var(--radio-l); background: var(--tarjeta); box-shadow: var(--elevacion-1); }
 .encabezadoTitulo { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; color: var(--texto); font: var(--texto-meta); }
 .obligatorio { padding: 2px 8px; border-radius: var(--radio-pildora); background: var(--arena-100); color: var(--texto-suave); font: var(--texto-meta); }
 .encabezadoTitulo[data-error="true"] { color: var(--rojo-800); }
@@ -31,7 +31,7 @@
 .cientifico { font-style: italic; }
 
 .lateral { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.tarjeta { display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radio-l); background: #fff; box-shadow: var(--elevacion-1); outline: none; }
+.tarjeta { display: flex; flex-direction: column; gap: 16px; padding: 24px; border-radius: var(--radio-l); background: var(--tarjeta); box-shadow: var(--elevacion-1); outline: none; }
 .tarjeta:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 .tarjeta h2 { margin: 0; color: var(--texto); font: var(--texto-tarjeta); }
 .tarjeta :global(.campo) input,
@@ -39,7 +39,7 @@
 .subir { align-self: flex-start; }
 .requisitos { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .requisitos li { display: flex; align-items: center; gap: 10px; color: var(--texto); font: var(--texto-pequeno); }
-.requisitos [data-estado="listo"] > span { color: var(--accion); }
+.requisitos [data-estado="listo"] > span { color: var(--accion-texto); }
 .requisitos [data-estado="falta"] { color: var(--rojo-800); }
 .requisitos [data-estado="opcional"] { color: var(--texto-suave); }
 

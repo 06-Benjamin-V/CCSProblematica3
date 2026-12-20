@@ -60,7 +60,7 @@ const { clave, hojas, class: className } = Astro.props;
     padding: 0 14px;
     border: 1px solid var(--piedra-200);
     border-radius: var(--radio-pildora);
-    background: #fff;
+    background: var(--tarjeta);
     color: var(--titulo);
     font: var(--texto-control);
     white-space: nowrap;
@@ -79,5 +79,5 @@ const { clave, hojas, class: className } = Astro.props;
     font: var(--texto-etiqueta);
     font-variant-numeric: tabular-nums;
   }
-  .hoja[aria-pressed="true"] .hoja__cantidad { background: #fff; color: var(--verde-900); }
+  .hoja[aria-pressed="true"] .hoja__cantidad { background: var(--tarjeta); color: var(--verde-900); }
 </style>

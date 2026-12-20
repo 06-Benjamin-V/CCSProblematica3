@@ -9,10 +9,10 @@
 .revisar :global(.boton) { min-height: 44px; }
 
 .cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.cifras li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: var(--radio-s); background: #fff; color: var(--texto-suave); font: var(--texto-pequeno); }
+.cifras li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: var(--radio-s); background: var(--tarjeta); color: var(--texto-suave); font: var(--texto-pequeno); }
 .cifras strong { color: var(--texto); font: var(--texto-h3); }
 
-.lista { padding: 0 16px; border: 1px solid var(--linea); border-radius: var(--radio-m); background: #fff; }
+.lista { padding: 0 16px; border: 1px solid var(--linea); border-radius: var(--radio-m); background: var(--tarjeta); }
 .lista li + li { border-top: 1px solid var(--linea); }
 .fila { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; text-decoration: none; }
 button.fila { cursor: pointer; }

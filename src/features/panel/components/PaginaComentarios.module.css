@@ -2,8 +2,8 @@
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.buscador { display: flex; flex: 1 1 320px; min-width: 0; align-items: center; gap: 10px; min-height: 52px; padding: 4px 4px 4px 18px; border: 1px solid var(--linea); border-radius: var(--radio-pildora); background: #fff; color: var(--texto-suave); box-shadow: var(--elevacion-1); }
-.buscador:focus-within { border-color: var(--tinta-900); }
+.buscador { display: flex; flex: 1 1 320px; min-width: 0; align-items: center; gap: 10px; min-height: 52px; padding: 4px 4px 4px 18px; border: 1px solid var(--linea); border-radius: var(--radio-pildora); background: var(--tarjeta); color: var(--texto-suave); box-shadow: var(--elevacion-1); }
+.buscador:focus-within { border-color: var(--texto); }
 .buscador input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--texto); font: var(--texto-pequeno); }
 .buscador input::placeholder { color: var(--texto-suave); }
 .buscador :global(.boton) { flex: none; min-height: 44px; }
@@ -12,25 +12,25 @@
 .lista { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 24px; }
 .lista:focus-visible { outline: 3px solid var(--foco); outline-offset: 4px; border-radius: var(--radio-l); }
 
-.tarjeta { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: var(--radio-l); background: #fff; box-shadow: var(--elevacion-1); }
+.tarjeta { display: flex; flex-direction: column; gap: 14px; padding: 24px; border-radius: var(--radio-l); background: var(--tarjeta); box-shadow: var(--elevacion-1); }
 .cabecera { display: flex; align-items: center; gap: 12px; }
 .avatar { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--arena-100); color: var(--titulo); font: var(--texto-etiqueta); }
 .avatar[data-propio="true"] { background: var(--verde-100); color: var(--verde-900); }
 .autor { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; color: var(--texto-suave); font: var(--texto-meta); }
 .autor strong { color: var(--texto); font: var(--texto-control); }
-.marca { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: var(--radio-pildora); background: var(--ambar-300); color: var(--texto); font: var(--texto-etiqueta); }
+.marca { display: inline-flex; flex: none; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: var(--radio-pildora); background: var(--ambar-300); color: var(--tinta-900); font: var(--texto-etiqueta); }
 .texto { margin: 0; color: var(--texto); font: var(--texto-cuerpo); overflow-wrap: anywhere; }
 .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .acciones :global(.boton) { min-height: 44px; }
 
-.aviso { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-radius: var(--radio-s); background: var(--ambar-300); color: var(--texto); font: var(--texto-pequeno); }
+.aviso { display: flex; align-items: flex-start; gap: 14px; padding: 16px 20px; border-radius: var(--radio-s); background: var(--ambar-300); color: var(--tinta-900); font: var(--texto-pequeno); }
 .aviso > :global(svg) { flex: none; }
 .aviso strong { display: block; font: var(--texto-control); }
 .aviso p { margin: 2px 0 0; }
 .avisoListo { background: var(--verde-100); }
 .avisoListo > :global(svg) { color: var(--verde-800); }
 
-.vacio { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 48px 24px; border-radius: var(--radio-l); background: #fff; box-shadow: var(--elevacion-1); color: var(--texto-suave); font: var(--texto-pequeno); text-align: center; }
+.vacio { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 48px 24px; border-radius: var(--radio-l); background: var(--tarjeta); box-shadow: var(--elevacion-1); color: var(--texto-suave); font: var(--texto-pequeno); text-align: center; }
 .vacio p { margin: 0; }
 
 .formulario { display: flex; flex-direction: column; gap: 24px; }

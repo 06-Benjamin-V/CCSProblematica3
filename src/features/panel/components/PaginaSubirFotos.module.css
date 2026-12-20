@@ -19,8 +19,8 @@
 .cuadricula li[hidden] { display: none; }
 .cuadricula img { display: block; width: 100%; height: 100%; border-radius: var(--radio-s); object-fit: cover; }
 .quitar { position: absolute; top: 0; right: 0; display: flex; justify-content: flex-end; width: 44px; height: 44px; padding: 4px; border: 0; background: none; color: var(--texto); cursor: pointer; }
-.quitar > span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ffffffe6; }
-.agregar { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; border: 1px dashed var(--piedra-200); border-radius: var(--radio-s); background: #fff; color: var(--titulo); font: var(--texto-etiqueta); cursor: pointer; }
+.quitar > span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: color-mix(in srgb, var(--tarjeta) 90%, transparent); }
+.agregar { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 100%; border: 1px dashed var(--piedra-200); border-radius: var(--radio-s); background: var(--tarjeta); color: var(--titulo); font: var(--texto-etiqueta); cursor: pointer; }
 .agregar:hover { background: var(--arena-100); }
 .agregar:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; }
 .arriba { display: inline-flex; rotate: -90deg; }

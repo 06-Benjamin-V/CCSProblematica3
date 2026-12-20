@@ -22,7 +22,7 @@
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--piedra-700);
+  background: var(--texto-suave);
   transition: transform 160ms ease;
 }
 .interruptor input:checked { background: var(--verde-100); }
