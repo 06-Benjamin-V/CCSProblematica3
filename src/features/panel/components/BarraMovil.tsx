@@ -3,6 +3,7 @@ import { rutas } from '@/lib/rutas';
 import { cerrarSesion } from '@/lib/sesion';
 import { usePanel } from '../contexto';
 import { escuelas } from '../etiquetas';
+import { ElegirEscuela } from './ElegirEscuela';
 import { Icono } from './Icono';
 import type { SeccionPanel } from './MenuLateral';
 import s from './BarraMovil.module.css';
@@ -20,6 +21,7 @@ export function BarraMovil({ seccion, titulo }: { seccion: SeccionPanel; titulo:
     { id: 'comentarios', etiqueta: 'Comentarios', href: rutas.panel.comentarios, cantidad: pendientes.length, unidad: 'por revisar' },
     { id: 'avisos', etiqueta: 'Avisos', href: rutas.panel.avisos, cantidad: avisos.filter(aviso => !aviso.leido).length, unidad: 'sin leer' },
     { id: 'fotos', etiqueta: 'Subir fotos', href: rutas.panel.subirFotos },
+    ...(cuenta.rol === 'administrador' ? [{ id: 'encargados' as const, etiqueta: 'Encargados', href: rutas.panel.encargados }] : []),
   ];
 
   const avatar = <span class={s.avatar} aria-hidden="true">{escuela.iniciales}</span>;
@@ -42,6 +44,7 @@ export function BarraMovil({ seccion, titulo }: { seccion: SeccionPanel; titulo:
           </button>
         </div>
         <nav class={s.contenido} aria-label="Secciones del panel">
+          {cuenta.rol === 'administrador' && <div class={s.escuela}><ElegirEscuela /></div>}
           <ul>
             {enlaces.map(({ id, etiqueta, href, cantidad, unidad }) => (
               <li key={id}>

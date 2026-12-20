@@ -6,10 +6,12 @@ import ContrastIcon from '@/components/icons/ContrastIcon.svg';
 import DocumentIcon from '@/components/icons/DocumentIcon.svg';
 import InfoIcon from '@/components/icons/InfoIcon.svg';
 import AccessibilityIcon from '@/components/icons/AccessibilityIcon.svg';
+import MoonIcon from '@/components/icons/MoonIcon.svg';
 import TextSizeIcon from '@/components/icons/TextSizeIcon.svg';
 import { TAMANOS_TEXTO } from '@/lib/preferencias';
 
 const segmentos = {
+  tema: [['claro', 'Claro'], ['oscuro', 'Oscuro']],
   contraste: [['habitual', 'Habitual'], ['alto', 'Alto contraste']],
   espaciado: [['habitual', 'Habitual'], ['amplio', 'Amplio']],
 } as const;
@@ -53,10 +55,25 @@ const segmentos = {
 
     <fieldset class="opcion">
       <legend class="opcion__encabezado">
+        <MoonIcon aria-hidden="true" />
+        <span class="opcion__texto">
+          <span class="opcion__titulo">Apariencia</span>
+          <span class="opcion__ayuda">El modo oscuro usa fondos oscuros y texto claro.</span>
+        </span>
+      </legend>
+      <div class="segmentado">
+        {segmentos.tema.map(([valor, etiqueta]) => (
+          <label><input type="radio" name="tema" value={valor} /><span>{etiqueta}</span></label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset class="opcion">
+      <legend class="opcion__encabezado">
         <ContrastIcon aria-hidden="true" />
         <span class="opcion__texto">
           <span class="opcion__titulo">Contraste</span>
-          <span class="opcion__ayuda">Alto contraste usa negro sobre blanco y bordes más marcados.</span>
+          <span class="opcion__ayuda">Alto contraste separa más el texto del fondo y marca los bordes.</span>
         </span>
       </legend>
       <div class="segmentado">
@@ -139,6 +156,7 @@ const segmentos = {
     const activo = (nombre: string) => datos.has(nombre);
     return {
       texto: datos.get('texto') as Preferencias['texto'],
+      tema: datos.get('tema') as Preferencias['tema'],
       contraste: datos.get('contraste') as Preferencias['contraste'],
       espaciado: datos.get('espaciado') as Preferencias['espaciado'],
       lectura: activo('lectura'),
@@ -308,7 +326,7 @@ const segmentos = {
   }
   .opcion__encabezado { float: left; width: 100%; }
   .opcion__encabezado + * { clear: both; }
-  .opcion svg { flex: none; color: var(--accion); }
+  .opcion svg { flex: none; color: var(--accion-texto); }
   .opcion__texto { display: flex; flex: 1; flex-direction: column; gap: 2px; }
   .opcion__titulo { font: var(--texto-control); }
   .opcion__ayuda { color: var(--texto-suave); font: var(--texto-meta); }
@@ -339,7 +357,7 @@ const segmentos = {
     white-space: nowrap;
   }
   .segmentado input:checked + span {
-    background: #fff;
+    background: var(--realce);
     box-shadow: var(--elevacion-1);
     font: var(--texto-control);
     line-height: 1.55;
@@ -383,7 +401,7 @@ const segmentos = {
     gap: 6px;
     padding: 20px;
     border-radius: var(--radio-m);
-    background: #fff;
+    background: var(--tarjeta);
   }
   .vista-previa span { color: var(--texto-suave); font: var(--texto-etiqueta); }
   .vista-previa p { margin: 0; font: 400 1.625rem / 1.7 var(--fuente); }

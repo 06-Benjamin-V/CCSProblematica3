@@ -1,4 +1,5 @@
 import type { Cuenta } from '@/data/panel/modelos';
+import type { EscuelaId } from '@/data/publico/modelos';
 import { borrarGuardado, guardar, leerGuardado } from './almacen';
 import { rutas } from './rutas';
 
@@ -15,6 +16,13 @@ export function abrirSesion(cuenta: Cuenta, recordar: boolean) {
 export function leerSesion(): Cuenta | undefined {
   const cuenta = leerGuardado<Cuenta>(CLAVE, 'sesion') ?? leerGuardado<Cuenta>(CLAVE);
   return cuenta?.correo && cuenta.escuelaId ? cuenta : undefined;
+}
+
+/** El administrador elige qué escuela ver; la elección dura lo mismo que su sesión. */
+export function verEscuela(cuenta: Cuenta, escuelaId: EscuelaId): Cuenta {
+  const nueva = { ...cuenta, escuelaId };
+  guardar(CLAVE, nueva, leerGuardado(CLAVE, 'sesion') ? 'sesion' : 'local');
+  return nueva;
 }
 
 const INACTIVIDAD = 60 * 60_000;

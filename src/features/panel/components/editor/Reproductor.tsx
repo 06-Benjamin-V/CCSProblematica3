@@ -70,7 +70,6 @@ export function Reproductor({ medio, detalle }: Props) {
         <button
           type="button"
           class={s.velocidad}
-          aria-label={`Velocidad de reproducción: ${texto}`}
           onClick={() => {
             const siguiente = velocidades[(velocidades.indexOf(velocidad) + 1) % velocidades.length]!;
             audio.current!.playbackRate = siguiente;

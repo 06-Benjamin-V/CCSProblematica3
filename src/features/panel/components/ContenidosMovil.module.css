@@ -6,7 +6,7 @@
 .info strong { display: block; margin-bottom: 2px; color: var(--texto); font: var(--texto-control); line-height: 1.4; }
 .subir { justify-content: center; width: 100%; min-height: 48px; }
 
-.lista { margin: 0; padding: 0 16px; border: 1px solid var(--linea); border-radius: var(--radio-m); background: #fff; list-style: none; }
+.lista { margin: 0; padding: 0 16px; border: 1px solid var(--linea); border-radius: var(--radio-m); background: var(--tarjeta); list-style: none; }
 .lista li + li { border-top: 1px solid var(--linea); }
 .fila { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 12px 0; border: 0; background: none; color: var(--texto); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .caja { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: var(--radio-s); background: var(--arena-150); color: var(--titulo); }

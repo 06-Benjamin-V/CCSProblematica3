@@ -41,6 +41,8 @@ export const rutas = {
     perfil: '/panel/perfil/',
     avisos: '/panel/avisos/',
     subirFotos: '/panel/subir-fotos/',
+    /** Cuentas de los encargados; solo para el administrador. */
+    encargados: '/panel/encargados/',
     /** Editor con un contenido nuevo de ese tipo. */
     crear: (tipo: string) => `/panel/editor/?${new URLSearchParams({ tipo })}`,
     editar: (tipo: string, id: string) => `/panel/editor/?${new URLSearchParams({ tipo, id })}`,

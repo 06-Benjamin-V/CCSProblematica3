@@ -35,8 +35,7 @@ export function MasAcciones({ contenido, alDuplicar, alRetirar, alEliminar }: Pr
           <li><a href={contenido.enlace} target="_blank" rel="noopener"><Icono nombre="ver" />Ver en el sitio</a></li>
         )}
         <li><button type="button" onClick={elegir(alDuplicar)}><Icono nombre="duplicar" />Duplicar</button></li>
-        <li class={s.separador} role="separator" />
-        <li>
+        <li class={s.separado}>
           {publicado
             ? <button type="button" class={s.peligro} aria-haspopup="dialog" onClick={elegir(alRetirar)}><Icono nombre="eliminar" />Retirar del sitio</button>
             : <button type="button" class={s.peligro} aria-haspopup="dialog" onClick={elegir(alEliminar)}><Icono nombre="eliminar" />Eliminar</button>}

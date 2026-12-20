@@ -74,6 +74,10 @@ const { territorio, escuela } = Astro.props;
     font: var(--texto-lead);
   }
 
+  @media (max-width: 64rem) {
+    .identidad { max-width: none; background: var(--velo-texto); }
+  }
+
   @media (max-width: 40rem) {
     .portada { min-height: 480px; }
     .identidad { gap: 12px; padding: 96px 20px 28px; }

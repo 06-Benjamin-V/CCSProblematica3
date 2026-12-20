@@ -59,7 +59,7 @@ const { id, label, placeholder, placeholderCorto = placeholder, action, class: c
     min-width: 0;
     padding: 6px 6px 6px 20px;
     border-radius: var(--radio-pildora);
-    background: #fff;
+    background: var(--tarjeta);
     box-shadow: var(--elevacion-1);
   }
   .buscador:focus-within { box-shadow: var(--elevacion-1), 0 0 0 2px var(--foco); }
@@ -94,7 +94,7 @@ const { id, label, placeholder, placeholderCorto = placeholder, action, class: c
   @media (max-width: 40rem) {
     .barra-busqueda { gap: 10px; }
     .buscador { flex-basis: 100%; padding-left: 16px; }
-    .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; width: 100%; }
+    .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: 8px; width: 100%; }
     .barra-busqueda .filtros :global(.selector .selector__boton) {
       width: 100%;
       min-height: 44px;

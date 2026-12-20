@@ -200,7 +200,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
     padding: 6px 6px 6px 16px;
     border: 1px solid #ffffff2e;
     border-radius: var(--radio-pildora);
-    background: #1917146b;
+    background: #191714b8;
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     pointer-events: auto;
@@ -241,8 +241,8 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
     cursor: pointer;
   }
   .nav__item:hover { background: #ffffff1f; }
-  .nav__item[aria-current], .nav__item[data-actual] { background: #ffffff33; font-weight: 600; }
-  .nav__item[aria-expanded="true"] { background: #ffffff33; }
+  .nav__item[aria-current], .nav__item[data-actual] { background: #ffffff24; font-weight: 600; }
+  .nav__item[aria-expanded="true"] { background: #ffffff24; }
   .nav__flecha { width: 16px; height: 16px; margin-left: 4px; rotate: 90deg; transition: rotate 160ms ease; }
   [aria-expanded="true"] > .nav__flecha { rotate: -90deg; }
 
@@ -306,25 +306,33 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
   .cabecera[data-clara] { color: var(--texto); }
   .cabecera[data-clara] .barra {
     border-color: transparent;
-    background: #fffffff0;
-    box-shadow: 0 0 0 1px #2a231f0f, 0 4px 8px -2px #2a231f0f, 0 24px 56px -16px #2a231f47;
+    background: color-mix(in srgb, var(--tarjeta) 94%, transparent);
+    box-shadow: var(--elevacion-barra);
   }
-  html[data-contraste="alto"] .cabecera[data-clara] .barra { background: #fff; border-color: var(--tinta-900); }
+  html[data-contraste="alto"] .cabecera[data-clara] .barra { background: var(--tarjeta); border-color: var(--texto); }
   .cabecera[data-clara] .marca { color: var(--titulo); }
   .cabecera[data-clara] .nav__item:hover { background: var(--arena-100); }
   .cabecera[data-clara] .nav__item[aria-current],
   .cabecera[data-clara] .nav__item[data-actual],
   .cabecera[data-clara] .nav__item[aria-expanded="true"] { background: var(--arena-100); color: var(--titulo); }
-  .cabecera[data-clara] .submenu:not([hidden]) { border-color: var(--arena-200); background: #fff; }
+  .cabecera[data-clara] .submenu:not([hidden]) { border-color: var(--arena-200); background: var(--tarjeta); }
   .cabecera[data-clara] .submenu a:hover,
   .cabecera[data-clara] .submenu a[aria-current] { background: var(--arena-100); }
   .cabecera[data-clara] .submenu a[aria-current] { color: var(--titulo); }
   .cabecera[data-clara] .busqueda:hover { background: var(--arena-100); }
-  .cabecera[data-clara] .vidrio { border-color: var(--piedra-200); background: #fff; color: var(--texto); }
+  .cabecera[data-clara] .vidrio { border-color: var(--piedra-200); background: var(--tarjeta); color: var(--texto); }
 
   /* Compacta bajo 1280px o cuando el texto agrandado ya no cabe en la barra (67em). */
   @container cabecera (max-width: 1279.98px) or (max-width: 67em) {
     .cabecera__fondo { padding: 10px 16px; transition: background-color 200ms ease; }
+    .cabecera:not([data-clara], [data-solida]) .cabecera__fondo::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 auto;
+      height: 128px;
+      background: linear-gradient(180deg, rgb(25 23 20 / 55%), transparent);
+    }
     .cabecera[data-solida] .cabecera__fondo {
       background: #191714e0;
       -webkit-backdrop-filter: blur(12px);
@@ -345,7 +353,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
     .cabecera[data-clara][data-solida] .cabecera__fondo {
       padding-bottom: 9px;
       border-bottom: 1px solid var(--linea);
-      background: #fff;
+      background: var(--tarjeta);
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
@@ -385,7 +393,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
     padding: 0;
     border: 1px solid var(--piedra-200);
     border-radius: 50%;
-    background: #fff;
+    background: var(--tarjeta);
     color: var(--texto);
     cursor: pointer;
   }
@@ -426,7 +434,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
     padding: 6px;
     border: 1px solid var(--arena-200);
     border-radius: 20px;
-    background: #fff;
+    background: var(--tarjeta);
     box-shadow: var(--elevacion-1);
   }
   .menu__submenu a {

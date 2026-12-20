@@ -2,5 +2,5 @@
 .estado p { margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
 .grupo { max-width: 760px; }
 .grupo h2 { margin-bottom: 8px; color: var(--texto-suave); font: var(--texto-etiqueta); }
-.lista { border: 1px solid var(--linea); border-radius: var(--radio-m); background: #fff; }
+.lista { border: 1px solid var(--linea); border-radius: var(--radio-m); background: var(--tarjeta); }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
