@@ -20,6 +20,9 @@
   --rojo-800: #8a1c12;
   --foco: #1776aa;
 
+  /* Oscurece la foto detrás de los textos apilados de una portada. */
+  --velo-texto: linear-gradient(180deg, transparent, rgb(25 23 20 / 45%) 136px, rgb(25 23 20 / 55%) 240px);
+
   --superficie: var(--marfil-50);
   --texto: var(--tinta-900);
   --texto-suave: var(--piedra-700);
