@@ -17,9 +17,8 @@ export interface Seccion {
 export const rutas = {
   inicio: '/',
   escuelas: '/#escuelas',
-  buscar: '/buscar/',
+  indiceBusqueda: '/busqueda.json',
   escuela: (id: string) => `/escuelas/${id}/`,
-  contenido: (id: string) => `/contenido/${id}/`,
   publicacion: (id: string) => `/publicaciones/${id}/`,
   publicaciones: '/publicaciones/',
   galeria: '/galeria/',

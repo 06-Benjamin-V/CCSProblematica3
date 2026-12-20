@@ -1,0 +1,11 @@
+.estado { width: min(100% - 32px, 400px); padding: 32px; }
+.estado[open] { display: flex; flex-direction: column; gap: 20px; }
+.icono { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radio-s); background: var(--arena-100); color: var(--texto); }
+.icono[data-tono="oscuro"] { background: var(--tinta-900); color: #fff; }
+.icono[data-tono="alerta"] { background: var(--rojo-200); color: var(--rojo-800); }
+.texto { margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
+.acciones { gap: 10px; }
+
+@media (max-width: 40rem) {
+  .estado { padding: 24px; }
+}

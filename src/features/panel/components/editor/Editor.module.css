@@ -46,7 +46,8 @@
 .revision { display: flex; gap: 12px; margin-bottom: 24px; padding: 16px 20px; border-radius: var(--radio-s); background: var(--arena-100); color: var(--texto); }
 .revision p { margin: 0; font: var(--texto-pequeno); }
 .revision strong { display: block; font: var(--texto-control); line-height: 1.4; }
-.fallo { margin: 0 0 16px; color: var(--rojo-800); font: var(--texto-pequeno); }
+.local { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: var(--radio-s); background: var(--arena-100); color: var(--texto); font: var(--texto-etiqueta); }
+.local > span { color: var(--verde-700); }
 
 
 .vista { display: flex; flex-direction: column; gap: 20px; min-width: 0; }

@@ -4,6 +4,7 @@ import { enviarARevision, subirImagen, subirMedio } from '@/data/panel/consultas
 import type { DocumentoEditor, TipoContenido } from '@/data/panel/modelos';
 import { rutas } from '@/lib/rutas';
 import { usePanel } from '../../contexto';
+import { useConexion } from '../../ganchos';
 import { dejarAviso } from '../AvisoBreve';
 import { Icono } from '../Icono';
 import { BarraEditor, type Modo } from './BarraEditor';
@@ -11,6 +12,7 @@ import { Bloques } from './Bloques';
 import { Lateral } from './Lateral';
 import { listoParaPublicar, revisar } from './revision';
 import { RevisarPublicar } from './RevisarPublicar';
+import { SinConexion } from './SinConexion';
 import { useAutoguardado } from './useAutoguardado';
 import { VistaPrevia } from './VistaPrevia';
 import '@/styles/campos.css';
@@ -47,6 +49,8 @@ export function Editor({ inicial }: { inicial: DocumentoEditor }) {
   const titulo = useRef<HTMLTextAreaElement>(null);
   const bajada = useRef<HTMLTextAreaElement>(null);
   const guardado = useAutoguardado(cuenta, documento);
+  const conectado = useConexion();
+  const [sinConexion, avisarSinConexion] = useState(!conectado);
   const requisitos = revisar(documento);
 
   const actualizar = (cambios: Partial<DocumentoEditor>) => cambiar(anterior => ({ ...anterior, ...cambios }));
@@ -62,6 +66,8 @@ export function Editor({ inicial }: { inicial: DocumentoEditor }) {
     direccion.searchParams.set('id', documento.id);
     history.replaceState(null, '', direccion);
   }, [guardado]);
+
+  useEffect(() => { avisarSinConexion(!conectado); }, [conectado]);
 
   const pedirPublicacion = () => {
     if (listoParaPublicar(documento)) { abrirRevision(true); return; }
@@ -152,6 +158,7 @@ export function Editor({ inicial }: { inicial: DocumentoEditor }) {
           )}
       </div>
       <p class={s.oculto} role="status">{anuncio}</p>
+      {sinConexion && !revisando && <SinConexion guardado={guardado} alCerrar={() => avisarSinConexion(false)} />}
       {revisando && <RevisarPublicar alPublicar={publicar} alCerrar={() => abrirRevision(false)} />}
     </div>
   );

@@ -56,27 +56,8 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
         </ul>
       </nav>
   
-      <form class="busqueda" action={rutas.buscar} role="search" data-busqueda>
-        <button
-          type="button"
-          class="busqueda__boton"
-          aria-label="Buscar contenidos"
-          aria-expanded="false"
-          aria-controls="busqueda-consulta"
-          aria-keyshortcuts='/'
-        ><SearchIcon aria-hidden="true" /></button>
-        <input
-          id="busqueda-consulta"
-          name="q"
-          type="search"
-          placeholder="Buscar contenidos…"
-          aria-label="Buscar contenidos"
-          autocomplete="off"
-          inert
-        />
-      </form>
-  
-      <a class="vidrio" href={rutas.buscar} aria-label="Buscar contenidos"><SearchIcon aria-hidden="true" /></a>
+      <button type="button" class="busqueda" aria-label="Buscar contenidos" aria-haspopup="dialog" aria-keyshortcuts="/" data-abrir-busqueda><SearchIcon aria-hidden="true" /></button>
+      <button type="button" class="vidrio" aria-label="Buscar contenidos" aria-haspopup="dialog" data-abrir-busqueda><SearchIcon aria-hidden="true" /></button>
       <button type="button" class="vidrio" aria-label="Abrir menú" aria-haspopup="dialog" aria-controls="menu-movil" data-abrir-menu>
         <MenuIcon aria-hidden="true" />
       </button>
@@ -128,9 +109,6 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
 <script>
   const cabecera = document.querySelector<HTMLElement>('[data-cabecera]')!;
   const botonesSubmenu = [...cabecera.querySelectorAll<HTMLButtonElement>('[data-submenu]')];
-  const busqueda = cabecera.querySelector<HTMLFormElement>('[data-busqueda]')!;
-  const botonBusqueda = busqueda.querySelector('button')!;
-  const consulta = busqueda.querySelector('input')!;
   const menu = document.querySelector<HTMLDialogElement>('#menu-movil')!;
   const nav = cabecera.querySelector<HTMLElement>('.nav')!;
   // La barra completa se muestra según el ancho y el tamaño de texto (consulta de contenedor).
@@ -145,15 +123,6 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
     for (const boton of botonesSubmenu) if (boton !== excepto) mostrarSubmenu(boton, false);
   }
 
-  function mostrarBusqueda(abierta: boolean) {
-    botonBusqueda.setAttribute('aria-expanded', String(abierta));
-    consulta.inert = !abierta;
-    if (abierta) {
-      cerrarSubmenus();
-      consulta.focus();
-    }
-  }
-
   for (const boton of botonesSubmenu) {
     const grupo = boton.parentElement!;
     grupo.addEventListener('focusout', evento => {
@@ -163,45 +132,18 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
       const abrir = boton.getAttribute('aria-expanded') !== 'true';
       cerrarSubmenus(boton);
       mostrarSubmenu(boton, abrir);
-      if (abrir) mostrarBusqueda(false);
     });
   }
-
-  botonBusqueda.addEventListener('click', () => {
-    if (consulta.inert) mostrarBusqueda(true);
-    else if (consulta.value.trim()) busqueda.requestSubmit();
-    else mostrarBusqueda(false);
-  });
-
-  busqueda.addEventListener('focusout', evento => {
-    const destino = evento.relatedTarget;
-    if (!(destino instanceof Node && busqueda.contains(destino)) && !consulta.value) mostrarBusqueda(false);
-  });
 
   document.addEventListener('click', evento => {
     if (!(evento.target instanceof Node && cabecera.contains(evento.target))) cerrarSubmenus();
   });
 
   document.addEventListener('keydown', evento => {
-    if (evento.key === 'Escape') {
-      const abierto = botonesSubmenu.find(boton => boton.getAttribute('aria-expanded') === 'true');
-      if (abierto) {
-        cerrarSubmenus();
-        abierto.focus();
-      } else if (!consulta.inert) {
-        consulta.value = '';
-        mostrarBusqueda(false);
-        botonBusqueda.focus();
-      }
-      return;
-    }
-    const escribiendo = evento.target instanceof HTMLElement
-      && evento.target.closest('input, textarea, select, [contenteditable="true"]');
-    if (evento.key === '/' && !escribiendo && !evento.ctrlKey && !evento.metaKey && !evento.altKey) {
-      evento.preventDefault();
-      if (esEscritorio()) mostrarBusqueda(true);
-      else location.assign(busqueda.action);
-    }
+    const abierto = botonesSubmenu.find(boton => boton.getAttribute('aria-expanded') === 'true');
+    if (evento.key !== 'Escape' || !abierto) return;
+    cerrarSubmenus();
+    abierto.focus();
   });
 
   cabecera.querySelector('[data-abrir-menu]')!.addEventListener('click', () => menu.showModal());
@@ -333,26 +275,9 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
   .submenu a[aria-current] { background: #ffffff1f; font-weight: 600; }
 
   .busqueda {
-    display: flex;
-    flex: none;
-    flex-direction: row-reverse;
-    align-items: center;
-    justify-self: end;
-    width: 44px;
-    height: 44px;
-    margin-left: auto;
-    border-radius: var(--radio-pildora);
-    transition: width 220ms ease, background-color 220ms ease;
-  }
-  .busqueda:has([aria-expanded="true"]) {
-    width: 240px;
-    background: #ffffff29;
-    box-shadow: inset 0 0 0 1px #ffffff80;
-  }
-  .busqueda__boton {
     display: grid;
-    flex: none;
     place-items: center;
+    justify-self: end;
     width: 44px;
     height: 44px;
     padding: 0;
@@ -362,24 +287,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
     color: inherit;
     cursor: pointer;
   }
-  .busqueda input {
-    flex: 1;
-    width: 0;
-    min-width: 0;
-    height: 44px;
-    padding: 0 0 0 18px;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    font: var(--texto-meta);
-    outline: none;
-    box-shadow: none;
-    opacity: 0;
-  }
-  .busqueda input:not([inert]) { opacity: 1; }
-  .busqueda input::placeholder { color: #ffffffd9; }
-  .busqueda input::-webkit-search-cancel-button { appearance: none; }
-  .busqueda:focus-within { box-shadow: inset 0 0 0 1px #ffffffa6; }
+  .busqueda:hover { background: #ffffff1f; }
 
   .vidrio {
     display: none;
@@ -411,9 +319,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
   .cabecera[data-clara] .submenu a:hover,
   .cabecera[data-clara] .submenu a[aria-current] { background: var(--arena-100); }
   .cabecera[data-clara] .submenu a[aria-current] { color: var(--titulo); }
-  .cabecera[data-clara] .busqueda:has([aria-expanded="true"]) { background: var(--arena-100); box-shadow: inset 0 0 0 1px var(--piedra-200); }
-  .cabecera[data-clara] .busqueda:focus-within { box-shadow: inset 0 0 0 1px var(--piedra-700); }
-  .cabecera[data-clara] .busqueda input::placeholder { color: var(--texto-suave); }
+  .cabecera[data-clara] .busqueda:hover { background: var(--arena-100); }
   .cabecera[data-clara] .vidrio { border-color: var(--piedra-200); background: #fff; color: var(--texto); }
 
   /* Compacta bajo 1280px o cuando el texto agrandado ya no cabe en la barra (67em). */
@@ -549,6 +455,6 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
   .menu__preferencias svg { color: var(--texto); }
 
   @media (prefers-reduced-motion: reduce) {
-    .busqueda, .cabecera__fondo { transition: none; }
+    .cabecera__fondo { transition: none; }
   }
 </style>

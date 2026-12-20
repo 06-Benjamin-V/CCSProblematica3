@@ -1,0 +1,14 @@
+---
+import Button from '@/components/Button.astro';
+import EstadoPagina from '@/components/EstadoPagina.astro';
+import SearchIcon from '@/components/icons/SearchIcon.svg';
+import Layout from '@/layouts/Layout.astro';
+import { rutas } from '@/lib/rutas';
+---
+<Layout title="Página no encontrada | Trafkintu Kimün">
+  <EstadoPagina titulo="No encontramos esta página" texto="Puede que el enlace haya cambiado o que el contenido ya no esté publicado.">
+    <SearchIcon slot="icono" aria-hidden="true" />
+    <a class="boton boton--primary boton--l" href={rutas.inicio}>Ir al inicio</a>
+    <Button variant="secondary" size="large" aria-haspopup="dialog" data-abrir-busqueda>Buscar en el sitio</Button>
+  </EstadoPagina>
+</Layout>
