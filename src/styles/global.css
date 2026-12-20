@@ -20,12 +20,4 @@ button, input { font: inherit; }
 .skip-link { position: absolute; z-index: 30; background: #fff; color: #000; padding: 1rem; }
 .skip-link:not(:focus) { clip-path: inset(50%); }
 
-/* Páginas provisionales de búsqueda y ficha, hasta su rediseño. */
-.wrap { width: min(100% - 2 * var(--margen-pagina), var(--ancho-max)); margin-inline: auto; }
-.detail { max-width: 55rem; padding-block: 2rem 4rem; }
-.detail h1 { margin-block: 2rem; color: var(--titulo); font: var(--texto-h2); letter-spacing: var(--tracking-h2); }
-.detail img { width: 100%; border-radius: var(--radio-l); aspect-ratio: 1.6; object-fit: cover; }
-.detail input { display: block; padding: .8rem; width: 100%; margin-top: 1rem; }
-.detail li { margin-block: .8rem; }
-.versos { white-space: pre-line; }
 .back-arrow { transform: rotate(180deg); }

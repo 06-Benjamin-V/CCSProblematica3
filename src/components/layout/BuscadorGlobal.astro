@@ -1,0 +1,223 @@
+---
+import BookIcon from '@/components/icons/BookIcon.svg';
+import DocumentIcon from '@/components/icons/DocumentIcon.svg';
+import ImageIcon from '@/components/icons/ImageIcon.svg';
+import LeafIcon from '@/components/icons/LeafIcon.svg';
+import LocationIcon from '@/components/icons/LocationIcon.svg';
+import SearchIcon from '@/components/icons/SearchIcon.svg';
+import SchoolTag from '@/components/SchoolTag.astro';
+import { rutas } from '@/lib/rutas';
+
+// Búsqueda en todo el sitio. La abre cualquier botón con data-abrir-busqueda o la tecla «/».
+const iconos = { documento: DocumentIcon, libro: BookIcon, hoja: LeafIcon, imagen: ImageIcon, ubicacion: LocationIcon };
+const sugerencias = ['totora', 'humedal', 'Lago Budi'];
+---
+<dialog class="buscador" aria-label="Buscar contenidos" data-buscador data-indice={rutas.indiceBusqueda}>
+  <form class="campo-busqueda" role="search" data-formulario>
+    <SearchIcon aria-hidden="true" width="24" height="24" />
+    <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Buscar contenidos…" aria-label="Buscar contenidos" data-consulta />
+    <button type="button" class="esc" aria-label="Cerrar la búsqueda" data-cerrar><span aria-hidden="true">Esc</span></button>
+  </form>
+
+  <div class="resultados" data-resultados></div>
+  <div class="vacio" data-vacio>
+    <SearchIcon aria-hidden="true" width="36" height="36" />
+    <p class="vacio__titulo" data-titulo></p>
+    <p data-texto></p>
+    <div class="sugerencias" data-sugerencias>
+      {sugerencias.map(texto => <button type="button" data-sugerencia>{texto}</button>)}
+    </div>
+  </div>
+  <p class="oculto" role="status" data-estado></p>
+
+  <p class="ayuda" aria-hidden="true"><span>↑ ↓ para moverte</span><span>Enter para abrir</span><span>Esc para cerrar</span></p>
+
+  <template data-plantilla="grupo"><section><h2></h2><ul></ul></section></template>
+  <template data-plantilla="resultado">
+    <li><a class="resultado"><span class="resultado__icono"></span><span class="resultado__texto"><strong></strong><span></span></span></a></li>
+  </template>
+  {Object.entries(iconos).map(([nombre, Icono]) => <template data-plantilla={nombre}><Icono aria-hidden="true" width="20" height="20" /></template>)}
+  <template data-plantilla="monte-verde"><SchoolTag escuela="monte-verde" /></template>
+  <template data-plantilla="ruca-raqui"><SchoolTag escuela="ruca-raqui" /></template>
+</dialog>
+
+<script>
+  import { buscar, type ResultadoBusqueda } from '@/lib/busqueda';
+
+  const buscador = document.querySelector<HTMLDialogElement>('[data-buscador]')!;
+  const elemento = <T extends HTMLElement>(nombre: string) => buscador.querySelector<T>(`[data-${nombre}]`)!;
+  const consulta = elemento<HTMLInputElement>('consulta');
+  const resultados = elemento('resultados');
+  const vacio = elemento('vacio');
+  const estado = elemento('estado');
+  const enlaces = () => [...resultados.querySelectorAll('a')];
+  const copiar = (plantilla: string) =>
+    buscador.querySelector<HTMLTemplateElement>(`[data-plantilla="${plantilla}"]`)!.content.firstElementChild!.cloneNode(true) as HTMLElement;
+
+  let indice: readonly ResultadoBusqueda[] | undefined;
+  let fallo = false;
+
+  async function cargar() {
+    if (indice) return;
+    fallo = false;
+    try {
+      const respuesta = await fetch(buscador.dataset.indice!);
+      if (!respuesta.ok) throw new Error(String(respuesta.status));
+      indice = await respuesta.json();
+    } catch {
+      fallo = true;
+    }
+    mostrar();
+  }
+
+  function crearResultado(item: ResultadoBusqueda) {
+    const fila = copiar('resultado');
+    const enlace = fila.querySelector('a')!;
+    enlace.href = item.href;
+    enlace.querySelector('.resultado__icono')!.append(copiar(item.icono));
+    enlace.querySelector('strong')!.textContent = item.titulo;
+    enlace.querySelector('.resultado__texto > span')!.textContent = item.meta;
+    enlace.append(copiar(item.escuelaId));
+    return fila;
+  }
+
+  function mostrar() {
+    const texto = consulta.value.trim();
+    const encontrados = indice ? buscar(indice, texto) : [];
+    // Primero el grupo con el título que mejor coincide.
+    const grupos = [...new Set(encontrados.map(item => item.grupo))];
+    resultados.replaceChildren(...grupos.map(nombre => {
+      const items = encontrados.filter(item => item.grupo === nombre);
+      const grupo = copiar('grupo');
+      grupo.querySelector('h2')!.textContent = nombre;
+      grupo.querySelector('ul')!.append(...items.map(crearResultado));
+      return grupo;
+    }));
+    resultados.scrollTop = 0;
+    resultados.hidden = !encontrados.length;
+    vacio.hidden = encontrados.length > 0;
+
+    const [titulo, detalle] = fallo
+      ? ['No pudimos cargar la búsqueda', 'Revisa tu conexión y vuelve a abrir el buscador.']
+      : !texto
+        ? ['¿Qué quieres encontrar?', 'Escribe un título, un tema o una palabra. También puedes explorar:']
+        : !indice
+          ? ['Buscando…', '']
+          : [`Sin resultados para «${texto}»`, 'Prueba con menos palabras o revisa la ortografía. También puedes explorar:'];
+    elemento('titulo').textContent = titulo!;
+    elemento('texto').textContent = detalle!;
+    elemento('sugerencias').hidden = fallo || (Boolean(texto) && !indice);
+    estado.textContent = !texto ? '' : encontrados.length
+      ? `${encontrados.length} ${encontrados.length === 1 ? 'resultado' : 'resultados'}`
+      : titulo!;
+  }
+
+  function abrir() {
+    if (buscador.open) return;
+    mostrar();
+    buscador.showModal();
+    consulta.focus();
+    consulta.select();
+    cargar();
+  }
+
+  document.addEventListener('click', evento => {
+    if ((evento.target as Element).closest('[data-abrir-busqueda]')) abrir();
+  });
+  document.addEventListener('keydown', evento => {
+    const ocupado = document.querySelector('dialog[open]')
+      || (evento.target as Element).closest?.('input, textarea, select, [contenteditable="true"]');
+    if (evento.key !== '/' || ocupado || evento.ctrlKey || evento.metaKey || evento.altKey) return;
+    evento.preventDefault();
+    abrir();
+  });
+
+  consulta.addEventListener('input', mostrar);
+  elemento('cerrar').addEventListener('click', () => buscador.close());
+  elemento('formulario').addEventListener('submit', evento => {
+    evento.preventDefault();
+    enlaces()[0]?.click();
+  });
+  buscador.addEventListener('click', evento => {
+    const destino = evento.target as HTMLElement;
+    if (destino === buscador) buscador.close();
+    // Un resultado puede estar en esta misma página, por ejemplo otra ficha del territorio.
+    if (destino.closest('.resultado')) buscador.close();
+    if (destino.matches('[data-sugerencia]')) {
+      consulta.value = destino.textContent!;
+      mostrar();
+      consulta.focus();
+    }
+  });
+  buscador.addEventListener('keydown', evento => {
+    const paso = { ArrowDown: 1, ArrowUp: -1 }[evento.key];
+    if (!paso) return;
+    const lista = enlaces();
+    if (!lista.length) return;
+    evento.preventDefault();
+    // Con el cursor en el campo, el primer resultado ya está marcado.
+    const actual = Math.max(lista.indexOf(document.activeElement as HTMLAnchorElement), document.activeElement === consulta ? 0 : -1);
+    const siguiente = actual + paso;
+    if (siguiente < 0) consulta.focus();
+    else lista[Math.min(siguiente, lista.length - 1)]!.focus();
+  });
+</script>
+
+<style>
+  .buscador {
+    width: min(100% - 32px, 620px);
+    max-height: min(calc(100dvh - 128px), 720px);
+    margin: 96px auto auto;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--radio-xl);
+    background: var(--superficie);
+    color: var(--texto);
+    box-shadow: var(--elevacion-3);
+  }
+  .buscador[open] { display: flex; flex-direction: column; }
+  .buscador::backdrop { background: #191714a6; }
+  :global(html:has(.buscador[open])) { overflow: hidden; }
+
+  .campo-busqueda { display: flex; flex: none; align-items: center; gap: 14px; min-height: 72px; padding: 0 24px; border-bottom: 1px solid var(--linea); background: #fff; }
+  .campo-busqueda > :global(svg) { flex: none; }
+  .campo-busqueda input { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: none; color: var(--texto); font: 400 1.25rem / 1.55 var(--fuente); outline: none; box-shadow: none; }
+  .campo-busqueda input::placeholder { color: var(--texto-suave); opacity: 1; }
+  .campo-busqueda:has(input:focus-visible) { box-shadow: inset 0 -2px 0 var(--foco); }
+  .esc { display: grid; flex: none; place-items: center; min-width: 44px; min-height: 44px; margin-right: -2px; padding: 0; border: 0; border-radius: var(--radio-s); background: none; color: var(--texto-suave); cursor: pointer; }
+  .esc span { padding: 2px 8px; border: 1px solid var(--piedra-200); border-radius: 6px; background: #fff; font: var(--texto-meta); }
+  .esc:hover span { background: var(--arena-100); }
+
+  .resultados { display: flex; flex: 1; flex-direction: column; gap: 20px; min-height: 0; padding: 20px 16px; overflow-y: auto; }
+  .resultados[hidden], .vacio[hidden], .sugerencias[hidden] { display: none; }
+  h2 { margin: 0 0 4px; padding-left: 12px; color: var(--texto-suave); font: var(--texto-etiqueta); }
+  ul { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .resultado { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 12px; border-radius: 14px; color: var(--texto); text-decoration: none; }
+  .resultado__icono { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--arena-100); color: var(--titulo); }
+  .resultado__texto { flex: 1; min-width: 0; color: var(--texto-suave); font: var(--texto-meta); }
+  .resultado__texto strong { display: block; margin-bottom: 2px; color: var(--texto); font: var(--texto-control); }
+  .resultado > :global(.etiqueta) { flex: none; }
+  .resultado:hover,
+  .resultado:focus-visible,
+  .buscador:has([data-consulta]:focus) section:first-child li:first-child .resultado { background: var(--arena-100); }
+  .resultado:focus-visible { outline-offset: -3px; box-shadow: none; }
+  .resultado:hover .resultado__icono,
+  .resultado:focus-visible .resultado__icono,
+  .buscador:has([data-consulta]:focus) section:first-child li:first-child .resultado__icono { background: #fff; }
+
+  .vacio { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 44px 24px; overflow-y: auto; color: var(--texto-suave); text-align: center; }
+  .vacio p { margin: 0; font: var(--texto-pequeno); }
+  .vacio .vacio__titulo { max-width: 100%; color: var(--texto); font: var(--texto-tarjeta); overflow-wrap: anywhere; }
+  .sugerencias { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .sugerencias button { min-height: 44px; padding: 8px 14px; border: 1px solid var(--piedra-200); border-radius: var(--radio-pildora); background: #fff; color: var(--texto); font: var(--texto-pequeno); cursor: pointer; }
+  .sugerencias button:hover { background: var(--arena-100); }
+
+  .ayuda { display: flex; flex: none; flex-wrap: wrap; gap: 4px 20px; margin: 0; padding: 14px 24px; background: var(--arena-100); color: var(--texto-suave); font: var(--texto-meta); }
+  .oculto { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+
+  @media (max-width: 40rem) {
+    .buscador { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
+    .ayuda { display: none; }
+  }
+</style>
