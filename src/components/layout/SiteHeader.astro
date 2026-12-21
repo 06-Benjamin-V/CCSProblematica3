@@ -322,6 +322,9 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
   .cabecera[data-clara] .busqueda:hover { background: var(--arena-100); }
   .cabecera[data-clara] .vidrio { border-color: var(--piedra-200); background: var(--tarjeta); color: var(--texto); }
 
+  html[data-contraste="alto"] :is(.nav__item, .menu__item):is([aria-current], [data-actual]),
+  html[data-contraste="alto"] :is(.submenu, .menu__submenu) a[aria-current] { box-shadow: inset 0 0 0 2px currentColor; }
+
   /* Compacta bajo 1280px o cuando el texto agrandado ya no cabe en la barra (67em). */
   @container cabecera (max-width: 1279.98px) or (max-width: 67em) {
     .cabecera__fondo { padding: 10px 16px; transition: background-color 200ms ease; }
@@ -333,6 +336,7 @@ const actual = secciones.find(seccion => esActual(seccion.href) || estaDentro(se
       height: 128px;
       background: linear-gradient(180deg, rgb(25 23 20 / 55%), transparent);
     }
+    html[data-contraste="alto"] .cabecera:not([data-clara]) .cabecera__fondo { background: var(--tinta-950); }
     .cabecera[data-solida] .cabecera__fondo {
       background: #191714e0;
       -webkit-backdrop-filter: blur(12px);

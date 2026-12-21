@@ -18,10 +18,29 @@ html[data-contraste="alto"] {
   --linea: #2a231f;
   --accion: #1f4a0c;
   --accion-hover: #163708;
-  --arena-100: #fff;
+  --arena-100: #efe9e3;
   --piedra-200: #2a231f;
-  --velo-foto: 0.92;
+  --borde-campo: #2a231f;
+  --rojo-800: #5f0f08;
+  --progreso-pista: #8c7f76;
+
+  --elevacion-1: 0 0 0 1px var(--linea);
+  --elevacion-2: 0 0 0 1px var(--linea);
+  --elevacion-3: 0 0 0 1px var(--linea);
+  --elevacion-barra: none;
+  --velo-texto: none;
 }
+
+/* La foto se ve completa: solo lleva fondo oscuro el texto que va encima. */
+html[data-contraste="alto"] [data-velo] { display: none; }
+html[data-contraste="alto"] [data-sobre-foto] {
+  background: var(--tinta-950);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-contraste="alto"] [data-sobre-foto="bloque"] { padding: 24px 28px; border-radius: var(--radio-l); }
+html[data-contraste="alto"] [data-sobre-foto="franja"] { flex: 1; }
+html[data-contraste="alto"] :is(.boton--primary, .boton--light) { border-color: var(--linea); }
 
 html[data-tema="oscuro"] {
   color-scheme: dark;
@@ -72,9 +91,21 @@ html[data-tema="oscuro"][data-contraste="alto"] {
   --linea: #e0d0c1;
   --piedra-200: #e0d0c1;
   --borde-campo: #e0d0c1;
+  --accion: #2f6116;
+  --accion-hover: #234b0f;
   --accion-texto: #cbe6b8;
+  --terracota-900: #8f3a1c;
+  --terracota-950: #702b13;
+  --rojo-800: #ffb4a9;
+  --progreso: #ffd3c2;
+  --progreso-pista: #6f625a;
   --inverso: #fff;
   --sobre-inverso: #000;
+
+  --elevacion-1: 0 0 0 1px var(--linea);
+  --elevacion-2: 0 0 0 1px var(--linea);
+  --elevacion-3: 0 0 0 1px var(--linea);
+  --elevacion-barra: none;
 }
 
 /* Valores de WCAG 1.4.12: deben ganar sobre los estilos de cada componente. */

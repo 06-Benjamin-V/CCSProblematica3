@@ -29,10 +29,10 @@ const [portada, escuelas, territorios] = await Promise.all([
       />
     ))}
   </div>
-  <div class="velo" aria-hidden="true"></div>
+  <div class="velo" data-velo aria-hidden="true"></div>
 
   <div class="portada__contenido">
-    <div class="portada__texto">
+    <div class="portada__texto" data-sobre-foto="bloque">
       <ul class="ubicaciones" aria-label="Ubicación de las escuelas">
         {escuelas.map(escuela => (
           <li>
@@ -55,7 +55,7 @@ const [portada, escuelas, territorios] = await Promise.all([
       </div>
     </div>
 
-    <div class="credito" data-decorativa>
+    <div class="credito" data-decorativa data-sobre-foto>
       <LocationIcon aria-hidden="true" />
       <p class="credito__texto" aria-live="off" data-creditos>
         {territorios.map((territorio, i) => (
@@ -179,7 +179,6 @@ const [portada, escuelas, territorios] = await Promise.all([
       linear-gradient(90deg, rgb(25 23 20 / 55%) 0%, rgb(25 23 20 / 0%) 55%),
       linear-gradient(180deg, rgb(25 23 20 / 45%) 0%, rgb(25 23 20 / 5%) 35%, rgb(25 23 20 / 25%) 62%, rgb(25 23 20 / 82%) 100%);
   }
-  :global(html[data-contraste="alto"]) .velo { background: rgb(25 23 20 / var(--velo-foto)); }
 
   .portada__contenido {
     display: flex;
@@ -262,5 +261,6 @@ const [portada, escuelas, territorios] = await Promise.all([
     .credito__texto { flex: 1; }
     .credito__licencia { display: block; }
     .credito__separador { display: none; }
+    :global(html[data-contraste="alto"]) .credito { padding: 10px 12px; border-radius: var(--radio-m); }
   }
 </style>

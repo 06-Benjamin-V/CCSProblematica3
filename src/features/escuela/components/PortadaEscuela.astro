@@ -23,10 +23,10 @@ const { escuela, territorio } = Astro.props;
     fetchpriority="high"
     decorative
   />
-  <div class="velo" aria-hidden="true"></div>
+  <div class="velo" data-velo aria-hidden="true"></div>
 
   <div class="identidad">
-    <div class="identidad__texto">
+    <div class="identidad__texto" data-sobre-foto="bloque">
       <nav class="migas" aria-label="Ruta de navegación">
         <ol>
           <li><a href={rutas.inicio}>Inicio</a></li>
@@ -76,7 +76,6 @@ const { escuela, territorio } = Astro.props;
   .velo {
     background: linear-gradient(180deg, rgb(25 23 20 / 45%) 0%, rgb(25 23 20 / 5%) 35%, rgb(25 23 20 / 25%) 60%, rgb(25 23 20 / 85%) 100%);
   }
-  :global(html[data-contraste="alto"]) .velo { background: rgb(25 23 20 / var(--velo-foto)); }
 
   .identidad {
     display: flex;

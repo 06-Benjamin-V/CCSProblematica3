@@ -97,6 +97,7 @@ const primera = especies[0];
     text-decoration: none;
     transition: box-shadow 160ms ease;
   }
+  :global(html[data-contraste="alto"]) .ficha { box-shadow: var(--elevacion-1); }
   .ficha:hover { box-shadow: var(--elevacion-2); }
   .ficha:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 

@@ -50,6 +50,7 @@ const autoria = poema.curso ? `${poema.autoria}, ${poema.curso}` : poema.autoria
   }
   .poema--blanco { background: var(--tarjeta); }
   .poema--arena { background: var(--arena-100); }
+  :global(html[data-contraste="alto"]) .poema { box-shadow: var(--elevacion-1); }
   .poema:hover { box-shadow: var(--elevacion-2); }
   .poema:has(a:focus-visible) { outline: 3px solid var(--foco); outline-offset: 3px; }
 

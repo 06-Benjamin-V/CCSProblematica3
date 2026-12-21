@@ -43,7 +43,7 @@ for (let inicio = 0, fila = 0; inicio < fotos.length; fila += 1) {
           loading={indice < 3 ? 'eager' : 'lazy'}
           decorative
         />
-        <span class="tesela__leyenda" aria-hidden="true">
+        <span class="tesela__leyenda" data-sobre-foto aria-hidden="true">
           <span class="tesela__numero">{indice + 1}</span>{' '}
           <span>{foto.titulo}</span>
         </span>
@@ -99,6 +99,7 @@ for (let inicio = 0, fila = 0; inicio < fotos.length; fila += 1) {
     text-align: left;
     text-shadow: 0 1px 2px #19171466;
   }
+  :global(html[data-contraste="alto"]) .tesela__leyenda { padding-top: 14px; }
   .tesela__numero {
     display: grid;
     flex: none;

@@ -11,7 +11,7 @@ interface Props {
 // R360 / Crédito de imagen: píldora oscura sobre la esquina de una fotografía.
 const { credito, enlaces = false, class: className } = Astro.props;
 ---
-<p class:list={['credito', className]}>
+<p class:list={['credito', className]} data-sobre-foto>
   {enlaces ? (
     <>Foto: <a href={credito.fuenteUrl}>{credito.autor}</a> · <a href={credito.licenciaUrl}>{credito.licencia}</a></>
   ) : (
