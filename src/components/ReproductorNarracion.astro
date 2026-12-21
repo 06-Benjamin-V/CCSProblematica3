@@ -255,6 +255,7 @@ const linea = variante === 'linea';
   .reproductor--linea .reproductor__control { gap: 16px; }
   .reproductor--linea .progreso { gap: 8px; }
   .progreso__titulo { margin: 0; overflow: hidden; color: var(--texto); font: var(--texto-control); text-overflow: ellipsis; white-space: nowrap; }
+  :global(html[data-espaciado="amplio"]) .progreso__titulo { white-space: normal; }
   .reproductor--linea .progreso__pista { flex-direction: row; align-items: center; gap: 12px; }
   .reproductor--linea .progreso__tiempos { flex: none; gap: 4px; }
   .reproductor--linea .reproductor__opciones { flex-wrap: nowrap; gap: 16px; }
@@ -266,6 +267,7 @@ const linea = variante === 'linea';
     .reproductor--linea .reproductor__control { gap: 10px; }
     .reproductor--linea .progreso__pista { flex-direction: column; align-items: stretch; gap: 6px; }
     .reproductor--linea .reproductor__opciones { gap: 4px; }
+    :global(html[data-espaciado="amplio"]) .reproductor--linea { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   }
 
   .transcripcion {

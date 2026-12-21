@@ -109,10 +109,14 @@ html[data-tema="oscuro"][data-contraste="alto"] {
 }
 
 /* Valores de WCAG 1.4.12: deben ganar sobre los estilos de cada componente. */
-html[data-espaciado="amplio"] :is(p, li, dd, label, a, h1, h2, h3, span) {
-  line-height: 1.9 !important;
+html[data-espaciado="amplio"] body * {
+  line-height: 1.5 !important;
   letter-spacing: 0.12em !important;
   word-spacing: 0.16em !important;
+}
+html[data-espaciado="amplio"] p:not([class], li p) + p:not([class]) { margin-top: 2em !important; }
+html[data-espaciado="amplio"] :is(p, li, dd, label, a, h1, h2, h3, span) {
+  line-height: 1.9 !important;
 }
 
 html[data-lectura="true"] :is(p, li, dd) { line-height: 1.9 !important; }

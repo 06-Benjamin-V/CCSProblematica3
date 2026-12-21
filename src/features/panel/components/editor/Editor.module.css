@@ -7,8 +7,9 @@
 .volver { flex: none; }
 .atras { display: inline-flex; rotate: 180deg; }
 .identidad { flex: 1; min-width: 0; }
-.identidad h1 { overflow: hidden; color: var(--texto); font: var(--texto-control); line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-.identidad p { margin: 0; overflow: hidden; color: var(--texto-suave); font: var(--texto-meta); text-overflow: ellipsis; white-space: nowrap; }
+.identidad h1 { display: -webkit-box; overflow: hidden; color: var(--texto); font: var(--texto-control); line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+:global(html[data-espaciado="amplio"]) .identidad h1 { -webkit-line-clamp: none; }
+.identidad p { margin: 0; overflow: hidden; color: var(--texto-suave); font: var(--texto-meta); }
 .guardado { display: inline-flex; flex: none; align-items: center; gap: 8px; margin: 0; padding: 8px 14px; border-radius: var(--radio-pildora); background: var(--verde-100); color: var(--verde-900); font: var(--texto-etiqueta); }
 .guardado[data-estado="guardando"] { background: var(--arena-100); color: var(--texto-suave); }
 .guardado[data-estado="error"] { background: var(--rojo-200); color: var(--rojo-800); }
