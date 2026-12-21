@@ -130,3 +130,9 @@ html[data-movimiento="reducido"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Contraste de Windows: el sistema quita los fondos, así que se reponen los que informan algo. */
+@media (forced-colors: active) {
+  svg { color: inherit !important; }
+  input[type="range"] { --progreso: Highlight; --progreso-pista: CanvasText; forced-color-adjust: none; }
+}
