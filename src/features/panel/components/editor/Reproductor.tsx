@@ -1,6 +1,7 @@
-import { useId, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { MedioEditor } from '@/data/panel/modelos';
 import { minutos, reloj } from '@/lib/duracion';
+import { alCambiarTranscripciones } from '@/lib/preferencias';
 import { Icono } from '../Icono';
 import s from './Reproductor.module.css';
 
@@ -19,6 +20,7 @@ export function Reproductor({ medio, detalle }: Props) {
   const [total, medir] = useState(medio.duracionSegundos);
   const [velocidad, acelerar] = useState(1);
   const [transcripcion, mostrar] = useState(false);
+  useEffect(() => alCambiarTranscripciones(mostrar), []);
   const texto = `${String(velocidad).replace('.', ',')}×`;
 
   return (
@@ -85,7 +87,7 @@ export function Reproductor({ medio, detalle }: Props) {
         )}
       </div>
       {medio.transcripcion && (
-        <div id={`${id}-transcripcion`} class={s.transcripcion} hidden={!transcripcion}>
+        <div id={`${id}-transcripcion`} class={s.transcripcion} role="region" aria-label="Transcripción" tabIndex={0} hidden={!transcripcion}>
           {medio.transcripcion.split(/\n{2,}/).map(parrafo => <p key={parrafo}>{parrafo}</p>)}
         </div>
       )}

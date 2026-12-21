@@ -3,6 +3,9 @@
 .segmentos button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radio-pildora); background: transparent; color: var(--texto); font: var(--texto-etiqueta); cursor: pointer; }
 .segmentos button:hover { background: color-mix(in srgb, var(--realce) 55%, transparent); }
 .segmentos button[aria-pressed="true"] { background: var(--realce); box-shadow: 0 1px 2px #2a231f1f; font-weight: 600; }
+@media (forced-colors: active) {
+  .segmentos button[aria-pressed="true"] { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}
 .grande { padding: 4px; }
 .grande button { min-height: 36px; padding: 0 16px; font: var(--texto-control); }
 .grande button[aria-pressed="false"] { color: var(--texto-suave); }

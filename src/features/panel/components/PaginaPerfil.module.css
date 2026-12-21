@@ -12,7 +12,6 @@
 .fondo, .velo { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
 .fondo { object-fit: cover; }
 .velo { background: linear-gradient(180deg, rgb(25 23 20 / 45%) 0%, rgb(25 23 20 / 5%) 35%, rgb(25 23 20 / 25%) 60%, rgb(25 23 20 / 85%) 100%); }
-:global(html[data-contraste="alto"]) .velo { background: rgb(25 23 20 / var(--velo-foto)); }
 
 .editar { position: absolute; top: 28px; right: var(--margen-pagina); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .editar :global(.boton) { min-height: 40px; }
@@ -85,6 +84,8 @@
 .otra { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: 200px; color: #fff; }
 .otra img { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .otraTexto { display: flex; flex-direction: column; flex: 1; align-items: flex-start; gap: 8px; padding: 56px 20px 20px; background: linear-gradient(180deg, transparent, rgb(25 23 20 / 72%) 56px); }
+:global(html[data-contraste="alto"]) .otra { min-height: 280px; }
+:global(html[data-contraste="alto"]) .otraTexto { padding-top: 20px; }
 .otraTexto p { margin: 0; color: #ffffffd9; font: var(--texto-meta); }
 .otraTexto h2 { margin: 0; font: var(--texto-h3); letter-spacing: -0.01em; }
 .otraTexto :global(.boton) { min-height: 40px; }

@@ -7,7 +7,7 @@ interface Props {
 // (por ejemplo «Con audio» o «8 fotografías»). El ícono va en el slot.
 const { class: clase } = Astro.props;
 ---
-<span class:list={['insignia', clase]}><slot /></span>
+<span class:list={['insignia', clase]} data-sobre-foto><slot /></span>
 
 <style>
   .insignia {

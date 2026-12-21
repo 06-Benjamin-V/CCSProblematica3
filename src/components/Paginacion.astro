@@ -46,4 +46,7 @@ const { label, class: className, ...atributos } = Astro.props;
   }
   .paginacion :global(.pagina:hover) { background: var(--arena-100); }
   .paginacion :global(.pagina[aria-current]) { background: var(--inverso); color: var(--sobre-inverso); }
+  @media (forced-colors: active) {
+    .paginacion :global(.pagina[aria-current]) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  }
 </style>

@@ -107,7 +107,7 @@ function Perfil() {
           {otra && (
             <section class={s.otra} aria-labelledby="otra-titulo">
               <img src={srcFoto(otra.foto)} alt="" width={360} height={200} />
-              <div class={s.otraTexto}>
+              <div class={s.otraTexto} data-sobre-foto>
                 <p>También en Trafkintu Kimün</p>
                 <h2 id="otra-titulo">{otra.titulo}</h2>
                 <a class="boton boton--light" href={rutas.escuela(otra.id)}>
@@ -147,7 +147,7 @@ function Portada({ escuela, perfil, alAbrir }: { escuela: Escuela; perfil: Perfi
   return (
     <section class={s.portada} aria-labelledby="escuela-titulo">
       <img class={s.fondo} src={srcFoto(perfil.portada)} alt="" />
-      <div class={s.velo} aria-hidden="true" />
+      <div class={s.velo} data-velo aria-hidden="true" />
       <div class={s.editar}>
         <button type="button" class="boton boton--secondary" aria-haspopup="dialog" onClick={() => alAbrir('portada')}>
           <Icono nombre="imagen" medida={18} />Cambiar portada
@@ -157,7 +157,7 @@ function Portada({ escuela, perfil, alAbrir }: { escuela: Escuela; perfil: Perfi
         </button>
       </div>
       <div class={s.identidad}>
-        <div class={s.identidadTexto}>
+        <div class={s.identidadTexto} data-sobre-foto="bloque">
           <nav class={s.migas} aria-label="Ruta de navegación">
             <ol>
               <li><a href={rutas.inicio}>Inicio</a></li>
@@ -254,7 +254,7 @@ function Tarjeta({ publicacion }: { publicacion: Publicacion }) {
     <article class={s.tarjeta}>
       <div class={s.media}>
         <img src={srcFoto(publicacion.foto)} alt="" width={420} height={280} />
-        {publicacion.narracion && <span class={s.insignia}><Icono nombre="audio" medida={16} />Con audio</span>}
+        {publicacion.narracion && <span class={s.insignia} data-sobre-foto><Icono nombre="audio" medida={16} />Con audio</span>}
       </div>
       <div class={s.meta}>
         <span class={s.escuela} data-escuela={publicacion.escuelaId}>{escuelas.find(item => item.id === publicacion.escuelaId)?.nombreCorto}</span>

@@ -27,7 +27,7 @@ const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
         decorative
       />
       <span class="video__play"><PlayIcon aria-hidden="true" /></span>
-      <span class="video__titulo">{etiqueta}</span>
+      <span class="video__titulo" data-sobre-foto>{etiqueta}</span>
     </button>
     <template data-video-plantilla>
       <video controls playsinline preload="metadata" src={video.src} aria-label={video.titulo}>
@@ -42,7 +42,7 @@ const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
     </button>
     {video.subtitulos && <span class="video__nota">Subtítulos disponibles en español</span>}
   </figcaption>
-  <div id={`${id}-transcripcion`} class="transcripcion" hidden>
+  <div id={`${id}-transcripcion`} class="transcripcion" role="region" aria-label="Transcripción" tabindex="0" hidden>
     {video.transcripcion.map(parrafo => <p>{parrafo}</p>)}
   </div>
 </figure>
@@ -102,6 +102,8 @@ const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
   }
   .video__play :global(svg) { width: 24px; height: 24px; margin-left: 3px; }
   .video__titulo { font: var(--texto-control); text-shadow: 0 1px 8px #0006; }
+
+  :global(html[data-contraste="alto"]) .video__titulo { padding: 6px 12px; border-radius: var(--radio-pildora); }
 
   .video__opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .video__opciones .boton :global(svg) { width: 20px; height: 20px; }

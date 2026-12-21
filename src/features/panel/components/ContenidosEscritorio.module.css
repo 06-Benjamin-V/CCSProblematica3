@@ -27,7 +27,7 @@
 .miniatura { display: grid; flex: none; place-items: center; width: 52px; height: 52px; border-radius: var(--radio-s); background: var(--arena-100); color: var(--titulo); object-fit: cover; }
 .texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; font: var(--texto-meta); }
 .texto strong { overflow: hidden; color: var(--texto); font: var(--texto-control); line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
-.texto > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:global(html[data-espaciado="amplio"]) .texto strong { white-space: normal; }
 
 .vacio { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 48px 24px; color: var(--texto-suave); font: var(--texto-pequeno); text-align: center; }
 .vacio p { margin: 0; }

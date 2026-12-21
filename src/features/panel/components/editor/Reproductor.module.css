@@ -10,11 +10,11 @@
 .tiempos { display: flex; justify-content: space-between; color: var(--texto-suave); font: var(--texto-meta); font-variant-numeric: tabular-nums; }
 
 .pista input { width: 100%; height: 20px; margin: -7px 0; background: transparent; cursor: pointer; appearance: none; }
-.pista input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--terracota-900), var(--terracota-900)) 0 / var(--avance) 100% no-repeat, var(--arena-200); }
-.pista input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--arena-200); }
-.pista input::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--terracota-900); }
-.pista input::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -4px; border: 0; border-radius: 50%; background: var(--terracota-900); appearance: none; }
-.pista input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--terracota-900); }
+.pista input::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--progreso), var(--progreso)) 0 / var(--avance) 100% no-repeat, var(--progreso-pista); }
+.pista input::-moz-range-track { height: 6px; border-radius: 3px; background: var(--progreso-pista); }
+.pista input::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--progreso); }
+.pista input::-webkit-slider-thumb { width: 14px; height: 14px; margin-top: -4px; border: 0; border-radius: 50%; background: var(--progreso); appearance: none; }
+.pista input::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--progreso); }
 
 .opciones { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .velocidad { min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--radio-pildora); background: var(--arena-100); color: var(--texto); font: var(--texto-etiqueta); cursor: pointer; }

@@ -20,12 +20,14 @@ const { territorio, escuela } = Astro.props;
     fetchpriority="high"
     decorative
   />
-  <div class="velo" aria-hidden="true"></div>
+  <div class="velo" data-velo aria-hidden="true"></div>
 
   <div class="identidad">
-    <SchoolTag escuela={escuela.id} label={`Territorio de la ${escuela.titulo}`} onImage />
-    <h1 id="territorio-titulo">{territorio.titulo}</h1>
-    <p class="bajada">{territorio.bajada}</p>
+    <div class="identidad__texto" data-sobre-foto="bloque">
+      <SchoolTag escuela={escuela.id} label={`Territorio de la ${escuela.titulo}`} onImage />
+      <h1 id="territorio-titulo">{territorio.titulo}</h1>
+      <p class="bajada">{territorio.bajada}</p>
+    </div>
   </div>
 </section>
 
@@ -51,17 +53,14 @@ const { territorio, escuela } = Astro.props;
   .velo {
     background: linear-gradient(180deg, rgb(25 23 20 / 45%) 0%, rgb(25 23 20 / 5%) 35%, rgb(25 23 20 / 25%) 60%, rgb(25 23 20 / 85%) 100%);
   }
-  :global(html[data-contraste="alto"]) .velo { background: rgb(25 23 20 / var(--velo-foto)); }
 
   .identidad {
     display: flex;
     flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
     max-width: calc(820px + 2 * var(--margen-pagina));
     padding: 128px var(--margen-pagina) 56px;
   }
+  .identidad__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; min-width: 0; }
   h1 {
     margin: 0;
     font: var(--texto-display);
@@ -80,7 +79,8 @@ const { territorio, escuela } = Astro.props;
 
   @media (max-width: 40rem) {
     .portada { min-height: 480px; }
-    .identidad { gap: 12px; padding: 96px 20px 28px; }
+    .identidad { padding: 96px 20px 28px; }
+    .identidad__texto { gap: 12px; }
     .identidad :global(.etiqueta) { white-space: normal; }
   }
 </style>
