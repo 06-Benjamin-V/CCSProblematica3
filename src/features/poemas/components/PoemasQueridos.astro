@@ -38,6 +38,8 @@ const { poemas } = Astro.props;
 </section>
 
 <script>
+  import { movimientoReducido } from '@/lib/preferencias';
+
   for (const carrusel of document.querySelectorAll<HTMLElement>('[data-carrusel]')) {
     const pista = carrusel.querySelector<HTMLElement>('[data-carrusel-pista]')!;
     const tarjetas = [...pista.children] as HTMLElement[];
@@ -76,7 +78,7 @@ const { poemas } = Astro.props;
 
     const mover = (direccion: 1 | -1) => {
       const { paso, visibles } = medir();
-      const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reducido = movimientoReducido();
       pista.scrollBy({ left: direccion * paso * visibles, behavior: reducido ? 'auto' : 'smooth' });
     };
     anterior.addEventListener('click', () => mover(-1));
