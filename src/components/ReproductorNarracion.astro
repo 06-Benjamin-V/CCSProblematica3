@@ -93,7 +93,7 @@ const linea = variante === 'linea';
     </button>
   </div>
 
-  <div id={`${id}-transcripcion`} class="transcripcion" hidden>
+  <div id={`${id}-transcripcion`} class="transcripcion" role="region" aria-label="Transcripción" tabindex="0" hidden>
     {narracion.transcripcion.map(parrafo => <p>{parrafo}</p>)}
   </div>
 </section>

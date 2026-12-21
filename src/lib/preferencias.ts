@@ -47,9 +47,6 @@ export function aplicarPreferencias(p: Preferencias) {
   raiz.lectura = String(p.lectura);
   raiz.movimiento = p.reducirMovimiento ? 'reducido' : 'habitual';
   raiz.transcripciones = String(p.transcripciones);
-  for (const detalle of document.querySelectorAll<HTMLDetailsElement>('details[data-transcripcion]')) {
-    detalle.open = p.transcripciones;
-  }
   document.dispatchEvent(new CustomEvent<Preferencias>(EVENTO_PREFERENCIAS, { detail: p }));
 }
 
@@ -60,6 +57,18 @@ export function guardarPreferencias(p: Preferencias) {
     // Sin almacenamiento (modo privado estricto): se aplican solo en esta visita.
   }
   aplicarPreferencias(p);
+}
+
+/** Avisa si las transcripciones van abiertas, ahora y cada vez que cambia esa preferencia. */
+export function alCambiarTranscripciones(avisar: (abiertas: boolean) => void) {
+  let abiertas = false;
+  const revisar = () => {
+    const nuevo = document.documentElement.dataset.transcripciones === 'true';
+    if (nuevo !== abiertas) avisar((abiertas = nuevo));
+  };
+  revisar();
+  document.addEventListener(EVENTO_PREFERENCIAS, revisar);
+  return () => document.removeEventListener(EVENTO_PREFERENCIAS, revisar);
 }
 
 export function movimientoReducido() {
