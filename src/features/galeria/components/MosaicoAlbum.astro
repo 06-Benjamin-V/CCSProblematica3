@@ -62,6 +62,9 @@ for (let inicio = 0, fila = 0; inicio < fotos.length; fila += 1) {
     list-style: none;
   }
   .mosaico li { grid-column: span var(--columnas); }
+  :global(html[data-lectura="true"]) .mosaico { grid-template-columns: 1fr; }
+  :global(html[data-lectura="true"]) .mosaico li:nth-child(n) { grid-column: auto; }
+  :global(html[data-lectura="true"]) .mosaico li:nth-child(n) .tesela { height: auto; aspect-ratio: 3 / 2; }
 
   .tesela {
     position: relative;

@@ -178,6 +178,7 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
     .sigue ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   :global(html[data-lectura="true"]) .articulo { grid-template-columns: minmax(0, 808px); justify-content: center; }
+  :global(html[data-lectura="true"]) .sigue ul { grid-template-columns: 1fr; }
 
   @media (max-width: 40rem) {
     .articulo { padding: 24px 20px 16px; gap: 24px; }

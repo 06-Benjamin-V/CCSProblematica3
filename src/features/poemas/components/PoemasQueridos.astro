@@ -130,6 +130,7 @@ const { poemas } = Astro.props;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
+  :global(html[data-lectura="true"]) .queridos__pista { grid-auto-columns: 100%; }
   .queridos__pista::-webkit-scrollbar { display: none; }
   .queridos__pista > li { scroll-snap-align: start; }
 
