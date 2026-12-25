@@ -44,16 +44,29 @@ const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(coment
     </ol>
   )}
 
-  <p class="participar">
+  <p class="participar" data-sin-sesion>
     <LockIcon class="participar__candado" aria-hidden="true" />
     <span>¿Eres encargado de una escuela?</span>
-    <a class="boton boton--ghost" href={rutas.acceso}>
+    <a class="boton boton--ghost" href={rutas.accesoDesde(`${Astro.url.pathname}#conversacion-titulo`)}>
       Ingresar para comentar <ArrowIcon aria-hidden="true" />
+    </a>
+  </p>
+  <p class="participar" data-con-sesion hidden>
+    <span>Ya ingresaste. Podrás comentar desde aquí cuando se conecten las cuentas de las escuelas.</span>
+    <a class="boton boton--ghost" href={rutas.panel.comentarios}>
+      Ir a los comentarios del panel <ArrowIcon aria-hidden="true" />
     </a>
   </p>
 </section>
 
 <script>
+  import { leerSesion } from '@/lib/sesion';
+
+  if (leerSesion()) {
+    document.querySelector('[data-sin-sesion]')?.setAttribute('hidden', '');
+    document.querySelector('[data-con-sesion]')?.removeAttribute('hidden');
+  }
+
   // Fechas relativas («Hace 2 días») calculadas al abrir la página, porque el
   // sitio se genera de antemano. Sin JavaScript queda la fecha corta.
   const relativa = new Intl.RelativeTimeFormat('es', { numeric: 'auto' });
@@ -90,6 +103,7 @@ const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(coment
   .respuestas { margin-top: 24px; padding-left: 60px; }
 
   .participar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
+  .participar[hidden] { display: none; }
   .participar :global(.participar__candado) { width: 18px; height: 18px; }
   .participar .boton :global(svg) { width: 20px; height: 20px; }
 
