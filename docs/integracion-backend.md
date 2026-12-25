@@ -157,6 +157,17 @@ importan datos de ejemplo directamente. Hay que cambiarlos antes del último pas
 - Borrar de Storage los archivos que ya no usa ningún contenido.
 - Subir videos a YouTube.
 
+## Cómo se comporta la sesión
+
+Al reemplazar `src/lib/sesion.ts` hay que mantener este comportamiento:
+
+- La sesión vale para todas las pestañas. Al cerrarla en una, las demás vuelven al ingreso.
+- Se cierra tras una hora sin actividad en ninguna pestaña, o al cerrar el navegador.
+- Con «Mantener la sesión en este equipo» no ocurre ninguna de las dos cosas.
+- Tras ingresar se vuelve a la página de origen, siempre que sea del mismo sitio.
+- Con la sesión abierta, el pie del sitio lleva directo al panel, y las publicaciones
+  muestran otro mensaje en lugar de «Ingresar para comentar». Ahí irá el formulario.
+
 ## Cómo probar
 
 ```
