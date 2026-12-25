@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ContenidoPanel } from '@/data/panel/modelos';
 import { useDesplegable } from '../ganchos';
 import { Icono } from './Icono';
@@ -15,6 +16,20 @@ export function MasAcciones({ contenido, alDuplicar, alRetirar, alEliminar }: Pr
   const publicado = contenido.estado === 'publicado';
   const id = `acciones-${contenido.id}`;
   const elegir = (accion: () => void) => () => { soltar(); accion(); };
+  const menu = useRef<HTMLUListElement>(null);
+  const [arriba, subir] = useState(false);
+
+  useLayoutEffect(() => {
+    const lista = menu.current;
+    if (!abierto || !lista || !boton.current) return subir(false);
+    const libre = (x: number, y: number) => y < innerHeight && lista.contains(document.elementFromPoint(x, y));
+    const tapado = lista.getBoundingClientRect().bottom > innerHeight || [...lista.children].some(opcion => {
+      const { left, right, top, bottom } = opcion.getBoundingClientRect();
+      const medio = (top + bottom) / 2;
+      return !libre((left + right) / 2, medio) || !libre(right - 8, medio) || !libre(left + 8, medio);
+    });
+    subir(tapado && boton.current.getBoundingClientRect().top > lista.offsetHeight + 16);
+  }, [abierto]);
 
   return (
     <div ref={raiz} class={s.acciones}>
@@ -30,7 +45,7 @@ export function MasAcciones({ contenido, alDuplicar, alRetirar, alEliminar }: Pr
       >
         <Icono nombre="masAcciones" medida={24} />
       </button>
-      <ul id={id} class={s.menu} hidden={!abierto}>
+      <ul ref={menu} id={id} class={`${s.menu} ${arriba ? s.arriba : ''}`} hidden={!abierto}>
         {publicado && contenido.enlace && (
           <li><a href={contenido.enlace} target="_blank" rel="noopener"><Icono nombre="ver" />Ver en el sitio</a></li>
         )}
