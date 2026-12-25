@@ -24,10 +24,10 @@ El panel se arma en el navegador porque depende de la sesión y no se indexa.
 
 - Habla directo con Supabase mediante `supabase-js` y la clave pública.
 - La seguridad está en RLS: cada cuenta ve y edita solo lo de su escuela
-  (`escuela_id`), y solo la persona responsable pasa un contenido de «en revisión»
-  a «publicado».
+  (`escuela_id`). Los encargados publican directo, sin una revisión previa.
 - Los componentes consumen las funciones de `src/data/panel/consultas.ts`; para
-  conectar Supabase se reemplaza el interior de esas funciones.
+  conectar Supabase se reemplaza el interior de esas funciones. El detalle está en
+  [integracion-backend.md](integracion-backend.md).
 - La vista previa de un borrador se muestra dentro del panel.
 
 ## Sitio público y publicación
@@ -38,7 +38,7 @@ Las visitas no consultan Supabase.
 
 Publicar regenera el sitio:
 
-1. Un contenido entra o sale de «publicado» (aprobado, retirado o editado).
+1. Un contenido entra o sale de «publicado» (se publica, se retira o se edita).
 2. Un *Database Webhook* de Supabase llama a una Edge Function.
 3. La función agrupa los cambios de unos minutos y llama al *Deploy Hook* de Vercel.
 4. Vercel compila y el cambio aparece en el sitio en uno o dos minutos.
