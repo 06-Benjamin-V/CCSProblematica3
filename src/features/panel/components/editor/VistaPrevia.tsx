@@ -1,5 +1,6 @@
 import type { BloqueEditor, DocumentoEditor } from '@/data/panel/modelos';
 import { escuelas } from '@/data/publico/mock';
+import { textoDeHtml } from '@/lib/texto-enriquecido';
 import { usePanel } from '../../contexto';
 import { nombreEstado } from '../Estado';
 import { textoCredito } from './Credito';
@@ -10,6 +11,15 @@ import s from './Editor.module.css';
 function Bloque({ bloque, poema }: { bloque: BloqueEditor; poema: boolean }) {
   switch (bloque.tipo) {
     case 'texto':
+      if (bloque.formato === 'cita') {
+        const texto = textoDeHtml(bloque.html);
+        return texto ? (
+          <figure class={s.citaVista}>
+            <blockquote>“{texto}”</blockquote>
+            {bloque.autor && <figcaption>{bloque.autor}</figcaption>}
+          </figure>
+        ) : null;
+      }
       return bloque.formato === 'subtitulo'
         ? <h3 class={s.subtituloVista} dangerouslySetInnerHTML={{ __html: limpiarHtml(bloque.html) }} />
         : <div class={`${s.textoVista} ${poema ? s.poemaVista : ''}`} dangerouslySetInnerHTML={{ __html: limpiarHtml(bloque.html) }} />;

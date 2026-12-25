@@ -67,7 +67,7 @@ export function documentoDeEjemplo(fila: ContenidoPanel): DocumentoEditor {
         case 'parrafo': return [parrafo(bloque.texto)];
         case 'texto': return [{ id: nuevoId(), tipo: 'texto', formato: 'parrafo', html: bloque.html }];
         case 'subtitulo': return [subtitulo(bloque.texto)];
-        case 'cita': return [parrafo([`«${bloque.texto}»`, bloque.autor].filter(Boolean).join(' '))];
+        case 'cita': return [{ id: nuevoId(), tipo: 'texto', formato: 'cita', html: escapar(bloque.texto), autor: bloque.autor }];
         case 'video': return [{ id: nuevoId(), tipo: 'video', medio: medio(bloque.video, bloque.video.titulo), pie: bloque.video.titulo }];
         case 'audio': return [{ id: nuevoId(), tipo: 'audio', medio: medio(bloque.audio, bloque.titulo), pie: bloque.titulo }];
         case 'foto': return [{

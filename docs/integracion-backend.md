@@ -85,6 +85,7 @@ El editor guarda `BloqueEditor[]` y la publicación recibe `BloqueArticulo[]` en
 |---|---|
 | `texto` con formato `parrafo` | `texto`, con su HTML |
 | `texto` con formato `subtitulo` | `subtitulo`, sin etiquetas (`textoDeHtml`) |
+| `texto` con formato `cita` | `cita`, sin etiquetas, con su `autor` si lo tiene |
 | `foto`, `galeria` | `foto`, `galeria`. Se omiten las imágenes sin `src` |
 | `audio`, `video` | `audio`, `video`. El pie pasa a ser el título |
 

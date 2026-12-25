@@ -199,7 +199,7 @@ export function Bloques({ tipo, bloques, alCambiar, alSubirImagen, alSubirMedio,
               onClick={() => { aplazada.current = false; seleccionar(bloque.id); }}
               onDragEnd={() => { aplazada.current = false; seleccionar(bloque.id); }}
             >
-              {bloque.tipo === 'texto' && <BloqueTexto bloque={bloque} seleccionado={activo} poema={tipo === 'poema'} herramientas={herramientas} alCambiar={cambiarBloque} />}
+              {bloque.tipo === 'texto' && <BloqueTexto bloque={bloque} seleccionado={activo} poema={tipo === 'poema'} formatos={tipo === 'publicacion' ? ['parrafo', 'subtitulo', 'cita'] : ['parrafo', 'subtitulo']} herramientas={herramientas} alCambiar={cambiarBloque} />}
               {bloque.tipo === 'foto' && (
                 <BloqueFoto
                   bloque={bloque}

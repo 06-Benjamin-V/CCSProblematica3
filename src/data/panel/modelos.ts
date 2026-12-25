@@ -144,8 +144,10 @@ export interface MedioEditor {
   readonly transcripcion: string;
 }
 
+export type FormatoTexto = 'parrafo' | 'subtitulo' | 'cita';
+
 export type BloqueEditor =
-  | { readonly id: string; readonly tipo: 'texto'; readonly formato: 'parrafo' | 'subtitulo'; readonly html: string }
+  | { readonly id: string; readonly tipo: 'texto'; readonly formato: FormatoTexto; readonly html: string; readonly autor?: string }
   | { readonly id: string; readonly tipo: 'foto'; readonly imagen: ImagenEditor; readonly pie: string; readonly tamano: TamanoFoto; readonly credito?: CreditoImagen }
   | { readonly id: string; readonly tipo: 'video'; readonly medio: MedioEditor; readonly pie: string }
   | { readonly id: string; readonly tipo: 'audio'; readonly medio: MedioEditor; readonly pie: string }
