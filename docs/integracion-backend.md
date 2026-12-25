@@ -112,7 +112,7 @@ Comparado con `20261113000000_db.sql`. Conviene resolverlas antes de escribir co
 | Territorio | Nombre y ubicación | Además bajada, fotos, relatos y narraciones |
 | Respuestas | No existen | `respondeA`: el comentario al que responde |
 | Pedir edición | No existe | `edicionPedida` |
-| Autor del comentario | `usuario` solo se lee con sesión | El sitio público muestra el cargo y la escuela de quien comenta |
+| Autor del comentario | `usuario` solo se lee con sesión | El sitio público muestra el nombre, el cargo y la escuela de quien comenta (`autor`, `cargo`, `escuelaId`) |
 | Hojas | `me_gusta` exige una cuenta | Cualquier visita deja una hoja, sin iniciar sesión ni mostrar identidad |
 | Cargo | No existe | «Encargada» o «Encargado», aparte del rol |
 | Avisos, ajustes y videos | No hay tablas | Las necesitan `listarAvisos`, `obtenerAjustes` y `listarVideos` |

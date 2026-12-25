@@ -2,8 +2,8 @@
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import LockIcon from '@/components/icons/LockIcon.svg';
 import type { Comentario, Escuela } from '@/data/publico/modelos';
-import { fechaCorta } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
+import ComentarioEscuela from './ComentarioEscuela.astro';
 
 interface Props {
   comentarios: readonly Comentario[];
@@ -16,8 +16,7 @@ const { comentarios, escuelas } = Astro.props;
 
 const raiz = comentarios.filter(comentario => !comentario.respondeA);
 const respuestas = (id: string) => comentarios.filter(comentario => comentario.respondeA === id);
-const escuela = (id: Comentario['escuelaId']) => escuelas.find(item => item.id === id);
-const iniciales = (id: Comentario['escuelaId']) => (id === 'monte-verde' ? 'MV' : 'RR');
+const titulo = (id: Comentario['escuelaId']) => escuelas.find(item => item.id === id)?.titulo ?? '';
 const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(comentario.id) }));
 ---
 <section class="conversacion" aria-labelledby="conversacion-titulo">
@@ -32,31 +31,11 @@ const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(coment
     <ol class="comentarios">
       {hilo.map(({ comentario, respuestas }) => (
         <li>
-          <article class="comentario">
-            <span class:list={['avatar', `avatar--${comentario.escuelaId}`]} aria-hidden="true">{iniciales(comentario.escuelaId)}</span>
-            <div class="comentario__contenido">
-              <p class="comentario__autor">
-                <strong>{comentario.cargo} · {escuela(comentario.escuelaId)?.titulo}</strong>
-                <span> · <time datetime={comentario.fecha} data-relativa>{fechaCorta(comentario.fecha, { anio: true })}</time></span>
-              </p>
-              <p class="comentario__texto">{comentario.texto}</p>
-            </div>
-          </article>
+          <ComentarioEscuela {comentario} escuela={titulo(comentario.escuelaId)} />
           {respuestas.length > 0 && (
             <ol class="respuestas">
               {respuestas.map(respuesta => (
-                <li>
-                  <article class="comentario">
-                    <span class:list={['avatar', `avatar--${respuesta.escuelaId}`]} aria-hidden="true">{iniciales(respuesta.escuelaId)}</span>
-                    <div class="comentario__contenido">
-                      <p class="comentario__autor">
-                        <strong>{respuesta.cargo} · {escuela(respuesta.escuelaId)?.titulo}</strong>
-                        <span> · <time datetime={respuesta.fecha} data-relativa>{fechaCorta(respuesta.fecha, { anio: true })}</time></span>
-                      </p>
-                      <p class="comentario__texto">{respuesta.texto}</p>
-                    </div>
-                  </article>
-                </li>
+                <li><ComentarioEscuela comentario={respuesta} escuela={titulo(respuesta.escuelaId)} /></li>
               ))}
             </ol>
           )}
@@ -110,31 +89,11 @@ const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(coment
   .respuestas { display: flex; flex-direction: column; gap: 24px; margin: 0; padding: 0; list-style: none; }
   .respuestas { margin-top: 24px; padding-left: 60px; }
 
-  .comentario { display: flex; align-items: flex-start; gap: 16px; }
-  .avatar {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    font: var(--texto-etiqueta);
-  }
-  .avatar--ruca-raqui { background: var(--arena-100); color: var(--titulo); }
-  .avatar--monte-verde { background: var(--verde-100); color: var(--verde-900); }
-
-  .comentario__contenido { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
-  .comentario__autor { margin: 0; color: var(--texto-suave); font: var(--texto-meta); }
-  .comentario__autor strong { color: var(--texto); font: var(--texto-control); }
-  .comentario__texto { margin: 0; color: var(--texto); font: var(--texto-cuerpo); }
-
   .participar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
   .participar :global(.participar__candado) { width: 18px; height: 18px; }
   .participar .boton :global(svg) { width: 20px; height: 20px; }
 
   @media (max-width: 40rem) {
     .respuestas { padding-left: 28px; }
-    .comentario { gap: 12px; }
-    .avatar { width: 40px; height: 40px; }
   }
 </style>

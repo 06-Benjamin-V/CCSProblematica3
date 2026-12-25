@@ -108,6 +108,7 @@ export interface Comentario {
   readonly id: string;
   readonly publicacionId: string;
   readonly escuelaId: EscuelaId;
+  readonly autor?: string;
   /** Cargo de quien comenta, por ejemplo «Encargada». */
   readonly cargo: string;
   /** Fecha y hora ISO. */

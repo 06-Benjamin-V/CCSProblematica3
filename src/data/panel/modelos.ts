@@ -75,6 +75,7 @@ export interface ComentarioPanel {
   readonly publicacionId: string;
   readonly publicacion: string;
   readonly escuelaId: EscuelaId;
+  readonly autor?: string;
   readonly cargo: string;
   /** Fecha y hora ISO. */
   readonly fecha: string;

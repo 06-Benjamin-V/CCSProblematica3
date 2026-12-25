@@ -69,6 +69,7 @@ export const panel: Record<EscuelaId, DatosPanel> = {
         publicacionId: 'humedal',
         publicacion: 'Aprender a escuchar el humedal',
         escuelaId: 'ruca-raqui',
+        autor: 'Camila Rojas',
         cargo: 'Encargada',
         fecha: hace(120),
         texto: 'Qué i… el que escribió esto.',

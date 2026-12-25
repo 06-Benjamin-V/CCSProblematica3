@@ -96,6 +96,7 @@ export async function responderComentario(cuenta: Cuenta, comentario: Comentario
     publicacionId: comentario.publicacionId,
     publicacion: comentario.publicacion,
     escuelaId: cuenta.escuelaId,
+    autor: (await obtenerAjustes(cuenta)).nombre,
     cargo: cuenta.cargo,
     fecha: new Date().toISOString(),
     texto,
