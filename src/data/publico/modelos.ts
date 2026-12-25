@@ -195,7 +195,7 @@ export interface Especie {
   /** Una frase para la tarjeta. */
   readonly resumen: string;
   readonly descripcion: string;
-  readonly foto: Foto & { readonly credito: Credito };
+  readonly foto: Foto & { readonly credito?: Credito };
   /** Relato grabado por la comunidad sobre la especie. */
   readonly relato?: Narracion & { readonly titulo: string };
   /** De dónde viene la información, por ejemplo «observación de la comunidad escolar, noviembre 2026». */

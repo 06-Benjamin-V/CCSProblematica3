@@ -37,7 +37,7 @@ const primera = especies[0];
           <a class="ficha" href={rutas.especie(territorio.id, especie.id)} data-ficha={especie.id} data-ficha-tarjeta>
             <div class="ficha__foto">
               <Photo photo={especie.foto} widths={[300, 600]} sizes="(max-width: 40rem) 45vw, (max-width: 64rem) 30vw, 260px" decorative />
-              <CreditoFoto credito={especie.foto.credito} />
+              {especie.foto.credito && <CreditoFoto credito={especie.foto.credito} />}
             </div>
             <span class="ficha__clase">{especie.clase}</span>
             <h3>{especie.nombreComun}</h3>

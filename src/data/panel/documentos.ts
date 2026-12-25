@@ -126,7 +126,7 @@ export function documentoDeEjemplo(fila: ContenidoPanel): DocumentoEditor {
       },
       narracion: especie.relato && medio(especie.relato, especie.relato.titulo),
       bloques: [
-        { id: nuevoId(), tipo: 'foto', imagen: imagen(especie.foto), pie: '', tamano: 'completa', credito: credito(especie.foto.credito) },
+        { id: nuevoId(), tipo: 'foto', imagen: imagen(especie.foto), pie: '', tamano: 'completa', credito: especie.foto.credito && credito(especie.foto.credito) },
         subtitulo('Descripción'),
         parrafo(especie.descripcion),
       ],
