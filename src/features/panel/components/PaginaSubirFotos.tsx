@@ -23,7 +23,7 @@ export function PaginaSubirFotos() {
 function SubirFotos() {
   const { cuenta } = usePanel();
   const { datos, error } = useDatos(() => listarAlbumes(cuenta), [cuenta]);
-  const [enviadas, confirmar] = useState<{ cantidad: number; album: string } | null>(null);
+  const [enviadas, confirmar] = useState<{ cantidad: number; album: ContenidoPanel } | null>(null);
 
   if (error) return <p role="alert">No pudimos cargar los álbumes. Vuelve a intentarlo en un momento.</p>;
   if (!datos) return null;
@@ -40,7 +40,7 @@ function SubirFotos() {
   return <Formulario albumes={datos} alEnviar={(cantidad, album) => confirmar({ cantidad, album })} />;
 }
 
-function Formulario({ albumes, alEnviar }: { albumes: readonly ContenidoPanel[]; alEnviar: (cantidad: number, album: string) => void }) {
+function Formulario({ albumes, alEnviar }: { albumes: readonly ContenidoPanel[]; alEnviar: (cantidad: number, album: ContenidoPanel) => void }) {
   const { cuenta } = usePanel();
   const [albumId, elegirAlbum] = useState(albumes[0]!.id);
   const [imagenes, cambiarImagenes] = useState<readonly ImagenEditor[]>([]);
@@ -48,6 +48,8 @@ function Formulario({ albumes, alEnviar }: { albumes: readonly ContenidoPanel[];
   const [ocupado, ocupar] = useState<'subiendo' | 'enviando' | null>(null);
   const [revisar, marcarRevision] = useState(false);
   const [problema, avisar] = useState('');
+  const album = albumes.find(opcion => opcion.id === albumId)!;
+  const enBorrador = album.estado === 'borrador';
   const formulario = useRef<HTMLFormElement>(null);
   const selector = useRef<HTMLInputElement>(null);
 
@@ -96,9 +98,9 @@ function Formulario({ albumes, alEnviar }: { albumes: readonly ContenidoPanel[];
     avisar('');
     try {
       await enviarFotos(cuenta, { albumId, fotos: imagenes, credito });
-      alEnviar(imagenes.length, albumes.find(album => album.id === albumId)!.titulo);
+      alEnviar(imagenes.length, album);
     } catch {
-      avisar('No pudimos publicar las fotos. Vuelve a intentarlo.');
+      avisar(`No pudimos ${enBorrador ? 'agregar' : 'publicar'} las fotos. Vuelve a intentarlo.`);
       ocupar(null);
     }
   };
@@ -188,17 +190,19 @@ function Formulario({ albumes, alEnviar }: { albumes: readonly ContenidoPanel[];
 
       <div class={s.aviso}>
         <Icono nombre="info" medida={24} />
-        <p><strong>Las fotos se publican directamente en el álbum.</strong>Sube solo imágenes con autorización de las familias.</p>
+        <p><strong>{enBorrador ? 'Este álbum es un borrador: las fotos se verán cuando lo publiques.' : 'Las fotos se publican directamente en el álbum.'}</strong>Sube solo imágenes con autorización de las familias.</p>
       </div>
 
       <button type="submit" class={`boton boton--primary ${s.ancho}`} disabled={ocupado !== null}>
-        {ocupado === 'enviando' ? 'Publicando…' : 'Publicar fotos'}
+        {ocupado === 'enviando' ? (enBorrador ? 'Agregando…' : 'Publicando…') : enBorrador ? 'Agregar al borrador' : 'Publicar fotos'}
       </button>
     </form>
   );
 }
 
-function FotosEnviadas({ cantidad, album, alSubirMas }: { cantidad: number; album: string; alSubirMas: () => void }) {
+function FotosEnviadas({ cantidad, album, alSubirMas }: { cantidad: number; album: ContenidoPanel; alSubirMas: () => void }) {
+  const enBorrador = album.estado === 'borrador';
+  const una = cantidad === 1;
   const titulo = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     scrollTo(0, 0);
@@ -208,11 +212,14 @@ function FotosEnviadas({ cantidad, album, alSubirMas }: { cantidad: number; albu
   return (
     <div class={s.enviadas}>
       <span class={s.circulo}><Icono nombre="listo" medida={36} /></span>
-      <h1 ref={titulo} tabIndex={-1}>{cantidad === 1 ? 'Foto publicada' : 'Fotos publicadas'}</h1>
+      <h1 ref={titulo} tabIndex={-1}>
+        {enBorrador
+          ? (una ? 'Foto agregada al borrador' : 'Fotos agregadas al borrador')
+          : (una ? 'Foto publicada' : 'Fotos publicadas')}
+      </h1>
       <p>
-        {cantidad === 1
-          ? `La foto se sumará a «${album}» en unos minutos.`
-          : `Las ${cantidad} fotos se sumarán a «${album}» en unos minutos.`}
+        {una ? 'La foto se sumará' : `Las ${cantidad} fotos se sumarán`} a «{album.titulo}» en unos minutos.
+        {enBorrador && ` ${una ? 'Se verá' : 'Se verán'} en el sitio cuando publiques el álbum.`}
       </p>
       <a class={`boton boton--primary ${s.ancho}`} href={rutas.panel.resumen}>Volver al resumen</a>
       <button type="button" class={`boton boton--secondary ${s.ancho}`} onClick={alSubirMas}>Subir más fotos</button>
