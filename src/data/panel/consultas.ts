@@ -242,6 +242,9 @@ function exigirConexion() {
 export async function publicarDocumento(cuenta: Cuenta, documento: DocumentoEditor): Promise<void> {
   exigirConexion();
   await guardarDocumento(cuenta, { ...documento, estado: 'publicado' });
+  const cambios = leerCambios(cuenta);
+  const { [documento.id]: _retirado, ...retirados } = cambios.retirados;
+  guardarCambios(cuenta, { ...cambios, retirados });
 }
 
 /** Hasta conectar Supabase Storage, la foto comprimida queda dentro del documento. */
