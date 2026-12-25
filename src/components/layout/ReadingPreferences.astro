@@ -208,6 +208,7 @@ const segmentos = {
   .lanzador {
     position: fixed;
     z-index: 20;
+    pointer-events: none;
     right: max(24px, env(safe-area-inset-right));
     bottom: max(24px, env(safe-area-inset-bottom));
     display: flex;
@@ -216,6 +217,7 @@ const segmentos = {
   }
   .lanzador__boton {
     order: 2;
+    pointer-events: auto;
     display: grid;
     place-items: center;
     width: 64px;
