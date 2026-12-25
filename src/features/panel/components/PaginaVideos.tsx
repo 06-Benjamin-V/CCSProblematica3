@@ -24,7 +24,7 @@ const opcionesVisibilidad: readonly Opcion<VisibilidadVideo | 'todas'>[] = [
 
 const opcionesEstado: readonly Opcion<EstadoContenido | 'todos'>[] = [
   { valor: 'todos', etiqueta: 'Todos', resumen: 'todos' },
-  ...(['publicado', 'borrador', 'revision'] as const).map(valor => ({ valor, etiqueta: nombreEstado(valor) })),
+  ...(['publicado', 'borrador'] as const).map(valor => ({ valor, etiqueta: nombreEstado(valor) })),
 ];
 
 const opcionesOrden: readonly Opcion<Orden>[] = [

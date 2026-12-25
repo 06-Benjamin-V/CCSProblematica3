@@ -33,7 +33,6 @@ export type TipoContenido = 'publicacion' | 'album' | 'poema' | 'ficha';
 export interface Indicadores {
   readonly publicadas: number;
   readonly borradores: number;
-  readonly enRevision: number;
   /** Hojas recibidas en el mes en curso. */
   readonly hojasDelMes: number;
 }
@@ -102,7 +101,7 @@ export interface Ajustes {
 }
 
 /** Estado editorial de un contenido (RF-11). */
-export type EstadoContenido = 'publicado' | 'borrador' | 'revision' | 'retirado';
+export type EstadoContenido = 'publicado' | 'borrador' | 'retirado';
 
 /** Fila de «Contenidos»: cualquier publicación, álbum, poema o ficha de la escuela. */
 export interface ContenidoPanel {

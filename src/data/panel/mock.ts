@@ -40,7 +40,7 @@ const publicados = (escuelaId: EscuelaId): ComentarioPanel[] => comentarios.flat
 
 export const panel: Record<EscuelaId, DatosPanel> = {
   'monte-verde': {
-    indicadores: { publicadas: 14, borradores: 3, enRevision: 1, hojasDelMes: 86 },
+    indicadores: { publicadas: 15, borradores: 3, hojasDelMes: 86 },
     borradores: [
       {
         id: 'humedal',
@@ -78,14 +78,14 @@ export const panel: Record<EscuelaId, DatosPanel> = {
     ],
     avisos: [
       { id: 'n1', titulo: 'Comentario por revisar', contenido: 'Aprender a escuchar el humedal', fecha: hace(60), leido: false },
-      { id: 'n2', titulo: 'Publicación en revisión', contenido: 'Juncos y totoras del humedal', fecha: dia(1, 17, 20), leido: false },
+      { id: 'n2', titulo: 'Publicación publicada', contenido: 'Juncos y totoras del humedal', fecha: dia(1, 17, 20), leido: false },
       { id: 'n3', titulo: 'Álbum publicado', contenido: 'Una mañana junto al agua', fecha: dia(1, 16), leido: true },
       { id: 'n4', titulo: 'Ruca Raqui respondió tu comentario', contenido: 'Voces y memorias del Lago Budi', fecha: dia(3, 11, 30), leido: true },
       { id: 'n5', titulo: 'Recordatorio: borrador sin terminar', contenido: 'Visita a la ruka', fecha: dia(4, 9), leido: true },
     ],
   },
   'ruca-raqui': {
-    indicadores: { publicadas: 11, borradores: 1, enRevision: 0, hojasDelMes: 64 },
+    indicadores: { publicadas: 11, borradores: 1, hojasDelMes: 64 },
     borradores: [
       {
         id: 'lago-sala',
@@ -147,10 +147,10 @@ const poema = (id: string, autor: string, actualizado: string) => {
   });
 };
 
-const ficha = (id: string, autor: string, actualizado: string, estado: EstadoContenido = 'publicado') => {
+const ficha = (id: string, autor: string, actualizado: string) => {
   const datos = especies.find(item => item.id === id)!;
   return fila({
-    id, tipo: 'ficha', titulo: datos.nombreComun, estado, autor, actualizado,
+    id, tipo: 'ficha', titulo: datos.nombreComun, estado: 'publicado', autor, actualizado,
     detalle: `Ficha de ${datos.grupo}`, enlace: rutas.especie(datos.territorioId, id),
   });
 };
@@ -165,7 +165,7 @@ export const contenidos: Record<EscuelaId, readonly ContenidoPanel[]> = {
     publicacion('humedal', ENCARGADA, dia(0, 10, 42)),
     album('visita', RESPONSABLE_MV, dia(0, 9, 15), 'borrador'),
     poema('agua', ENCARGADA, mediodia('2026-11-07')),
-    fila({ id: 'juncos', tipo: 'publicacion', titulo: 'Juncos y totoras del humedal', estado: 'revision', autor: ENCARGADA, actualizado: mediodia('2026-11-06'), foto: { src: fotoEstero, alt: '' } }),
+    fila({ id: 'juncos', tipo: 'publicacion', titulo: 'Juncos y totoras del humedal', estado: 'publicado', autor: ENCARGADA, actualizado: mediodia('2026-11-06'), foto: { src: fotoEstero, alt: '' } }),
     fila({ id: 'totora-borrador', tipo: 'ficha', titulo: 'Totora', estado: 'borrador', autor: ENCARGADA, detalle: 'Ficha de flora', actualizado: mediodia('2026-11-04') }),
     album('salida-comunidad', RESPONSABLE_MV, mediodia('2026-10-28'), 'retirado'),
     poema('semilla', ENCARGADA, mediodia('2026-10-27')),
@@ -189,7 +189,7 @@ export const contenidos: Record<EscuelaId, readonly ContenidoPanel[]> = {
     poema('aves', ENCARGADO, mediodia('2026-11-02')),
     publicacion('cisnes', RESPONSABLE_RR, mediodia('2026-10-29')),
     poema('isla', ENCARGADO, mediodia('2026-10-20')),
-    ficha('trile-budi', RESPONSABLE_RR, mediodia('2026-10-18'), 'revision'),
+    ficha('trile-budi', RESPONSABLE_RR, mediodia('2026-10-18')),
     publicacion('lago-sala', ENCARGADO, mediodia('2026-10-15')),
     ficha('cisne-budi', ENCARGADO, mediodia('2026-10-12')),
     ficha('totora-budi', ENCARGADO, mediodia('2026-10-09')),

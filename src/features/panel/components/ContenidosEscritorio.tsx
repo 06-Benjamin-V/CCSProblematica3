@@ -22,7 +22,6 @@ const opcionesEstado: readonly Opcion<EstadoContenido | 'todos'>[] = [
   { valor: 'todos', etiqueta: 'Todos', resumen: 'todos' },
   { valor: 'publicado', etiqueta: 'Publicados', resumen: 'publicados' },
   { valor: 'borrador', etiqueta: 'Borradores', resumen: 'borradores' },
-  { valor: 'revision', etiqueta: 'En revisión', resumen: 'en revisión' },
   { valor: 'retirado', etiqueta: 'Retirados', resumen: 'retirados' },
 ];
 

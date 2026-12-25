@@ -3,7 +3,7 @@ import { borrarGuardado, leerGuardado, guardar } from '@/lib/almacen';
 import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
 import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
 import { contenidos, cuentas, panel, perfiles, videos } from './mock';
-import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, CuentaEncargado, DocumentoEditor, EnvioFotos, Indicadores, MedioEditor, NuevoEncargado, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
+import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, CuentaEncargado, DocumentoEditor, EnvioFotos, EstadoContenido, Indicadores, MedioEditor, NuevoEncargado, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
 
 // Datos del panel. Hoy salen de mock.ts y los cambios quedan en este navegador;
 // con Supabase se reemplaza el contenido de estas funciones, no quien las usa.
@@ -197,7 +197,10 @@ export async function duplicarContenido(cuenta: Cuenta, original: ContenidoPanel
 }
 
 const claveDocumentos = (escuelaId: EscuelaId) => `trafkintu:panel:documentos:${escuelaId}`;
-const leerDocumentos = (cuenta: Cuenta) => leerGuardado<Record<string, DocumentoEditor>>(claveDocumentos(cuenta.escuelaId)) ?? {};
+const estadosVigentes: readonly string[] = ['publicado', 'borrador', 'retirado'] satisfies EstadoContenido[];
+const leerDocumentos = (cuenta: Cuenta): Record<string, DocumentoEditor> =>
+  Object.fromEntries(Object.entries(leerGuardado<Record<string, DocumentoEditor>>(claveDocumentos(cuenta.escuelaId)) ?? {})
+    .map(([id, documento]) => [id, estadosVigentes.includes(documento.estado) ? documento : { ...documento, estado: 'publicado' }]));
 
 function filaDe(cuenta: Cuenta, documento: DocumentoEditor, anterior?: ContenidoPanel): ContenidoPanel {
   const primera = documento.bloques.flatMap(bloque =>
@@ -236,10 +239,9 @@ function exigirConexion() {
   if (!navigator.onLine) throw new Error('Sin conexión');
 }
 
-/** La persona responsable lo revisa antes de que aparezca en el sitio. */
-export async function enviarARevision(cuenta: Cuenta, documento: DocumentoEditor): Promise<void> {
+export async function publicarDocumento(cuenta: Cuenta, documento: DocumentoEditor): Promise<void> {
   exigirConexion();
-  await guardarDocumento(cuenta, { ...documento, estado: 'revision' });
+  await guardarDocumento(cuenta, { ...documento, estado: 'publicado' });
 }
 
 /** Hasta conectar Supabase Storage, la foto comprimida queda dentro del documento. */

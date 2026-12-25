@@ -24,7 +24,6 @@ export function ResumenMovil({ saludo, resumen }: { saludo: string; resumen: Res
   const cifras: { icono: NombreIcono; valor: number; etiqueta: string }[] = [
     { icono: 'listo', valor: indicadores.publicadas, etiqueta: 'Publicadas' },
     { icono: 'editar', valor: indicadores.borradores, etiqueta: 'Borradores' },
-    { icono: 'reloj', valor: indicadores.enRevision, etiqueta: 'En revisión' },
     { icono: 'hoja', valor: indicadores.hojasDelMes, etiqueta: 'Hojas este mes' },
   ];
 

@@ -98,7 +98,7 @@ function Formulario({ albumes, alEnviar }: { albumes: readonly ContenidoPanel[];
       await enviarFotos(cuenta, { albumId, fotos: imagenes, credito });
       alEnviar(imagenes.length, albumes.find(album => album.id === albumId)!.titulo);
     } catch {
-      avisar('No pudimos enviar las fotos. Vuelve a intentarlo.');
+      avisar('No pudimos publicar las fotos. Vuelve a intentarlo.');
       ocupar(null);
     }
   };
@@ -188,11 +188,11 @@ function Formulario({ albumes, alEnviar }: { albumes: readonly ContenidoPanel[];
 
       <div class={s.aviso}>
         <Icono nombre="info" medida={24} />
-        <p><strong>Las fotos se revisan antes de publicarse.</strong>Sube solo imágenes con autorización de las familias.</p>
+        <p><strong>Las fotos se publican directamente en el álbum.</strong>Sube solo imágenes con autorización de las familias.</p>
       </div>
 
       <button type="submit" class={`boton boton--primary ${s.ancho}`} disabled={ocupado !== null}>
-        {ocupado === 'enviando' ? 'Enviando…' : 'Enviar a revisión'}
+        {ocupado === 'enviando' ? 'Publicando…' : 'Publicar fotos'}
       </button>
     </form>
   );
@@ -208,11 +208,11 @@ function FotosEnviadas({ cantidad, album, alSubirMas }: { cantidad: number; albu
   return (
     <div class={s.enviadas}>
       <span class={s.circulo}><Icono nombre="listo" medida={36} /></span>
-      <h1 ref={titulo} tabIndex={-1}>{cantidad === 1 ? 'Foto enviada a revisión' : 'Fotos enviadas a revisión'}</h1>
+      <h1 ref={titulo} tabIndex={-1}>{cantidad === 1 ? 'Foto publicada' : 'Fotos publicadas'}</h1>
       <p>
         {cantidad === 1
-          ? `La foto se sumará a «${album}» cuando la revisen. Te avisaremos.`
-          : `Las ${cantidad} fotos se sumarán a «${album}» cuando las revisen. Te avisaremos.`}
+          ? `La foto se sumará a «${album}» en unos minutos.`
+          : `Las ${cantidad} fotos se sumarán a «${album}» en unos minutos.`}
       </p>
       <a class={`boton boton--primary ${s.ancho}`} href={rutas.panel.resumen}>Volver al resumen</a>
       <button type="button" class={`boton boton--secondary ${s.ancho}`} onClick={alSubirMas}>Subir más fotos</button>

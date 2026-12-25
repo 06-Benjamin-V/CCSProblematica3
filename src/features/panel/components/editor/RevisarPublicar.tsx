@@ -30,7 +30,7 @@ export function RevisarPublicar({ alPublicar, alCerrar }: { alPublicar: () => Pr
 
   return (
     <Ventana titulo="Revisar y publicar" compacta alCerrar={alCerrar}>
-      <p class="ventana__texto">Confirma la revisión de los datos y recursos antes de publicar.</p>
+      <p class="ventana__texto">Al publicar, el contenido quedará visible en el sitio público.</p>
       <div class={s.revision}>
         <Icono nombre="info" />
         <p><strong>Revisión del contenido</strong>Comprueba el título, la autoría y la accesibilidad de los bloques.</p>

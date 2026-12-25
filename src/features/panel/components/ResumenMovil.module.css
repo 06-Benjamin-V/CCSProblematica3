@@ -10,6 +10,7 @@
 
 .cifras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cifras li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--linea); border-radius: var(--radio-s); background: var(--tarjeta); color: var(--texto-suave); font: var(--texto-pequeno); }
+.cifras li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .cifras strong { color: var(--texto); font: var(--texto-h3); }
 
 .lista { padding: 0 16px; border: 1px solid var(--linea); border-radius: var(--radio-m); background: var(--tarjeta); }
