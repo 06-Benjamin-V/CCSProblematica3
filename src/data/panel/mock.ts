@@ -225,7 +225,7 @@ const videosDe = (escuelaId: EscuelaId): VideoPanel[] => publicaciones
       duracionSegundos: bloque.video.duracionSegundos,
       visibilidad: 'no-listado' as const,
       estado: 'publicado' as const,
-      portada: bloque.video.portada,
+      portada: bloque.video.portada ?? publicacion.foto,
       subido: mediodia(publicacion.fecha),
       publicacion: { id: publicacion.id, titulo: publicacion.titulo },
     }]

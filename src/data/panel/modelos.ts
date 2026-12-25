@@ -1,4 +1,4 @@
-import type { EscuelaId, Foto } from '@/data/publico/modelos';
+import type { EscuelaId, Foto, TamanoFoto } from '@/data/publico/modelos';
 
 export type Cargo = 'Encargada' | 'Encargado';
 
@@ -143,8 +143,6 @@ export interface MedioEditor {
   readonly duracionSegundos: number;
   readonly transcripcion: string;
 }
-
-export type TamanoFoto = 'pequena' | 'mediana' | 'grande' | 'completa';
 
 export type BloqueEditor =
   | { readonly id: string; readonly tipo: 'texto'; readonly formato: 'parrafo' | 'subtitulo'; readonly html: string }

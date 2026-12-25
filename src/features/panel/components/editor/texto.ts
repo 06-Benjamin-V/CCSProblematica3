@@ -1,7 +1,9 @@
+import { enlaceValido } from '@/lib/texto-enriquecido';
+
+export { enlaceValido };
+
 const escapar = (texto: string) => texto.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const escaparAtributo = (texto: string) => escapar(texto).replaceAll('"', '&quot;');
-
-export const enlaceValido = (href: string) => /^(https?:\/\/|mailto:)/i.test(href.trim());
 
 function limpiarNodo(nodo: Node): string {
   if (nodo.nodeType === Node.TEXT_NODE) return escapar(nodo.textContent ?? '');

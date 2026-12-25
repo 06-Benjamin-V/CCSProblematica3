@@ -10,7 +10,8 @@ import orillaLagoBudi from '@/assets/fotos/orilla-lago-budi.webp';
 import paisajeLagoBudi from '@/assets/fotos/paisaje-lago-budi.webp';
 import paisajeVegasChivilcan from '@/assets/fotos/paisaje-vegas-chivilcan.webp';
 import visitaRuka from '@/assets/fotos/visita-ruka.webp';
-import type { Album, BloqueArticulo, Comentario, Escuela, Especie, Poema, Portada, Publicacion, RelatoTerritorio, Territorio } from './modelos';
+import { textoDeBloque } from '@/lib/texto-enriquecido';
+import type { Album, BloqueArticulo, Comentario, Escuela, Especie, Poema, Portada, Publicacion, RelatoTerritorio, Territorio, Video } from './modelos';
 
 // Datos de ejemplo para el desarrollo del sitio público.
 
@@ -273,6 +274,20 @@ export const escuelas: readonly Escuela[] = [
   },
 ];
 
+const recorridoHumedal: Video = {
+  titulo: 'Recorrido junto al humedal',
+  src: '/media/ejemplos/recorrido-humedal.mp4',
+  subtitulos: '/media/ejemplos/recorrido-humedal.vtt',
+  portada: { src: paisajeVegasChivilcan, alt: '' },
+  duracionSegundos: 24,
+  transcripcion: [
+    'Caminamos por el borde del estero, mirando dónde crecen los juncos.',
+    'Desde la loma se ve todo el humedal de Vegas de Chivilcán.',
+    'Más adelante encontramos un islote donde descansan las aves.',
+    'Cerramos el recorrido escuchando el humedal en silencio.',
+  ],
+};
+
 // Cuerpos de ejemplo. La narración lee la bajada y el cuerpo, así que su
 // transcripción se arma con el mismo texto.
 const cuerpoHumedal: readonly BloqueArticulo[] = [
@@ -281,22 +296,7 @@ const cuerpoHumedal: readonly BloqueArticulo[] = [
   { tipo: 'parrafo', texto: 'Este espacio reúne lo que la comunidad decidió compartir: experiencias que pueden encontrarse con las de la otra escuela, sin perder su origen ni su sentido.' },
   { tipo: 'parrafo', texto: 'Caminamos en silencio durante algunos minutos. Así aparecieron sonidos que antes no notábamos: el viento entre los juncos, el agua que corre bajo las piedras y el llamado de un trile escondido.' },
   { tipo: 'cita', texto: 'Antes de hablar, el humedal nos pidió escuchar.', autor: 'Estudiante de 5.º básico' },
-  {
-    tipo: 'video',
-    video: {
-      titulo: 'Recorrido junto al humedal',
-      src: '/media/ejemplos/recorrido-humedal.mp4',
-      subtitulos: '/media/ejemplos/recorrido-humedal.vtt',
-      portada: { src: paisajeVegasChivilcan, alt: '' },
-      duracionSegundos: 24,
-      transcripcion: [
-        'Caminamos por el borde del estero, mirando dónde crecen los juncos.',
-        'Desde la loma se ve todo el humedal de Vegas de Chivilcán.',
-        'Más adelante encontramos un islote donde descansan las aves.',
-        'Cerramos el recorrido escuchando el humedal en silencio.',
-      ],
-    },
-  },
+  { tipo: 'video', video: recorridoHumedal },
   { tipo: 'parrafo', texto: 'Las fotografías y los relatos conservan su escuela y su autoría. Si quieres reutilizarlos, consulta primero a la comunidad que los compartió.' },
 ];
 
@@ -315,8 +315,28 @@ const cuerpoCisnes: readonly BloqueArticulo[] = [
   { tipo: 'parrafo', texto: 'Repetiremos el conteo en primavera para comparar los registros y compartirlos con la otra escuela.' },
 ];
 
-const textoDe = (cuerpo: readonly BloqueArticulo[]) =>
-  cuerpo.flatMap(bloque => (bloque.tipo === 'video' ? [] : [bloque.texto]));
+const vegasChivilcan = territorios.find(territorio => territorio.id === 'vegas-chivilcan')!;
+
+const cuerpoRuka: readonly BloqueArticulo[] = [
+  { tipo: 'texto', html: '<p>Pasamos la mañana <strong>junto a la ruka</strong>, escuchando a quienes nos recibieron. Antes de ir preparamos la visita en la sala y leímos sobre <a href="https://es.wikipedia.org/wiki/Ruca">cómo se construye una ruka</a>.</p><p>Para la salida acordamos tres cuidados:</p><ul><li>Escuchar sin interrumpir.</li><li>Preguntar antes de tomar una fotografía.</li><li>Dejar el lugar como lo encontramos.</li></ul>' },
+  { tipo: 'subtitulo', texto: 'El camino también enseña' },
+  { tipo: 'parrafo', texto: 'De regreso nos detuvimos frente al humedal para mirar el paisaje y anotar lo que más nos llamó la atención.' },
+  { tipo: 'foto', foto: vegasChivilcan.paisaje, tamano: 'grande', pie: 'El humedal Vegas de Chivilcán, en el camino de regreso.', credito: vegasChivilcan.paisaje.credito },
+  { tipo: 'audio', audio: vegasChivilcan.relatos[0]!.narracion!, titulo: 'El agua como lugar de encuentro' },
+  { tipo: 'cita', texto: 'Aprendimos más escuchando que preguntando.' },
+  {
+    tipo: 'galeria',
+    columnas: 3,
+    fotos: [
+      { src: visitaRuka, alt: 'Estudiantes escuchan a un guía junto a figuras de madera y una ruka' },
+      { src: esteroHumedal, alt: 'Estero de aguas claras entre pastizales dorados y cerros' },
+      { src: escuelaMonteVerde, alt: 'Estudiantes y docentes reunidos bajo el alero de la Escuela Reducción Monte Verde' },
+    ],
+  },
+  { tipo: 'video', video: { ...recorridoHumedal, portada: undefined } },
+];
+
+const textoDe = (cuerpo: readonly BloqueArticulo[]) => cuerpo.flatMap(textoDeBloque);
 
 export const publicaciones: readonly Publicacion[] = [
   {
@@ -370,6 +390,7 @@ export const publicaciones: readonly Publicacion[] = [
     etiqueta: 'Monte Verde · Cultura',
     texto: 'Una jornada para escuchar y aprender en comunidad.',
     foto: { src: visitaRuka, alt: 'Estudiantes escuchan a un guía junto a figuras de madera y una ruka' },
+    cuerpo: cuerpoRuka,
     hojas: 12,
   },
   {

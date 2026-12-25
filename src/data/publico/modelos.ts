@@ -76,9 +76,15 @@ export interface Publicacion extends FichaPublica {
 
 export type BloqueArticulo =
   | { readonly tipo: 'parrafo'; readonly texto: string }
+  | { readonly tipo: 'texto'; readonly html: string }
   | { readonly tipo: 'subtitulo'; readonly texto: string }
-  | { readonly tipo: 'cita'; readonly texto: string; readonly autor: string }
-  | { readonly tipo: 'video'; readonly video: Video };
+  | { readonly tipo: 'cita'; readonly texto: string; readonly autor?: string }
+  | { readonly tipo: 'video'; readonly video: Video }
+  | { readonly tipo: 'foto'; readonly foto: Foto; readonly tamano: TamanoFoto; readonly pie?: string; readonly credito?: Credito }
+  | { readonly tipo: 'galeria'; readonly fotos: readonly Foto[]; readonly columnas: 2 | 3 | 4; readonly credito?: Credito }
+  | { readonly tipo: 'audio'; readonly audio: Narracion; readonly titulo: string };
+
+export type TamanoFoto = 'pequena' | 'mediana' | 'grande' | 'completa';
 
 /** Archivo de audio o video con su duración, para mostrarla antes de cargarlo. */
 interface Medio {
@@ -92,7 +98,7 @@ export type Narracion = Medio;
 
 export interface Video extends Medio {
   readonly titulo: string;
-  readonly portada: Foto;
+  readonly portada?: Foto;
   /** Subtítulos en español (WebVTT). */
   readonly subtitulos?: string;
 }
