@@ -76,6 +76,25 @@ borrador ──publicar──▶ publicado ──retirar──▶ retirado
 
 La moderación sí existe para los comentarios: `pendiente` o `publicado`.
 
+## Del editor al sitio
+
+El editor guarda `BloqueEditor[]` y la publicación recibe `BloqueArticulo[]` en
+`Publicacion.cuerpo`. Al conectar la base hay que convertir uno en el otro:
+
+| Bloque del editor | Bloque del sitio |
+|---|---|
+| `texto` con formato `parrafo` | `texto`, con su HTML |
+| `texto` con formato `subtitulo` | `subtitulo`, sin etiquetas (`textoDeHtml`) |
+| `foto`, `galeria` | `foto`, `galeria`. Se omiten las imágenes sin `src` |
+| `audio`, `video` | `audio`, `video`. El pie pasa a ser el título |
+
+La primera `foto` es la principal: va en `Publicacion.foto` y no se repite en el cuerpo.
+
+El sitio limpia el HTML con `limpiarHtmlGuardado` (`src/lib/texto-enriquecido.ts`) antes
+de mostrarlo. No hay que quitar ese paso, aunque el editor también lo limpie.
+
+La publicación «Una visita para aprender junto a la ruka» trae un ejemplo de cada bloque.
+
 ## Diferencias con el esquema de `feature/backend`
 
 Comparado con `20261113000000_db.sql`. Conviene resolverlas antes de escribir consultas.
