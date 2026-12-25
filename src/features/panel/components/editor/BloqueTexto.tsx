@@ -128,8 +128,9 @@ export function BloqueTexto({ bloque, seleccionado, poema, formatos, herramienta
         data-placeholder={indicaciones[bloque.formato]}
         onInput={publicar}
         onBlur={() => {
-          const limpio = limpiarHtml(editable.current!.innerHTML);
-          if (limpio !== editable.current!.innerHTML) editable.current!.innerHTML = limpio;
+          if (!editable.current) return;
+          const limpio = limpiarHtml(editable.current.innerHTML);
+          if (limpio !== editable.current.innerHTML) editable.current.innerHTML = limpio;
           publicar();
         }}
         onPaste={evento => {
