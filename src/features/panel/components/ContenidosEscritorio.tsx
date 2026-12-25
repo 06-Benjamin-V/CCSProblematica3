@@ -222,7 +222,7 @@ export function ContenidosEscritorio({ contenidos, acciones }: { contenidos: rea
         <Ventana titulo={confirmacion.accion === 'retirar' ? 'Retirar del sitio' : 'Eliminar contenido'} compacta alCerrar={() => confirmar(null)}>
           <p class="ventana__texto">
             {confirmacion.accion === 'retirar'
-              ? 'Dejará de verse en el sitio público. Podrás volver a publicarlo cuando quieras.'
+              ? 'Dejará de verse en el sitio público y quedará en «Retirados», donde podrás volver a publicarlo o eliminarlo.'
               : 'Se eliminará de forma permanente. Esta acción no se puede deshacer.'}
           </p>
           <div class="ventana__acciones">
