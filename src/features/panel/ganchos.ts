@@ -1,4 +1,5 @@
-import { sesionVencida, vencerSesion } from '@/lib/sesion';
+import { rutas } from '@/lib/rutas';
+import { alCerrarseEnOtraPestana, marcarActividad, sesionVencida, vencerSesion } from '@/lib/sesion';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 /** Carga datos al montar; `undefined` mientras llegan y `error` si la carga falla. */
@@ -50,6 +51,7 @@ export function useSesionVencida() {
   useEffect(() => {
     if (vencida) return;
     let ultima = Date.now();
+    marcarActividad();
     // Se compara la hora porque, con el equipo suspendido, los temporizadores no corren.
     const revisar = () => {
       if (!sesionVencida(ultima)) return false;
@@ -57,13 +59,22 @@ export function useSesionVencida() {
       cambiar(true);
       return true;
     };
-    const actividad = () => { if (!revisar()) ultima = Date.now(); };
+    const actividad = () => {
+      if (revisar()) return;
+      ultima = Date.now();
+      marcarActividad();
+    };
+    const dejarDeEscuchar = alCerrarseEnOtraPestana(() => {
+      if (sesionVencida()) cambiar(true);
+      else location.replace(rutas.accesoDesde(location.pathname + location.search));
+    });
     const eventos = ['pointerdown', 'pointermove', 'keydown', 'scroll'] as const;
     const intervalo = setInterval(revisar, 30_000);
     document.addEventListener('visibilitychange', revisar);
     for (const evento of eventos) addEventListener(evento, actividad, { passive: true, capture: true });
     return () => {
       clearInterval(intervalo);
+      dejarDeEscuchar();
       document.removeEventListener('visibilitychange', revisar);
       for (const evento of eventos) removeEventListener(evento, actividad, { capture: true });
     };
