@@ -1,4 +1,5 @@
-import type { EscuelaId } from '@/data/publico/modelos';
+import { escuelas, publicaciones } from '@/data/publico/mock';
+import type { Escuela, EscuelaId, Publicacion } from '@/data/publico/modelos';
 import { borrarGuardado, leerGuardado, guardar } from '@/lib/almacen';
 import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
 import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
@@ -50,6 +51,16 @@ export async function crearEncargado(cuenta: Cuenta, { contrasena: _, ...nuevo }
 export async function cambiarAcceso(cuenta: Cuenta, correo: string, activa: boolean): Promise<void> {
   exigirAdministrador(cuenta);
   guardar(CLAVE_ENCARGADOS, leerEncargados().map(encargado => (encargado.correo === correo ? { ...encargado, activa } : encargado)));
+}
+
+export interface EscuelaPanel {
+  readonly id: EscuelaId;
+  readonly titulo: string;
+  readonly nombreCorto: string;
+}
+
+export async function listarEscuelas(): Promise<readonly EscuelaPanel[]> {
+  return escuelas.map(({ id, titulo, nombreCorto }) => ({ id, titulo, nombreCorto }));
 }
 
 export interface Resumen {
@@ -268,12 +279,14 @@ const clavePerfil = (escuelaId: EscuelaId, version: 'borrador' | 'publicado') =>
 export interface EstadoPerfil {
   readonly perfil: PerfilEscuela;
   readonly sinPublicar: boolean;
+  readonly escuelas: readonly Escuela[];
+  readonly publicaciones: readonly Publicacion[];
 }
 
 export async function obtenerPerfil(escuelaId: EscuelaId): Promise<EstadoPerfil> {
   const borrador = leerGuardado<PerfilEscuela>(clavePerfil(escuelaId, 'borrador'));
   const publicado = leerGuardado<PerfilEscuela>(clavePerfil(escuelaId, 'publicado')) ?? perfiles[escuelaId];
-  return { perfil: borrador ?? publicado, sinPublicar: Boolean(borrador) };
+  return { perfil: borrador ?? publicado, sinPublicar: Boolean(borrador), escuelas, publicaciones };
 }
 
 export async function guardarPerfil(cuenta: Cuenta, perfil: PerfilEscuela): Promise<void> {

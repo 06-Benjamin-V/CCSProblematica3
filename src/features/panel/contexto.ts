@@ -1,5 +1,6 @@
 import { createContext } from 'preact';
 import { useContext } from 'preact/hooks';
+import type { EscuelaPanel } from '@/data/panel/consultas';
 import type { Ajustes, Aviso, ComentarioPendiente, Cuenta } from '@/data/panel/modelos';
 import type { EscuelaId } from '@/data/publico/modelos';
 
@@ -9,6 +10,7 @@ export interface Panel {
   readonly ajustes: Ajustes;
   readonly avisos: readonly Aviso[];
   readonly pendientes: readonly ComentarioPendiente[];
+  readonly escuelas: readonly EscuelaPanel[];
   readonly escritorio: boolean;
   marcarLeidos(): void;
   actualizarPendientes(): Promise<void>;

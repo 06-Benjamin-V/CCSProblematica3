@@ -1,5 +1,4 @@
 import type { BloqueEditor, DocumentoEditor } from '@/data/panel/modelos';
-import { escuelas } from '@/data/publico/mock';
 import { textoDeHtml } from '@/lib/texto-enriquecido';
 import { usePanel } from '../../contexto';
 import { nombreEstado } from '../Estado';
@@ -57,7 +56,7 @@ function Bloque({ bloque, poema }: { bloque: BloqueEditor; poema: boolean }) {
 }
 
 export function VistaPrevia({ documento }: { documento: DocumentoEditor }) {
-  const { cuenta } = usePanel();
+  const { cuenta, escuelas } = usePanel();
   const { tipo, datos, narracion } = documento;
   const escuela = escuelas.find(item => item.id === cuenta.escuelaId)?.titulo;
   const etiqueta = tipo === 'ficha' ? datos.grupo : tipo === 'poema' ? datos.formato : datos.categoria;
