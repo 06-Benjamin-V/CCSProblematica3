@@ -60,7 +60,8 @@ que comprobar la RLS.
 | `aprobarComentario`, `pedirEdicion`, `retirarComentario`, `responderComentario` | Acciones de moderación |
 | `listarAvisos`, `marcarAvisosLeidos` | Avisos de la cuenta |
 | `obtenerAjustes`, `guardarAjustes` | Nombre y preferencias de avisos |
-| `obtenerPerfil`, `guardarPerfil`, `publicarPerfil` | Perfil de la escuela, con borrador y versión publicada |
+| `listarEscuelas` | Identificador, título y nombre corto de cada escuela |
+| `obtenerPerfil`, `guardarPerfil`, `publicarPerfil` | Perfil de la escuela, con borrador y versión publicada. `obtenerPerfil` trae además las escuelas y publicaciones que muestra esa página |
 | `listarVideos(escuelaId)` | Videos del canal de YouTube |
 
 ## Estados de un contenido
@@ -146,8 +147,8 @@ La clave `service_role` va solo en las Edge Functions. Nunca en el navegador, en
 7. Conectar comentarios, perfil, avisos y ajustes.
 8. Borrar los archivos `mock.ts`.
 
-`BarraEditor.tsx`, `VistaPrevia.tsx`, `PaginaPerfil.tsx` y `documentos.ts` todavía
-importan datos de ejemplo directamente. Hay que cambiarlos antes del último paso.
+Solo los archivos de `src/data` importan datos de ejemplo. Entre ellos está
+`src/data/panel/documentos.ts`: antes del último paso hay que quitarle `documentoDeEjemplo`.
 
 ## Lo que falta en el frontend hasta tener backend
 
