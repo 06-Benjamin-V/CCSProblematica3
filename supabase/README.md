@@ -1,20 +1,32 @@
 # Backend Supabase
 
-Esta carpeta versiona configuración local, migraciones SQL, permisos RLS y
-funciones. El proyecto remoto se conectará cuando definamos su modelo de datos.
+Esta carpeta versiona la configuración local, las migraciones SQL, los permisos y las
+funciones.
 
 ## Entorno local
 
 Con Docker activo, ejecutar desde la raíz:
 
 ```sh
-npm run supabase -- start
-npm run supabase -- status
+npm run supabase -- start      # aplica migraciones y seed.sql
+npm run supabase -- status     # dirección y clave pública para .env
+npm run supabase -- db reset --local
+npm run supabase -- test db    # pruebas de permisos
 npm run supabase -- stop
 ```
 
-El registro público está deshabilitado en `config.toml`: las cuentas serán de
-encargados autorizados. No hay credenciales ni cuentas predefinidas.
+`seed.sql` es solo para desarrollo. Crea contenidos de ejemplo y estas cuentas, todas
+con la contraseña `trafkintu-local`:
+
+| Correo | Cuenta |
+|---|---|
+| `encargada@monteverde.cl` | Encargada de Monte Verde |
+| `encargado@rucaraqui.cl` | Encargado de Ruca Raqui |
+| `admin@trafkintu.cl` | Administración |
+
+Los correos de recuperación llegan a http://127.0.0.1:54324.
+
+`db reset` borra la base local y la reconstruye.
 
 ## Migraciones
 
@@ -22,15 +34,25 @@ encargados autorizados. No hay credenciales ni cuentas predefinidas.
 npm run supabase -- migration new nombre_del_cambio
 ```
 
-Guardar tablas y políticas RLS en `migrations/`. Todas las tablas expuestas
-deben incluir permisos explícitos antes de usarse desde el navegador.
+- Las tablas nuevas necesitan RLS **y** `GRANT` explícitos.
+- El navegador no escribe en las tablas: llama a funciones que comprueban la cuenta,
+  el rol y la escuela. Ver [docs/db.md](../docs/db.md).
+- Al cambiar un permiso, agregar su caso en `tests/permisos.test.sql`.
 
-`seed.sql` está vacío intencionalmente. Se completará con datos de desarrollo
-cuando exista un esquema. No ejecutar `db reset` contra datos que quieras
-conservar: reconstruye la base local a partir de las migraciones y el seed.
+El CI no aplica cambios SQL ni ejecuta estas pruebas.
 
-No ejecutar `link`, `db push` o despliegues de funciones hasta seleccionar el
-proyecto remoto y revisar las migraciones. El CI actual no aplica cambios SQL.
+## Proyecto remoto
 
-Las funciones usan el entorno de Supabase y se verifican por separado; no se
-incluyen en el chequeo TypeScript del frontend.
+Todavía no se ha aplicado nada en un proyecto remoto. Antes de `db push`, revisar las
+migraciones y respaldar los datos si los hay. Después:
+
+1. Aplicar las migraciones con `db push`, sin `--include-seed`. Crean las dos escuelas y
+   los territorios.
+2. Crear la primera cuenta de administración: el usuario en *Authentication* y su fila en
+   `public.usuario`, con `rol = 'administrador'`, `activo = true`, `correo` e `id_auth`.
+   Las demás se crean desde el panel.
+3. Desplegar `crear-usuario` y `rebuild-sitio`, y definir el secreto
+   `VERCEL_DEPLOY_HOOK_URL`.
+4. En *Authentication*: desactivar el registro, agregar `/acceso/nueva-contrasena/` del
+   dominio a las direcciones permitidas y configurar un SMTP propio.
+5. Definir las variables públicas en Vercel.
