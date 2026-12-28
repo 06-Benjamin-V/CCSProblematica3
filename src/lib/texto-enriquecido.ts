@@ -52,5 +52,10 @@ export function limpiarHtmlGuardado(html: string): string {
 export const textoDeHtml = (html: string) =>
   decodificar(html.replace(/<br>|<\/(p|li)>/gi, ' ').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
 
+/** Texto de un poema: un verso por línea y una línea en blanco entre estrofas. */
+export const versosDeHtml = (html: string) =>
+  decodificar(html.replace(/<br><\/(p|li)>|<br>|<\/(p|li)>/gi, '\n').replace(/<[^>]*>/g, ''))
+    .split('\n').map(verso => verso.trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
 export const textoDeBloque = (bloque: BloqueArticulo): string[] =>
   'texto' in bloque ? [bloque.texto] : bloque.tipo === 'texto' ? [textoDeHtml(bloque.html)] : [];

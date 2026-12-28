@@ -13,7 +13,7 @@ const { credito, enlaces = false, class: className } = Astro.props;
 ---
 <p class:list={['credito', className]} data-sobre-foto>
   {enlaces ? (
-    <>Foto: <a href={credito.fuenteUrl}>{credito.autor}</a> · <a href={credito.licenciaUrl}>{credito.licencia}</a></>
+    <>Foto: {credito.fuenteUrl ? <a href={credito.fuenteUrl}>{credito.autor}</a> : credito.autor} · {credito.licenciaUrl ? <a href={credito.licenciaUrl}>{credito.licencia}</a> : credito.licencia}</>
   ) : (
     <>Foto: {credito.autor} · {credito.licencia}</>
   )}

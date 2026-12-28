@@ -1,4 +1,5 @@
 ---
+import '@/styles/campos.css';
 import ArrowIcon from '@/components/icons/ArrowIcon.svg';
 import LockIcon from '@/components/icons/LockIcon.svg';
 import type { Comentario, Escuela } from '@/data/publico/modelos';
@@ -6,13 +7,14 @@ import { rutas } from '@/lib/rutas';
 import ComentarioEscuela from './ComentarioEscuela.astro';
 
 interface Props {
+  publicacionId: string;
   comentarios: readonly Comentario[];
   escuelas: readonly Escuela[];
 }
 
 // Conversación entre escuelas: solo los encargados comentan. El público la lee
 // y ve cómo ingresar; las respuestas van bajo el comentario que responden.
-const { comentarios, escuelas } = Astro.props;
+const { publicacionId, comentarios, escuelas } = Astro.props;
 
 const raiz = comentarios.filter(comentario => !comentario.respondeA);
 const respuestas = (id: string) => comentarios.filter(comentario => comentario.respondeA === id);
@@ -51,20 +53,59 @@ const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(coment
       Ingresar para comentar <ArrowIcon aria-hidden="true" />
     </a>
   </p>
-  <p class="participar" data-con-sesion hidden>
-    <span>Ya ingresaste. Podrás comentar desde aquí cuando se conecten las cuentas de las escuelas.</span>
-    <a class="boton boton--ghost" href={rutas.panel.comentarios}>
-      Ir a los comentarios del panel <ArrowIcon aria-hidden="true" />
-    </a>
-  </p>
+  <form class="comentar" novalidate data-con-sesion data-publicacion={publicacionId} hidden>
+    <div class="campo">
+      <label for="comentario">Comentar en nombre de tu escuela</label>
+      <textarea id="comentario" name="comentario" maxlength="400" required aria-describedby="comentario-ayuda comentario-error"></textarea>
+      <p id="comentario-ayuda" class="comentar__ayuda">Se publica con tu nombre y el de tu escuela. Hasta 400 caracteres.</p>
+      <p id="comentario-error" class="campo__error" data-comentario-error hidden></p>
+    </div>
+    <button type="submit" class="boton boton--primary">Publicar comentario</button>
+    <p class="comentar__estado" role="status" data-comentario-estado></p>
+  </form>
 </section>
 
 <script>
   import { leerSesion } from '@/lib/sesion';
 
-  if (leerSesion()) {
+  const formulario = document.querySelector<HTMLFormElement>('[data-con-sesion]');
+  if (formulario && leerSesion()) {
     document.querySelector('[data-sin-sesion]')?.setAttribute('hidden', '');
-    document.querySelector('[data-con-sesion]')?.removeAttribute('hidden');
+    formulario.hidden = false;
+
+    const campo = formulario.querySelector('textarea')!;
+    const boton = formulario.querySelector('button')!;
+    const error = formulario.querySelector<HTMLElement>('[data-comentario-error]')!;
+    const estado = formulario.querySelector<HTMLElement>('[data-comentario-estado]')!;
+    const fallar = (mensaje: string) => {
+      error.textContent = mensaje;
+      error.hidden = !mensaje;
+      campo.setAttribute('aria-invalid', String(Boolean(mensaje)));
+      if (mensaje) campo.focus();
+    };
+    campo.addEventListener('input', () => { if (!error.hidden) fallar(''); });
+
+    formulario.addEventListener('submit', async evento => {
+      evento.preventDefault();
+      estado.textContent = '';
+      const texto = campo.value.trim();
+      if (!texto) return fallar('Escribe un comentario para publicarlo.');
+      // Se lee al enviar: la sesión pudo cerrarse con la página abierta.
+      const cuenta = leerSesion();
+      if (!cuenta) return fallar('Tu sesión terminó. Vuelve a ingresar para comentar.');
+      boton.disabled = true;
+      try {
+        const { comentar } = await import('@/data/panel/consultas');
+        const resultado = await comentar(cuenta, formulario.dataset.publicacion!, texto);
+        campo.value = '';
+        estado.textContent = resultado === 'publicado'
+          ? 'Comentario publicado. Se verá aquí en unos minutos.'
+          : 'El filtro de lenguaje retuvo tu comentario. Se verá cuando la escuela que publicó lo apruebe.';
+      } catch {
+        fallar('No pudimos publicar el comentario. Inténtalo otra vez.');
+      }
+      boton.disabled = false;
+    });
   }
 
   // Fechas relativas («Hace 2 días») calculadas al abrir la página, porque el
@@ -103,7 +144,12 @@ const hilo = raiz.map(comentario => ({ comentario, respuestas: respuestas(coment
   .respuestas { margin-top: 24px; padding-left: 60px; }
 
   .participar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
-  .participar[hidden] { display: none; }
+  .participar[hidden],
+  .comentar[hidden] { display: none; }
+  .comentar { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .comentar .campo { width: 100%; }
+  .comentar__ayuda,
+  .comentar__estado { margin: 0; color: var(--texto-suave); font: var(--texto-pequeno); }
   .participar :global(.participar__candado) { width: 18px; height: 18px; }
   .participar .boton :global(svg) { width: 20px; height: 20px; }
 

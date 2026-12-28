@@ -12,6 +12,7 @@ export interface Foto {
 /** Atribución de una imagen que no es de elaboración propia. */
 export interface Credito {
   readonly autor: string;
+  /** Vacía si no hay una dirección que enlazar, como en la licencia. */
   readonly fuenteUrl: string;
   readonly licencia: string;
   readonly licenciaUrl: string;
