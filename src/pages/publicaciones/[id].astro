@@ -15,6 +15,7 @@ import ConversacionEscuelas from '@/features/publicacion/components/Conversacion
 import CuerpoArticulo from '@/features/publicacion/components/CuerpoArticulo.astro';
 import { minutos } from '@/lib/duracion';
 import { rutas } from '@/lib/rutas';
+import { textoDeBloque } from '@/lib/texto-enriquecido';
 
 // Una página por publicación: /publicaciones/humedal/, /publicaciones/cisnes/…
 export const getStaticPaths = (async () => {
@@ -40,7 +41,7 @@ const cuerpo: readonly BloqueArticulo[] = publicacion.cuerpo ?? [{ tipo: 'parraf
 const autoria = publicacion.autoria ?? `Comunidad de la ${escuela.titulo}`;
 
 // Lectura a unas 200 palabras por minuto.
-const palabras = [bajada, ...cuerpo.flatMap(bloque => ('texto' in bloque ? [bloque.texto] : []))].join(' ').split(/\s+/).length;
+const palabras = [bajada, ...cuerpo.flatMap(textoDeBloque)].join(' ').split(/\s+/).length;
 const lectura = minutos((palabras / 200) * 60);
 const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(publicacion.fecha));
 ---
@@ -76,7 +77,7 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
         </figure>
 
         <div class="texto">
-          <CuerpoArticulo bloques={cuerpo} />
+          <CuerpoArticulo bloques={cuerpo} foto={publicacion.foto} />
         </div>
 
         <div class="comentarios">
@@ -178,6 +179,7 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
     .sigue ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   :global(html[data-lectura="true"]) .articulo { grid-template-columns: minmax(0, 808px); justify-content: center; }
+  :global(html[data-lectura="true"]) .sigue ul { grid-template-columns: 1fr; }
 
   @media (max-width: 40rem) {
     .articulo { padding: 24px 20px 16px; gap: 24px; }

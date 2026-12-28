@@ -37,7 +37,7 @@ const primera = especies[0];
           <a class="ficha" href={rutas.especie(territorio.id, especie.id)} data-ficha={especie.id} data-ficha-tarjeta>
             <div class="ficha__foto">
               <Photo photo={especie.foto} widths={[300, 600]} sizes="(max-width: 40rem) 45vw, (max-width: 64rem) 30vw, 260px" decorative />
-              <CreditoFoto credito={especie.foto.credito} />
+              {especie.foto.credito && <CreditoFoto credito={especie.foto.credito} />}
             </div>
             <span class="ficha__clase">{especie.clase}</span>
             <h3>{especie.nombreComun}</h3>
@@ -82,6 +82,7 @@ const primera = especies[0];
     padding: 0;
     list-style: none;
   }
+  :global(html[data-lectura="true"]) .tarjetas { grid-template-columns: 1fr; }
   .tarjetas li { display: flex; }
 
   .ficha {
@@ -92,11 +93,12 @@ const primera = especies[0];
     gap: 12px;
     padding: 20px;
     border-radius: var(--radio-l);
-    background: #fff;
+    background: var(--tarjeta);
     color: var(--texto);
     text-decoration: none;
     transition: box-shadow 160ms ease;
   }
+  :global(html[data-contraste="alto"]) .ficha { box-shadow: var(--elevacion-1); }
   .ficha:hover { box-shadow: var(--elevacion-2); }
   .ficha:hover h3 { text-decoration: underline; text-underline-offset: .2em; }
 
@@ -108,6 +110,7 @@ const primera = especies[0];
     border-radius: var(--radio-m);
     background: var(--arena-100);
   }
+  :global(html[data-lectura="true"]) .ficha__foto { height: clamp(180px, 40vw, 420px); }
   .ficha__foto :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
 
   .ficha__clase {

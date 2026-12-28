@@ -38,6 +38,8 @@ const { poemas } = Astro.props;
 </section>
 
 <script>
+  import { movimientoReducido } from '@/lib/preferencias';
+
   for (const carrusel of document.querySelectorAll<HTMLElement>('[data-carrusel]')) {
     const pista = carrusel.querySelector<HTMLElement>('[data-carrusel-pista]')!;
     const tarjetas = [...pista.children] as HTMLElement[];
@@ -76,7 +78,7 @@ const { poemas } = Astro.props;
 
     const mover = (direccion: 1 | -1) => {
       const { paso, visibles } = medir();
-      const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reducido = movimientoReducido();
       pista.scrollBy({ left: direccion * paso * visibles, behavior: reducido ? 'auto' : 'smooth' });
     };
     anterior.addEventListener('click', () => mover(-1));
@@ -105,7 +107,7 @@ const { poemas } = Astro.props;
   }
   .queridos__controles h2 { margin: 0; color: #fff; font: var(--texto-h3); letter-spacing: -0.01em; }
   .queridos__flechas { display: flex; align-items: center; gap: 8px; }
-  .queridos__posicion { margin: 0 4px 0 0; color: var(--arena-200); font: var(--texto-pequeno); font-variant-numeric: tabular-nums; }
+  .queridos__posicion { margin: 0 4px 0 0; color: var(--sobre-oscuro); font: var(--texto-pequeno); font-variant-numeric: tabular-nums; }
   .queridos :global(.queridos__flecha svg) { width: 20px; height: 20px; }
   .queridos :global(.queridos__flecha:disabled) {
     border-color: #ffffff59;
@@ -130,6 +132,7 @@ const { poemas } = Astro.props;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
+  :global(html[data-lectura="true"]) .queridos__pista { grid-auto-columns: 100%; }
   .queridos__pista::-webkit-scrollbar { display: none; }
   .queridos__pista > li { scroll-snap-align: start; }
 

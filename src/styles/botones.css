@@ -22,9 +22,9 @@
 
 .boton--primary { background: var(--accion); color: #fff; }
 .boton--primary:hover { background: var(--accion-hover); }
-.boton--secondary { background: #fff; color: var(--texto); border-color: var(--piedra-200); }
+.boton--secondary { background: var(--tarjeta); color: var(--texto); border-color: var(--piedra-200); }
 .boton--secondary:hover { background: var(--arena-100); }
-.boton--light { background: #fff; color: var(--texto); }
+.boton--light { background: var(--tarjeta); color: var(--texto); }
 .boton--light:hover { background: var(--arena-100); }
 .boton--ghost { min-height: 44px; padding-inline: 4px; background: transparent; color: var(--titulo); }
 .boton--ghost:hover { text-decoration: underline; text-underline-offset: .2em; }

@@ -124,6 +124,7 @@ const autoriaCorta = (item: Poema) => (item.curso ? `${item.autoria}, ${item.cur
     margin-inline: auto;
     padding: 48px var(--margen-pagina) 80px;
   }
+  :global(html[data-lectura="true"]) .pagina { grid-template-columns: minmax(0, 824px); justify-content: center; }
   .lectura { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
   .lateral { display: flex; flex-direction: column; gap: 20px; padding-top: 54px; }
 

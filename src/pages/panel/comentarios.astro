@@ -1,0 +1,7 @@
+---
+import { PaginaComentarios } from '@/features/panel/components/PaginaComentarios';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Comentarios | Panel de encargados" indexar={false}>
+  <PaginaComentarios client:only="preact" />
+</Documento>

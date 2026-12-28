@@ -32,7 +32,7 @@ interface Opciones {
   alAplicar?: (estado: EstadoListado, total: number) => void;
 }
 
-const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+export const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
 
 export class ListadoFiltrable {
   private q = '';

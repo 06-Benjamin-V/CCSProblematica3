@@ -31,9 +31,9 @@ const { escuela, label = nombres[escuela], onImage = false, dot = true } = Astro
     font: var(--texto-etiqueta);
     white-space: nowrap;
   }
-  .etiqueta--ruca-raqui { background: var(--arena-100); color: var(--terracota-900); }
+  .etiqueta--ruca-raqui { background: var(--arena-100); color: var(--titulo); }
   .etiqueta--monte-verde { background: var(--verde-100); color: var(--verde-900); }
-  .etiqueta--imagen { background: #ffffffeb; }
+  .etiqueta--imagen { background: color-mix(in srgb, var(--tarjeta) 92%, transparent); }
   .etiqueta--punto::before {
     content: '';
     flex: none;

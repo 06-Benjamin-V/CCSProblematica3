@@ -1,4 +1,6 @@
-// Botones que muestran u ocultan un panel (por ejemplo, transcripciones):
+import { alCambiarTranscripciones } from '@/lib/preferencias';
+
+// Botones que muestran u ocultan una transcripción:
 // <button aria-controls="id" aria-expanded="false" data-desplegar>, con el texto
 // en [data-desplegar-texto] y el texto para «abierto» en su data-abierto.
 export function enlazarDesplegables() {
@@ -8,11 +10,12 @@ export function enlazarDesplegables() {
     const cerrado = texto?.textContent ?? '';
     if (!panel) continue;
     boton.toggleAttribute('data-desplegar-listo', true);
-    boton.addEventListener('click', () => {
-      const abrir = panel.hidden;
+    const mostrar = (abrir: boolean) => {
       panel.hidden = !abrir;
       boton.setAttribute('aria-expanded', String(abrir));
       if (texto) texto.textContent = abrir ? (texto.dataset.abierto ?? cerrado) : cerrado;
-    });
+    };
+    boton.addEventListener('click', () => mostrar(Boolean(panel.hidden)));
+    alCambiarTranscripciones(mostrar);
   }
 }

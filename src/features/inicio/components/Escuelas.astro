@@ -27,7 +27,7 @@ const { escuelas } = Astro.props;
           sizes="(max-width: 48rem) calc(100vw - 40px), 640px"
           data-decorativa
         />
-        <div class="tarjeta__contenido">
+        <div class="tarjeta__contenido" data-sobre-foto="franja">
           <SchoolTag escuela={escuela.id} label={escuela.lugar} onImage />
           <h3>{escuela.titulo}</h3>
           <p>
@@ -98,7 +98,7 @@ const { escuelas } = Astro.props;
     inset: 0;
     background: linear-gradient(180deg, #19171400 0%, #1917141a 45%, #191714d9 100%);
   }
-  :global(html[data-contraste="alto"]) .tarjeta::before { background: rgb(25 23 20 / var(--velo-foto)); }
+  :global(html[data-contraste="alto"]) .tarjeta::before { display: none; }
   .tarjeta:hover :global(.tarjeta__foto) { scale: 1.03; }
 
   .tarjeta__contenido {
@@ -113,6 +113,7 @@ const { escuelas } = Astro.props;
     font: var(--texto-h2);
     letter-spacing: var(--tracking-h2);
   }
+  .tarjeta__contenido :global(.etiqueta) { white-space: normal; }
   .tarjeta__contenido p { margin: 0 0 8px; color: #ffffffe0; font: var(--texto-pequeno); }
 
   /* Toda la tarjeta lleva a la escuela, con un único enlace accesible. */

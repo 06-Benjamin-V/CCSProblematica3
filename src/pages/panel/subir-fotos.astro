@@ -1,0 +1,7 @@
+---
+import { PaginaSubirFotos } from '@/features/panel/components/PaginaSubirFotos';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Subir fotos | Panel de encargados" indexar={false}>
+  <PaginaSubirFotos client:only="preact" />
+</Documento>

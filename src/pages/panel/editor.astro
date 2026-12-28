@@ -1,0 +1,7 @@
+---
+import { PaginaEditor } from '@/features/panel/components/editor/PaginaEditor';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Editor | Panel de encargados" indexar={false}>
+  <PaginaEditor client:only="preact" />
+</Documento>

@@ -130,7 +130,7 @@ const contar = (total: number) => `${total} ${total === 1 ? 'álbum' : 'álbumes
     list-style: none;
   }
   .grilla > [hidden] { display: none; }
-  :global(html[data-lectura="true"]) .grilla { grid-template-columns: 1fr; }
+  :global(html[data-lectura="true"]) :is(.grilla, .destacados, .destacados__columna) { grid-template-columns: 1fr; }
 
   .todos :global(.paginacion) { margin-top: 24px; }
 

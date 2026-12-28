@@ -1,0 +1,18 @@
+---
+import Button from '@/components/Button.astro';
+import EstadoPagina from '@/components/EstadoPagina.astro';
+import OfflineIcon from '@/components/icons/OfflineIcon.svg';
+import Layout from '@/layouts/Layout.astro';
+
+// La muestra public/sw.js en la misma dirección que no se pudo abrir: recargar vuelve a intentarlo.
+---
+<Layout title="Sin conexión | Trafkintu Kimün">
+  <EstadoPagina titulo="Sin conexión a internet" texto="Revisa tu señal e inténtalo de nuevo. Lo que ya abriste sigue disponible para leer.">
+    <OfflineIcon slot="icono" aria-hidden="true" />
+    <Button variant="primary" size="large" data-reintentar>Reintentar</Button>
+  </EstadoPagina>
+</Layout>
+
+<script>
+  document.querySelector('[data-reintentar]')!.addEventListener('click', () => location.reload());
+</script>

@@ -1,0 +1,7 @@
+---
+import { PaginaVideos } from '@/features/panel/components/PaginaVideos';
+import Documento from '@/layouts/Documento.astro';
+---
+<Documento title="Canal de YouTube | Panel de encargados" indexar={false}>
+  <PaginaVideos client:only="preact" />
+</Documento>

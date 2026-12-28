@@ -2,18 +2,19 @@
 import Photo from '@/components/Photo.astro';
 import PlayIcon from '@/components/icons/PlayIcon.svg';
 import TranscriptIcon from '@/components/icons/TranscriptIcon.svg';
-import type { Video } from '@/data/publico/modelos';
+import type { Foto, Video } from '@/data/publico/modelos';
 import { reloj } from '@/lib/duracion';
 
 interface Props {
   video: Video;
   /** Identificador único dentro de la página, para la transcripción. */
   id: string;
+  respaldo: Foto;
 }
 
 // Video dentro del artículo: solo se descarga al pedirlo. Hasta entonces se
 // muestra la portada con el botón de reproducir.
-const { video, id } = Astro.props;
+const { video, id, respaldo } = Astro.props;
 const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
 ---
 <figure class="video" data-video>
@@ -21,13 +22,13 @@ const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
     <button type="button" class="video__portada" aria-label={`Reproducir video: ${etiqueta}`} data-video-cargar>
       <Photo
         class="video__foto"
-        photo={video.portada}
+        photo={video.portada ?? respaldo}
         widths={[480, 808, 1200]}
         sizes="(max-width: 48rem) calc(100vw - 40px), 808px"
         decorative
       />
       <span class="video__play"><PlayIcon aria-hidden="true" /></span>
-      <span class="video__titulo">{etiqueta}</span>
+      <span class="video__titulo" data-sobre-foto>{etiqueta}</span>
     </button>
     <template data-video-plantilla>
       <video controls playsinline preload="metadata" src={video.src} aria-label={video.titulo}>
@@ -42,7 +43,7 @@ const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
     </button>
     {video.subtitulos && <span class="video__nota">Subtítulos disponibles en español</span>}
   </figcaption>
-  <div id={`${id}-transcripcion`} class="transcripcion" hidden>
+  <div id={`${id}-transcripcion`} class="transcripcion" role="region" aria-label="Transcripción" tabindex="0" hidden>
     {video.transcripcion.map(parrafo => <p>{parrafo}</p>)}
   </div>
 </figure>
@@ -102,6 +103,8 @@ const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
   }
   .video__play :global(svg) { width: 24px; height: 24px; margin-left: 3px; }
   .video__titulo { font: var(--texto-control); text-shadow: 0 1px 8px #0006; }
+
+  :global(html[data-contraste="alto"]) .video__titulo { padding: 6px 12px; border-radius: var(--radio-pildora); }
 
   .video__opciones { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .video__opciones .boton :global(svg) { width: 20px; height: 20px; }

@@ -34,7 +34,7 @@ const [destacada, ...notas] = Astro.props.publicaciones;
             sizes="(max-width: 64rem) calc(100vw - 40px), 760px"
           />
           {destacada.narracion && (
-            <span class="insignia">
+            <span class="insignia" data-sobre-foto>
               <AudioIcon aria-hidden="true" /> Con narración · {minutos(destacada.narracion.duracionSegundos)} min
             </span>
           )}

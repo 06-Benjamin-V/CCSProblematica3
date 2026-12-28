@@ -7,6 +7,7 @@ export const TAMANOS_TEXTO = ['100', '125', '150', '175'] as const;
 
 export interface Preferencias {
   texto: (typeof TAMANOS_TEXTO)[number];
+  tema: 'claro' | 'oscuro';
   contraste: 'habitual' | 'alto';
   espaciado: 'habitual' | 'amplio';
   lectura: boolean;
@@ -17,6 +18,7 @@ export interface Preferencias {
 export function preferenciasIniciales(): Preferencias {
   return {
     texto: '100',
+    tema: 'claro',
     contraste: 'habitual',
     espaciado: 'habitual',
     lectura: false,
@@ -39,14 +41,12 @@ export function leerPreferencias(): Preferencias {
 export function aplicarPreferencias(p: Preferencias) {
   const raiz = document.documentElement.dataset;
   raiz.texto = p.texto;
+  raiz.tema = p.tema;
   raiz.contraste = p.contraste;
   raiz.espaciado = p.espaciado;
   raiz.lectura = String(p.lectura);
   raiz.movimiento = p.reducirMovimiento ? 'reducido' : 'habitual';
   raiz.transcripciones = String(p.transcripciones);
-  for (const detalle of document.querySelectorAll<HTMLDetailsElement>('details[data-transcripcion]')) {
-    detalle.open = p.transcripciones;
-  }
   document.dispatchEvent(new CustomEvent<Preferencias>(EVENTO_PREFERENCIAS, { detail: p }));
 }
 
@@ -57,6 +57,18 @@ export function guardarPreferencias(p: Preferencias) {
     // Sin almacenamiento (modo privado estricto): se aplican solo en esta visita.
   }
   aplicarPreferencias(p);
+}
+
+/** Avisa si las transcripciones van abiertas, ahora y cada vez que cambia esa preferencia. */
+export function alCambiarTranscripciones(avisar: (abiertas: boolean) => void) {
+  let abiertas = false;
+  const revisar = () => {
+    const nuevo = document.documentElement.dataset.transcripciones === 'true';
+    if (nuevo !== abiertas) avisar((abiertas = nuevo));
+  };
+  revisar();
+  document.addEventListener(EVENTO_PREFERENCIAS, revisar);
+  return () => document.removeEventListener(EVENTO_PREFERENCIAS, revisar);
 }
 
 export function movimientoReducido() {

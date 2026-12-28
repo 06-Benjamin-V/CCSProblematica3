@@ -29,7 +29,7 @@ const { especies } = Astro.props;
       <article class="ficha" data-ficha-panel={especie.id} hidden={i > 0}>
         <div class="ficha__foto">
           <Photo photo={especie.foto} widths={[480, 960]} sizes="(max-width: 40rem) calc(100vw - 40px), 480px" loading="lazy" />
-          <CreditoFoto credito={especie.foto.credito} enlaces />
+          {especie.foto.credito && <CreditoFoto credito={especie.foto.credito} enlaces />}
         </div>
         <hgroup>
           <h2 id={`ficha-${especie.id}-titulo`} tabindex="-1">{especie.nombreComun}</h2>
