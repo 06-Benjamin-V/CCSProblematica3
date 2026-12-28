@@ -1,253 +1,106 @@
--- =============================================================================
--- Datos de desarrollo iniciales (Seed) para Trafkintu Kimün
--- No contiene datos personales reales ni credenciales.
--- =============================================================================
+-- Datos de desarrollo. Solo para la base local: crea cuentas con una contraseña
+-- conocida, así que no debe ejecutarse en un proyecto remoto. Las escuelas y los
+-- territorios los crea la migración.
+--
+-- Cuentas (contraseña: trafkintu-local):
+--   encargada@monteverde.cl · encargado@rucaraqui.cl · admin@trafkintu.cl
 
--- 1. Escuelas participantes
-INSERT INTO public.escuela (id_escuela, nombre, descripcion, direccion, ubicacion, canal_youtube)
-VALUES
-  (
-    1,
-    'Escuela Reducción Monte Verde',
-    'Comunidad educativa rural comprometida con el cuidado de los humedales, la memoria local y el diálogo de saberes ancestrales con el entorno natural.',
-    'Sector Monte Verde s/n, Comuna de Nueva Imperial',
-    'https://maps.google.com/?q=-38.7450,-72.9500',
-    'https://www.youtube.com/@EscuelaMonteVerde'
-  ),
-  (
-    2,
-    'Escuela Ruca Raqui',
-    'Escuela intercultural emplazada junto al humedal de Ruca Raqui, dedicada a la preservación del patrimonio biocultural, el mapuzugun y la protección comunitaria del agua.',
-    'Camino Ruca Raqui km 4, Comuna de Saavedra',
-    'https://maps.google.com/?q=-38.7800,-73.3200',
-    'https://www.youtube.com/@EscuelaRucaRaqui'
-  )
-ON CONFLICT (id_escuela) DO NOTHING;
+-- 1. Cuentas
+CREATE TEMP TABLE cuenta_ejemplo (correo text, nombre text, cargo text, rol text, escuela text);
+INSERT INTO cuenta_ejemplo VALUES
+  ('encargada@monteverde.cl', 'Encargada de contenidos', 'Encargada', 'encargado', 'monte-verde'),
+  ('diego.munoz@monteverde.cl', 'Diego Muñoz', 'Encargado', 'encargado', 'monte-verde'),
+  ('valentina.perez@monteverde.cl', 'Valentina Pérez', 'Encargada', 'encargado', 'monte-verde'),
+  ('encargado@rucaraqui.cl', 'Encargado de contenidos', 'Encargado', 'encargado', 'ruca-raqui'),
+  ('camila.rojas@rucaraqui.cl', 'Camila Rojas', 'Encargada', 'encargado', 'ruca-raqui'),
+  ('matias.soto@rucaraqui.cl', 'Matías Soto', 'Encargado', 'encargado', 'ruca-raqui'),
+  ('admin@trafkintu.cl', 'Administración', 'Administración', 'administrador', 'monte-verde');
 
-SELECT setval(pg_get_serial_sequence('public.escuela', 'id_escuela'), coalesce(max(id_escuela), 1)) FROM public.escuela;
-
--- 2. Etiquetas temáticas (Ejes de conocimiento)
-INSERT INTO public.etiqueta (id_etiqueta, nombre)
-VALUES
-  (1, 'Humedales'),
-  (2, 'Biodiversidad'),
-  (3, 'Medicina ancestral'),
-  (4, 'Mapuzugun'),
-  (5, 'Espiritualidad'),
-  (6, 'Aves nativas'),
-  (7, 'Territorio'),
-  (8, 'Trafkintu')
-ON CONFLICT (id_etiqueta) DO NOTHING;
-
-SELECT setval(pg_get_serial_sequence('public.etiqueta', 'id_etiqueta'), coalesce(max(id_etiqueta), 1)) FROM public.etiqueta;
-
--- 3. Territorios protegidos y sitios de interés
-INSERT INTO public.territorio (id_territorio, nombre, ubicacion, estado, escuela_id_escuela)
-VALUES
-  (
-    1,
-    'Humedal y Menoko de Monte Verde',
-    'https://maps.google.com/?q=-38.7465,-72.9530',
-    'activo',
-    1
-  ),
-  (
-    2,
-    'Vega y Marisma de Ruca Raqui',
-    'https://maps.google.com/?q=-38.7820,-73.3250',
-    'activo',
-    2
-  )
-ON CONFLICT (id_territorio) DO NOTHING;
-
-SELECT setval(pg_get_serial_sequence('public.territorio', 'id_territorio'), coalesce(max(id_territorio), 1)) FROM public.territorio;
-
--- 4. Especies nativas de flora y fauna
-INSERT INTO public.especie (
-  id_especie,
-  nombre_comun,
-  nombre_cientifico,
-  nombre_mapudungun,
-  grupo,
-  descripcion,
-  habitat,
-  estado_conservacion,
-  fuente_informacion,
-  estado,
-  escuela_id_escuela
+INSERT INTO auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new
 )
-VALUES
-  (
-    1,
-    'Pidén',
-    'Pardirallus sanguinolentus',
-    'Pürén',
-    'Ave',
-    'Ave tímida de humedal, de plumaje castaño y pico largo con base verdosa y roja. Se desplaza sigilosamente entre los pajonales.',
-    'Pajonales densos y bordes de humedales con agua dulce o salobre.',
-    'Preocupación menor (LC)',
-    'Observaciones de campo de la comunidad educativa y guías ornitológicas locales.',
-    'activo',
-    1
-  ),
-  (
-    2,
-    'Chucao',
-    'Scelorchilus rubecula',
-    'Chukaw',
-    'Ave',
-    'Ave del bosque húmedo y quebradas sombrías. Su canto sonoro y variado es considerado tradicionalmente portador de mensajes y presagios.',
-    'Sotobosque húmedo con quila y vegetación ribereña.',
-    'Preocupación menor (LC)',
-    'Saberes transmitidos por educadores tradicionales y monitoreo escolar.',
-    'activo',
-    2
-  ),
-  (
-    3,
-    'Coipo',
-    'Myocastor coypus',
-    'Koypu',
-    'Mamífero',
-    'Roedor acuático autóctono que construye madrigueras en las orillas de humedales y ríos, cumpliendo un rol clave en la dinámica hídrica.',
-    'Cuerpos de agua con abundante vegetación palustre.',
-    'Preocupación menor (LC)',
-    'Inventario de fauna del humedal Ruca Raqui.',
-    'activo',
-    2
-  ),
-  (
-    4,
-    'Hualtata / Trupa',
-    'Senecio fistulosus',
-    'Walfata',
-    'Planta',
-    'Hierba perenne de gran tamaño con hojas carnosas e inflorescencias amarillas. Usada ancestralmente como planta medicinal y de protección del agua.',
-    'Suelos pantanosos, bordes de esteros y humedales.',
-    'Sin categoría de amenaza crítica',
-    'Relatos de sabias y sabios de la comunidad Monte Verde.',
-    'activo',
-    1
-  )
-ON CONFLICT (id_especie) DO NOTHING;
+SELECT '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', correo,
+  extensions.crypt('trafkintu-local', extensions.gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', ''
+FROM cuenta_ejemplo;
+INSERT INTO auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+SELECT gen_random_uuid(), u.id, u.id::text, jsonb_build_object('sub', u.id::text, 'email', u.email), 'email', now(), now(), now()
+FROM auth.users u JOIN cuenta_ejemplo c ON c.correo = u.email;
+INSERT INTO public.usuario (id_auth, correo, nombre_completo, cargo, rol, escuela_id_escuela)
+SELECT u.id, c.correo, c.nombre, c.cargo, c.rol, e.id_escuela
+FROM cuenta_ejemplo c JOIN auth.users u ON u.email = c.correo JOIN public.escuela e ON e.codigo = c.escuela;
 
-SELECT setval(pg_get_serial_sequence('public.especie', 'id_especie'), coalesce(max(id_especie), 1)) FROM public.especie;
+-- 2. Contenidos (`documento` es un DocumentoEditor; `asset:`, una foto de src/assets/fotos)
+INSERT INTO public.publicacion (codigo, escuela_id_escuela, usuario_id_usuario, tipo, titulo, estado, fecha_publicacion, actualizado, documento, publicado)
+SELECT c.codigo, e.id_escuela, (SELECT min(u.id_usuario) FROM public.usuario u WHERE u.escuela_id_escuela = e.id_escuela AND u.rol = 'encargado'),
+  c.tipo, c.documento ->> 'titulo', c.estado, (c.fecha::date + time '12:00') AT TIME ZONE 'UTC', c.actualizado, c.documento,
+  CASE WHEN c.estado <> 'borrador' THEN c.documento END
+FROM (VALUES
+  ('humedal', 'monte-verde', 'publicacion', 'publicado', '2026-11-08', now() - interval '2 hours', $json${"titulo":"Aprender a escuchar el humedal","bajada":"Una salida pedagógica para observar, conversar y reconocer la vida que nos rodea.","datos":{"categoria":"Experiencias","autoria":"Equipo de 5.º básico","fecha":"2026-11-08","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-1","tipo":"texto","formato":"parrafo","html":"Durante nuestra salida compartimos preguntas sobre el agua, las aves y las plantas del humedal. Cada observación abrió una conversación entre estudiantes y encargados de la escuela."},{"id":"ej-2","tipo":"foto","imagen":{"id":"ej-3","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras entre pastizales dorados y cerros"},"pie":"El territorio nos invita a observar con atención. Fotografía: Escuela Reducción Monte Verde.","tamano":"mediana"},{"id":"ej-4","tipo":"texto","formato":"subtitulo","html":"Aprender desde lo que nos rodea"},{"id":"ej-5","tipo":"texto","formato":"parrafo","html":"Este espacio reúne lo que la comunidad decidió compartir: experiencias que pueden encontrarse con las de la otra escuela, sin perder su origen ni su sentido."},{"id":"ej-6","tipo":"texto","formato":"parrafo","html":"Caminamos en silencio durante algunos minutos. Así aparecieron sonidos que antes no notábamos: el viento entre los juncos, el agua que corre bajo las piedras y el llamado de un trile escondido."},{"id":"ej-7","tipo":"texto","formato":"cita","html":"Antes de hablar, el humedal nos pidió escuchar.","autor":"Estudiante de 5.º básico"},{"id":"ej-8","tipo":"video","medio":{"src":"/media/ejemplos/recorrido-humedal.mp4","nombre":"Recorrido junto al humedal","duracionSegundos":24,"transcripcion":"Caminamos por el borde del estero, mirando dónde crecen los juncos.\n\nDesde la loma se ve todo el humedal de Vegas de Chivilcán.\n\nMás adelante encontramos un islote donde descansan las aves.\n\nCerramos el recorrido escuchando el humedal en silencio.","portada":"asset:paisaje-vegas-chivilcan.webp","subtitulos":"/media/ejemplos/recorrido-humedal.vtt"},"pie":"Recorrido junto al humedal"},{"id":"ej-9","tipo":"texto","formato":"parrafo","html":"Las fotografías y los relatos conservan su escuela y su autoría. Si quieres reutilizarlos, consulta primero a la comunidad que los compartió."}],"narracion":{"src":"/media/ejemplos/narracion-humedal.m4a","nombre":"Narración de la comunidad","duracionSegundos":62,"transcripcion":"Una salida pedagógica para observar, conversar y reconocer la vida que nos rodea.\n\nDurante nuestra salida compartimos preguntas sobre el agua, las aves y las plantas del humedal. Cada observación abrió una conversación entre estudiantes y encargados de la escuela.\n\nAprender desde lo que nos rodea\n\nEste espacio reúne lo que la comunidad decidió compartir: experiencias que pueden encontrarse con las de la otra escuela, sin perder su origen ni su sentido.\n\nCaminamos en silencio durante algunos minutos. Así aparecieron sonidos que antes no notábamos: el viento entre los juncos, el agua que corre bajo las piedras y el llamado de un trile escondido.\n\nAntes de hablar, el humedal nos pidió escuchar.\n\nLas fotografías y los relatos conservan su escuela y su autoría. Si quieres reutilizarlos, consulta primero a la comunidad que los compartió."}}$json$::jsonb),
+  ('visita', 'monte-verde', 'album', 'borrador', NULL, now() - interval '2 hours', $json${"titulo":"Visita a la ruka","bajada":"Una visita de nuestra comunidad escolar para conocer la ruka y sus historias.","datos":{"categoria":"Experiencias","autoria":"Equipo de 4.º básico","fecha":"2026-11-14","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-10","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-11","src":"asset:visita-ruka.webp","alt":"Estudiantes escuchan a un guía junto a figuras de madera tallada y una ruka con techo de paja.","titulo":"Bienvenida a la ruka","texto":"El guía nos recibió y nos contó cómo se construye una ruka."},{"id":"ej-12","src":"asset:visita-ruka.webp","alt":"Estudiantes escuchan a un guía junto a figuras de madera tallada y una ruka con techo de paja.","titulo":"Figuras de madera","texto":"Miramos las figuras talladas y preguntamos qué representa cada una."},{"id":"ej-13","src":"asset:escuela-monte-verde.webp","alt":"Estudiantes y docentes reunidos bajo el alero pintado de colores de la Escuela Reducción Monte Verde.","titulo":"Conversación en el patio","texto":"De vuelta en la escuela, compartimos lo aprendido con los demás cursos."},{"id":"ej-14","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras que corre entre piedras y pastizales dorados. Al fondo, cerros con luz de mañana.","titulo":"Junto al estero","texto":"En el camino de regreso paramos a escuchar el agua."},{"id":"ej-15","src":"asset:escuela-monte-verde.webp","alt":"Estudiantes y docentes reunidos bajo el alero pintado de colores de la Escuela Reducción Monte Verde.","titulo":"Preguntas para Ruca Raqui","texto":"Escribimos preguntas para la otra escuela sobre sus rukas."},{"id":"ej-16","src":"asset:visita-ruka.webp","alt":"Estudiantes escuchan a un guía junto a figuras de madera tallada y una ruka con techo de paja.","titulo":"Despedida","texto":"Nos despedimos agradeciendo a la familia que nos recibió."}],"portada":"ej-11"}]}$json$),
+  ('agua', 'monte-verde', 'poema', 'publicado', '2026-11-08', '2026-11-07T12:00:00-03:00'::timestamptz, $json${"titulo":"Agua que guarda memoria","bajada":"","datos":{"categoria":"","autoria":"Autoría colectiva","fecha":"2026-11-08","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-17","tipo":"texto","formato":"parrafo","html":"Agua que guarda memoria,<br>camino de aves y juncos,<br>territorio que nos enseña<br>a escuchar antes de hablar."},{"id":"ej-18","tipo":"texto","formato":"parrafo","html":"En cada orilla una historia,<br>en cada encuentro una voz.<br>Lo que compartimos vive<br>cuando lo cuidamos entre todos."}],"narracion":{"src":"/media/ejemplos/poema-agua.m4a","nombre":"Lectura en voz alta","duracionSegundos":20,"transcripcion":"Agua que guarda memoria, / camino de aves y juncos, / territorio que nos enseña / a escuchar antes de hablar.\n\nEn cada orilla una historia, / en cada encuentro una voz. / Lo que compartimos vive / cuando lo cuidamos entre todos."}}$json$),
+  ('juncos', 'monte-verde', 'publicacion', 'publicado', '2026-11-06', '2026-11-06T12:00:00-03:00'::timestamptz, $json${"titulo":"Juncos y totoras del humedal","bajada":"Juncos y totoras del humedal.","datos":{"categoria":"Experiencias","autoria":"Comunidad escolar","fecha":"","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"x","tipo":"foto","imagen":{"id":"y","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras entre pastizales dorados y cerros"},"pie":"","tamano":"mediana"},{"id":"z","tipo":"texto","formato":"parrafo","html":"Texto de ejemplo para probar el editor."}]}$json$),
+  ('totora-borrador', 'monte-verde', 'ficha', 'borrador', NULL, '2026-11-04T12:00:00-03:00'::timestamptz, $json${"titulo":"Totora","bajada":"","datos":{"categoria":"","autoria":"","fecha":"","formato":"","grupo":"Flora","nombreCientifico":"Schoenoplectus californicus","fuente":"observación de la comunidad escolar, noviembre 2026","clase":"Planta"},"bloques":[{"id":"ej-19","tipo":"foto","imagen":{"id":"ej-20","src":"asset:especie-totora.webp","alt":"Totoral en la orilla de un lago de aguas azules, con cerros boscosos al fondo"},"pie":"","tamano":"completa","credito":{"autor":"Krzysztof Ziarnek","licencia":"CC BY 4.0","enlace":"https://commons.wikimedia.org/wiki/File:Schoenoplectus_californicus_kz01.jpg"}},{"id":"ej-21","tipo":"texto","formato":"subtitulo","html":"Descripción"},{"id":"ej-22","tipo":"texto","formato":"parrafo","html":"Planta que crece con los pies en el agua, en orillas de humedales y lagos. En la escuela se usa para conversar sobre los oficios que nacen del territorio, como el tejido de canastos."}],"narracion":{"src":"/media/ejemplos/especie-totora.m4a","nombre":"Relato sobre la totora","duracionSegundos":14,"transcripcion":"Planta que crece con los pies en el agua, en orillas de humedales y lagos. En la escuela se usa para conversar sobre los oficios que nacen del territorio, como el tejido de canastos."}}$json$),
+  ('salida-comunidad', 'monte-verde', 'album', 'retirado', '2026-09-18', '2026-10-28T12:00:00-03:00'::timestamptz, $json${"titulo":"Salida en comunidad","bajada":"Una jornada compartida con familias y vecinos de Monte Verde.","datos":{"categoria":"Experiencias","autoria":"Equipo de 6.º básico","fecha":"2026-09-18","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-23","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-24","src":"asset:escuela-monte-verde.webp","alt":"Estudiantes y docentes reunidos bajo el alero pintado de colores de la Escuela Reducción Monte Verde.","titulo":"Bajo el alero","texto":"Nos reunimos bajo el alero de la escuela antes de salir."},{"id":"ej-25","src":"asset:visita-ruka.webp","alt":"Estudiantes escuchan a un guía junto a figuras de madera tallada y una ruka con techo de paja.","titulo":"Rumbo a la ruka","texto":"Caminamos juntos hasta la ruka de una familia vecina."},{"id":"ej-26","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras que corre entre piedras y pastizales dorados. Al fondo, cerros con luz de mañana.","titulo":"El estero","texto":"Paramos junto al estero para observar el agua."},{"id":"ej-27","src":"asset:escuela-monte-verde.webp","alt":"Estudiantes y docentes reunidos bajo el alero pintado de colores de la Escuela Reducción Monte Verde.","titulo":"De regreso","texto":"Volvimos a la escuela a compartir lo que vimos."}],"portada":"ej-24"}]}$json$),
+  ('semilla', 'monte-verde', 'poema', 'publicado', '2026-10-27', '2026-10-27T12:00:00-03:00'::timestamptz, $json${"titulo":"La abuela y la semilla","bajada":"","datos":{"categoria":"","autoria":"Anónimo","fecha":"2026-10-27","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-28","tipo":"texto","formato":"parrafo","html":"Me dijo que la semilla<br>no se compra ni se guarda sola:<br>se comparte,<br>como la palabra."},{"id":"ej-29","tipo":"texto","formato":"parrafo","html":"La sembramos junto a la sala<br>y cada mañana<br>alguien pasa a mirarla<br>como quien saluda."}],"narracion":{"src":"/media/ejemplos/poema-semilla.m4a","nombre":"Lectura en voz alta","duracionSegundos":16,"transcripcion":"Me dijo que la semilla / no se compra ni se guarda sola: / se comparte, / como la palabra.\n\nLa sembramos junto a la sala / y cada mañana / alguien pasa a mirarla / como quien saluda."}}$json$),
+  ('ruka', 'monte-verde', 'publicacion', 'publicado', '2026-11-03', '2026-10-25T12:00:00-03:00'::timestamptz, $json${"titulo":"Una visita para aprender junto a la ruka","bajada":"Una jornada para escuchar y aprender en comunidad.","datos":{"categoria":"Cultura","autoria":"Comunidad escolar","fecha":"2026-11-03","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-30","tipo":"texto","formato":"parrafo","html":"<p>Pasamos la mañana <strong>junto a la ruka</strong>, escuchando a quienes nos recibieron. Antes de ir preparamos la visita en la sala y leímos sobre <a href=\"https://es.wikipedia.org/wiki/Ruca\">cómo se construye una ruka</a>.</p><p>Para la salida acordamos tres cuidados:</p><ul><li>Escuchar sin interrumpir.</li><li>Preguntar antes de tomar una fotografía.</li><li>Dejar el lugar como lo encontramos.</li></ul>"},{"id":"ej-31","tipo":"foto","imagen":{"id":"ej-32","src":"asset:visita-ruka.webp","alt":"Estudiantes escuchan a un guía junto a figuras de madera y una ruka"},"pie":"","tamano":"mediana"},{"id":"ej-33","tipo":"texto","formato":"subtitulo","html":"El camino también enseña"},{"id":"ej-34","tipo":"texto","formato":"parrafo","html":"De regreso nos detuvimos frente al humedal para mirar el paisaje y anotar lo que más nos llamó la atención."},{"id":"ej-35","tipo":"foto","imagen":{"id":"ej-36","src":"asset:paisaje-vegas-chivilcan.webp","alt":"Humedal Vegas de Chivilcán con pastizales y espejos de agua"},"pie":"El humedal Vegas de Chivilcán, en el camino de regreso.","tamano":"grande","credito":{"autor":"Nicolaswtc","licencia":"CC BY-SA 4.0","enlace":"https://commons.wikimedia.org/wiki/File:Humedal_Chivilc%C3%A1n.jpg"}},{"id":"ej-37","tipo":"audio","medio":{"src":"/media/ejemplos/relato-humedal.m4a","nombre":"El agua como lugar de encuentro","duracionSegundos":27,"transcripcion":"El agua como lugar de encuentro.\n\nUn territorio se conoce escuchando a quienes lo viven. Este espacio reúne memorias, observaciones y aprendizajes que la comunidad decidió compartir.\n\nLos relatos culturales se publican con el contexto y la autoría elegidos por la escuela. El contenido definitivo será validado por la comunidad."},"pie":"El agua como lugar de encuentro"},{"id":"ej-38","tipo":"texto","formato":"cita","html":"Aprendimos más escuchando que preguntando."},{"id":"ej-39","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-40","src":"asset:visita-ruka.webp","alt":"Estudiantes escuchan a un guía junto a figuras de madera y una ruka"},{"id":"ej-41","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras entre pastizales dorados y cerros"},{"id":"ej-42","src":"asset:escuela-monte-verde.webp","alt":"Estudiantes y docentes reunidos bajo el alero de la Escuela Reducción Monte Verde"}]},{"id":"ej-43","tipo":"video","medio":{"src":"/media/ejemplos/recorrido-humedal.mp4","nombre":"Recorrido junto al humedal","duracionSegundos":24,"transcripcion":"Caminamos por el borde del estero, mirando dónde crecen los juncos.\n\nDesde la loma se ve todo el humedal de Vegas de Chivilcán.\n\nMás adelante encontramos un islote donde descansan las aves.\n\nCerramos el recorrido escuchando el humedal en silencio.","subtitulos":"/media/ejemplos/recorrido-humedal.vtt"},"pie":"Recorrido junto al humedal"}]}$json$),
+  ('semillas', 'monte-verde', 'publicacion', 'publicado', '2026-10-22', '2026-10-22T12:00:00-03:00'::timestamptz, $json${"titulo":"Semillas que viajaron entre escuelas","bajada":"Un intercambio de semillas y de cuidados.","datos":{"categoria":"Huerta","autoria":"Comunidad escolar","fecha":"2026-10-22","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-44","tipo":"texto","formato":"parrafo","html":"Un intercambio de semillas y de cuidados."},{"id":"ej-45","tipo":"foto","imagen":{"id":"ej-46","src":"asset:escuela-monte-verde.webp","alt":"Estudiantes y docentes reunidos bajo el alero de la Escuela Reducción Monte Verde"},"pie":"","tamano":"mediana"}]}$json$),
+  ('manana', 'monte-verde', 'album', 'publicado', '2026-11-08', '2026-10-20T12:00:00-03:00'::timestamptz, $json${"titulo":"Una mañana junto al agua","bajada":"Registros de nuestra salida al humedal: lo que vimos, escuchamos y quisimos guardar.","datos":{"categoria":"Experiencias","autoria":"Equipo de 5.º básico","fecha":"2026-11-08","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-47","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-48","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"Llegada al muelle","texto":"Empezamos la mañana mirando una foto del lago que nos envió Ruca Raqui."},{"id":"ej-49","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras que corre entre piedras y pastizales dorados. Al fondo, cerros con luz de mañana.","titulo":"Observación junto al agua","texto":"Nos detuvimos a escuchar el estero. Cada grupo anotó tres sonidos y una pregunta para la otra escuela."},{"id":"ej-50","src":"asset:visita-ruka.webp","alt":"Estudiantes escuchan a un guía junto a figuras de madera tallada y una ruka con techo de paja.","titulo":"Conversación junto a la ruka","texto":"Un vecino nos contó cómo cambió el humedal desde que era niño."},{"id":"ej-51","src":"asset:escuela-monte-verde.webp","alt":"Estudiantes y docentes reunidos bajo el alero pintado de colores de la Escuela Reducción Monte Verde.","titulo":"Registro en comunidad","texto":"Ordenamos lo que anotamos y lo compartimos con apoderados y docentes."},{"id":"ej-52","src":"asset:islote-aves.webp","alt":"Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.","titulo":"La isla desde el bote","texto":"Comparamos nuestro humedal con el islote del Lago Budi."},{"id":"ej-53","src":"asset:escuela-ruca-raqui.webp","alt":"Estudiantes de la Escuela Ruca Raqui escriben en sus mesas, en una sala con pizarra verde.","titulo":"De vuelta en la sala","texto":"Ruca Raqui nos mostró cómo registran ellos sus salidas."},{"id":"ej-54","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras que corre entre piedras y pastizales dorados. Al fondo, cerros con luz de mañana.","titulo":"Juncos y totoras","texto":"Buscamos juncos y totoras en la orilla del estero."},{"id":"ej-55","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"El regreso","texto":"Terminamos la mañana con ganas de volver al agua."}],"portada":"ej-48"}]}$json$),
+  ('manana-agua', 'monte-verde', 'publicacion', 'publicado', '2026-10-15', '2026-10-15T12:00:00-03:00'::timestamptz, $json${"titulo":"Una mañana junto al agua","bajada":"Registros de nuestra salida al territorio.","datos":{"categoria":"Salidas","autoria":"Comunidad escolar","fecha":"2026-10-15","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-56","tipo":"texto","formato":"parrafo","html":"Registros de nuestra salida al territorio."},{"id":"ej-57","tipo":"foto","imagen":{"id":"ej-58","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras entre pastizales dorados y cerros"},"pie":"","tamano":"mediana"}]}$json$),
+  ('totora', 'monte-verde', 'poema', 'publicado', '2026-10-14', '2026-10-14T12:00:00-03:00'::timestamptz, $json${"titulo":"Totora","bajada":"","datos":{"categoria":"","autoria":"Tomás H. · 4.º básico","fecha":"2026-10-14","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-59","tipo":"texto","formato":"parrafo","html":"Crece derecha<br>con los pies en el agua.<br>Con ella se tejen<br>canastos y abrigo."},{"id":"ej-60","tipo":"texto","formato":"parrafo","html":"La cortamos con cuidado,<br>sin llevarnos más de la cuenta,<br>para que el humedal<br>vuelva a vestirse."}],"narracion":{"src":"/media/ejemplos/poema-totora.m4a","nombre":"Lectura en voz alta","duracionSegundos":17,"transcripcion":"Crece derecha / con los pies en el agua. / Con ella se tejen / canastos y abrigo.\n\nLa cortamos con cuidado, / sin llevarnos más de la cuenta, / para que el humedal / vuelva a vestirse."}}$json$),
+  ('trile-chivilcan', 'monte-verde', 'ficha', 'publicado', '2026-10-10', '2026-10-10T12:00:00-03:00'::timestamptz, $json${"titulo":"Trile","bajada":"Ave de los juncales; su canto se reconoce en la orilla.","datos":{"categoria":"","autoria":"","fecha":"","formato":"","grupo":"Fauna","nombreCientifico":"Agelasticus thilius","fuente":"observación de la comunidad escolar, noviembre 2026","clase":"Ave"},"bloques":[{"id":"ej-61","tipo":"foto","imagen":{"id":"ej-62","src":"asset:especie-trile.webp","alt":"Trile macho, de plumaje negro, posado entre tallos de totora"},"pie":"","tamano":"completa","credito":{"autor":"Charles J. Sharp","licencia":"CC BY-SA 4.0","enlace":"https://commons.wikimedia.org/wiki/File:Yellow-winged_blackbird_(Agelasticus_thilius)_male_Santiago.jpg"}},{"id":"ej-63","tipo":"texto","formato":"subtitulo","html":"Descripción"},{"id":"ej-64","tipo":"texto","formato":"parrafo","html":"Ave pequeña de plumaje negro, con una mancha amarilla en el hombro. Vive entre juncos y totoras, donde arma su nido; su canto es de los primeros que se reconocen al llegar a la orilla."}],"narracion":{"src":"/media/ejemplos/especie-trile.m4a","nombre":"Relato sobre el trile","duracionSegundos":15,"transcripcion":"Ave pequeña de plumaje negro, con una mancha amarilla en el hombro. Vive entre juncos y totoras, donde arma su nido; su canto es de los primeros que se reconocen al llegar a la orilla."}}$json$),
+  ('cisne-chivilcan', 'monte-verde', 'ficha', 'publicado', '2026-10-08', '2026-10-08T12:00:00-03:00'::timestamptz, $json${"titulo":"Cisne de cuello negro","bajada":"Visita los espejos de agua; lo buscamos con binoculares.","datos":{"categoria":"","autoria":"","fecha":"","formato":"","grupo":"Fauna","nombreCientifico":"Cygnus melancoryphus","fuente":"observación de la comunidad escolar, noviembre 2026","clase":"Ave"},"bloques":[{"id":"ej-65","tipo":"foto","imagen":{"id":"ej-66","src":"asset:especie-cisne-cuello-negro.webp","alt":"Cisne de cuello negro nadando, con el pico gris y la carúncula roja"},"pie":"","tamano":"completa","credito":{"autor":"Charles J. Sharp","licencia":"CC BY-SA 4.0","enlace":"https://commons.wikimedia.org/wiki/File:Black-necked_swan_(Cygnus_melancoryphus)_Santiago.jpg"}},{"id":"ej-67","tipo":"texto","formato":"subtitulo","html":"Descripción"},{"id":"ej-68","tipo":"texto","formato":"parrafo","html":"Ave acuática de cuerpo blanco, cuello negro y una carúncula roja sobre el pico. Se alimenta de plantas que crecen bajo el agua, por eso su presencia nos habla de la salud del lugar."}],"narracion":{"src":"/media/ejemplos/especie-cisne-cuello-negro.m4a","nombre":"Relato sobre el cisne de cuello negro","duracionSegundos":14,"transcripcion":"Ave acuática de cuerpo blanco, cuello negro y una carúncula roja sobre el pico. Se alimenta de plantas que crecen bajo el agua, por eso su presencia nos habla de la salud del lugar."}}$json$),
+  ('coipo-chivilcan', 'monte-verde', 'ficha', 'publicado', '2026-10-05', '2026-10-05T12:00:00-03:00'::timestamptz, $json${"titulo":"Coipo","bajada":"Vive en orillas y canales; nada con facilidad.","datos":{"categoria":"","autoria":"","fecha":"","formato":"","grupo":"Fauna","nombreCientifico":"Myocastor coypus","fuente":"observación de la comunidad escolar, noviembre 2026","clase":"Mamífero"},"bloques":[{"id":"ej-69","tipo":"foto","imagen":{"id":"ej-70","src":"asset:especie-coipo.webp","alt":"Coipo nadando con la cabeza fuera del agua"},"pie":"","tamano":"completa","credito":{"autor":"Charles J. Sharp","licencia":"CC BY-SA 4.0","enlace":"https://commons.wikimedia.org/wiki/File:Coypu_(Myocastor_coypus_coypus)_swimming_Tricao.jpg"}},{"id":"ej-71","tipo":"texto","formato":"subtitulo","html":"Descripción"},{"id":"ej-72","tipo":"texto","formato":"parrafo","html":"Roedor grande que vive en orillas, canales y lagunas. Nada con facilidad y cava sus madrigueras en la ribera; se deja ver sobre todo al amanecer y al atardecer."}],"narracion":{"src":"/media/ejemplos/especie-coipo.m4a","nombre":"Relato sobre el coipo","duracionSegundos":13,"transcripcion":"Roedor grande que vive en orillas, canales y lagunas. Nada con facilidad y cava sus madrigueras en la ribera; se deja ver sobre todo al amanecer y al atardecer."}}$json$),
+  ('lluvia', 'monte-verde', 'poema', 'publicado', '2026-09-22', '2026-09-22T12:00:00-03:00'::timestamptz, $json${"titulo":"Lluvia sobre el estero","bajada":"","datos":{"categoria":"","autoria":"Amanda R. · 5.º básico","fecha":"2026-09-22","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-73","tipo":"texto","formato":"parrafo","html":"Cae la lluvia en el estero<br>y el agua conversa con el agua.<br>Los juncos se inclinan<br>para escuchar mejor."}],"narracion":{"src":"/media/ejemplos/poema-lluvia.m4a","nombre":"Lectura en voz alta","duracionSegundos":10,"transcripcion":"Cae la lluvia en el estero / y el agua conversa con el agua. / Los juncos se inclinan / para escuchar mejor."}}$json$),
+  ('fogon', 'monte-verde', 'poema', 'publicado', '2026-08-28', '2026-08-28T12:00:00-03:00'::timestamptz, $json${"titulo":"Alrededor del fogón","bajada":"","datos":{"categoria":"","autoria":"Autoría colectiva · 3.º básico","fecha":"2026-08-28","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-74","tipo":"texto","formato":"parrafo","html":"Alrededor del fogón<br>las palabras se calientan.<br>La abuela cuenta<br>y el humo se lleva la historia<br>para que otros la escuchen."}],"narracion":{"src":"/media/ejemplos/poema-fogon.m4a","nombre":"Lectura en voz alta","duracionSegundos":11,"transcripcion":"Alrededor del fogón / las palabras se calientan. / La abuela cuenta / y el humo se lleva la historia / para que otros la escuchen."}}$json$),
+  ('sonidos-humedal', 'monte-verde', 'album', 'publicado', '2026-07-30', '2026-07-30T12:00:00-03:00'::timestamptz, $json${"titulo":"Sonidos del humedal","bajada":"Una salida corta para escuchar el agua y las aves del humedal.","datos":{"categoria":"Experiencias","autoria":"Equipo de 3.º básico","fecha":"2026-07-30","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-75","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-76","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras que corre entre piedras y pastizales dorados. Al fondo, cerros con luz de mañana.","titulo":"Silencio para escuchar","texto":"Cerramos los ojos un minuto para escuchar el estero."},{"id":"ej-77","src":"asset:escuela-monte-verde.webp","alt":"Estudiantes y docentes reunidos bajo el alero pintado de colores de la Escuela Reducción Monte Verde.","titulo":"Lo que escuchamos","texto":"De vuelta en la escuela, dibujamos los sonidos."},{"id":"ej-78","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras que corre entre piedras y pastizales dorados. Al fondo, cerros con luz de mañana.","titulo":"Agua entre piedras","texto":"El agua sonaba distinto entre las piedras."}],"portada":"ej-76"}]}$json$),
+  ('palabras-lago', 'ruca-raqui', 'publicacion', 'borrador', NULL, now() - interval '2 hours', $json${"titulo":"Palabras que nos enseña el lago","bajada":"Palabras que nos enseña el lago.","datos":{"categoria":"Experiencias","autoria":"Comunidad escolar","fecha":"","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"x","tipo":"foto","imagen":{"id":"y","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto a la orilla del Lago Budi"},"pie":"","tamano":"mediana"},{"id":"z","tipo":"texto","formato":"parrafo","html":"Texto de ejemplo para probar el editor."}]}$json$),
+  ('lago', 'ruca-raqui', 'album', 'publicado', '2026-11-20', '2026-11-20T12:00:00-03:00'::timestamptz, $json${"titulo":"Cruzar el lago","bajada":"Miradas desde la orilla del Lago Budi, el día que cruzamos a Isla Huapi.","datos":{"categoria":"Experiencias","autoria":"Equipo de 6.º básico","fecha":"2026-11-20","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-79","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-80","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"Esperando la lancha","texto":"Llegamos temprano al muelle. Mientras esperábamos, contamos las aves que pasaban."},{"id":"ej-81","src":"asset:islote-aves.webp","alt":"Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.","titulo":"La isla a lo lejos","texto":"Desde la lancha vimos el islote donde descansan las aves del lago."},{"id":"ej-82","src":"asset:estero-humedal.webp","alt":"Estero de aguas claras que corre entre piedras y pastizales dorados. Al fondo, cerros con luz de mañana.","titulo":"Agua que corre","texto":"Una compañera trajo esta foto del estero de Monte Verde para comparar las aguas."},{"id":"ej-83","src":"asset:escuela-ruca-raqui.webp","alt":"Estudiantes de la Escuela Ruca Raqui escriben en sus mesas, en una sala con pizarra verde.","titulo":"De regreso a la sala","texto":"Escribimos lo que sentimos al cruzar y lo compartimos con la otra escuela."},{"id":"ej-84","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"El muelle al volver","texto":"Al volver, el muelle estaba lleno de gente esperando la lancha de la tarde."},{"id":"ej-85","src":"asset:islote-aves.webp","alt":"Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.","titulo":"Aves sobre el islote","texto":"Las aves volaban en círculos sobre el islote. Anotamos cuántas vimos."},{"id":"ej-86","src":"asset:escuela-ruca-raqui.webp","alt":"Estudiantes de la Escuela Ruca Raqui escriben en sus mesas, en una sala con pizarra verde.","titulo":"Mapa del recorrido","texto":"En la sala dibujamos el recorrido de la lancha sobre un mapa del lago."},{"id":"ej-87","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"Último vistazo","texto":"Antes de irnos miramos el lago una vez más desde la orilla."}],"portada":"ej-80"}]}$json$),
+  ('isla-huapi', 'ruca-raqui', 'album', 'publicado', '2026-11-10', '2026-11-10T12:00:00-03:00'::timestamptz, $json${"titulo":"Miradas desde Isla Huapi","bajada":"El lago, las aves y la isla vistos por quienes viven en ella.","datos":{"categoria":"Experiencias","autoria":"Equipo de 7.º básico","fecha":"2026-11-10","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-88","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-89","src":"asset:islote-aves.webp","alt":"Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.","titulo":"El islote de las aves","texto":"Cada mañana las aves se juntan sobre este islote."},{"id":"ej-90","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"Orilla del lago","texto":"Desde la orilla se ve la lancha que nos conecta con el continente."},{"id":"ej-91","src":"asset:escuela-ruca-raqui.webp","alt":"Estudiantes de la Escuela Ruca Raqui escriben en sus mesas, en una sala con pizarra verde.","titulo":"Escribir el paisaje","texto":"En la sala describimos el lago con nuestras propias palabras."},{"id":"ej-92","src":"asset:islote-aves.webp","alt":"Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.","titulo":"Nubes sobre el agua","texto":"El cielo cambió varias veces durante la tarde."},{"id":"ej-93","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"Camino al muelle","texto":"Así se ve el muelle desde el camino a la escuela."}],"portada":"ej-89"}]}$json$),
+  ('memorias', 'ruca-raqui', 'publicacion', 'publicado', '2026-11-06', '2026-11-06T12:00:00-03:00'::timestamptz, $json${"titulo":"Voces y memorias del Lago Budi","bajada":"Nuestra comunidad comparte una mirada desde Isla Huapi.","datos":{"categoria":"Cultura","autoria":"Equipo de 6.º básico","fecha":"2026-11-06","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-94","tipo":"texto","formato":"parrafo","html":"Desde Isla Huapi, las familias de nuestra escuela recuerdan cómo se cruzaba el lago antes de que llegaran los caminos. Cada relato trae nombres de lugares, de botes y de personas que siguen presentes."},{"id":"ej-95","tipo":"foto","imagen":{"id":"ej-96","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto a la orilla del Lago Budi"},"pie":"La orilla del Lago Budi, cerca de Isla Huapi. Fotografía: Escuela Ruca Raqui.","tamano":"mediana"},{"id":"ej-97","tipo":"texto","formato":"subtitulo","html":"Escuchar a los mayores"},{"id":"ej-98","tipo":"texto","formato":"parrafo","html":"Los estudiantes prepararon preguntas y las llevaron a sus casas. Las respuestas volvieron a la sala convertidas en mapas, dibujos y pequeñas grabaciones."},{"id":"ej-99","tipo":"texto","formato":"cita","html":"El lago nos une; no es lo que nos separa.","autor":"Apoderada de la comunidad"},{"id":"ej-100","tipo":"texto","formato":"parrafo","html":"Compartimos estas memorias con la Escuela Reducción Monte Verde para seguir conversando sobre el agua que cuida cada territorio."}],"narracion":{"src":"/media/ejemplos/narracion-memorias.m4a","nombre":"Narración de la comunidad","duracionSegundos":45,"transcripcion":"Nuestra comunidad comparte una mirada desde Isla Huapi.\n\nDesde Isla Huapi, las familias de nuestra escuela recuerdan cómo se cruzaba el lago antes de que llegaran los caminos. Cada relato trae nombres de lugares, de botes y de personas que siguen presentes.\n\nEscuchar a los mayores\n\nLos estudiantes prepararon preguntas y las llevaron a sus casas. Las respuestas volvieron a la sala convertidas en mapas, dibujos y pequeñas grabaciones.\n\nEl lago nos une; no es lo que nos separa.\n\nCompartimos estas memorias con la Escuela Reducción Monte Verde para seguir conversando sobre el agua que cuida cada territorio."}}$json$),
+  ('aves', 'ruca-raqui', 'poema', 'publicado', '2026-11-02', '2026-11-02T12:00:00-03:00'::timestamptz, $json${"titulo":"Donde viven las aves","bajada":"","datos":{"categoria":"","autoria":"Josefa M. · 6.º básico","fecha":"2026-11-02","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-101","tipo":"texto","formato":"parrafo","html":"En el borde del lago<br>se escuchan voces,<br>alas que vuelven<br>cada invierno."},{"id":"ej-102","tipo":"texto","formato":"parrafo","html":"Mi abuelo dice<br>que las aves saben el camino<br>porque nunca olvidan<br>dónde las esperan."}],"narracion":{"src":"/media/ejemplos/poema-aves.m4a","nombre":"Lectura en voz alta","duracionSegundos":15,"transcripcion":"En el borde del lago / se escuchan voces, / alas que vuelven / cada invierno.\n\nMi abuelo dice / que las aves saben el camino / porque nunca olvidan / dónde las esperan."}}$json$),
+  ('cisnes', 'ruca-raqui', 'publicacion', 'publicado', '2026-10-29', '2026-10-29T12:00:00-03:00'::timestamptz, $json${"titulo":"Lo que aprendimos contando cisnes","bajada":"Registro de una mañana de observación en el lago.","datos":{"categoria":"Biodiversidad","autoria":"Equipo de 4.º básico","fecha":"2026-10-29","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-103","tipo":"texto","formato":"parrafo","html":"Una mañana de octubre salimos a la orilla con binoculares, cuadernos y mucha paciencia. Nuestro objetivo era contar los cisnes de cuello negro que llegan al lago."},{"id":"ej-104","tipo":"foto","imagen":{"id":"ej-105","src":"asset:islote-aves.webp","alt":"Islote con vegetación y aves volando sobre el lago"},"pie":"Uno de los islotes donde descansan las aves. Fotografía: Escuela Ruca Raqui.","tamano":"mediana"},{"id":"ej-106","tipo":"texto","formato":"subtitulo","html":"Contar sin molestar"},{"id":"ej-107","tipo":"texto","formato":"parrafo","html":"Aprendimos a mantener distancia, a hablar en voz baja y a anotar solo lo que veíamos. Al final contamos treinta y dos cisnes, además de taguas y garzas."},{"id":"ej-108","tipo":"texto","formato":"parrafo","html":"Repetiremos el conteo en primavera para comparar los registros y compartirlos con la otra escuela."}],"narracion":{"src":"/media/ejemplos/narracion-cisnes.m4a","nombre":"Narración de la comunidad","duracionSegundos":37,"transcripcion":"Registro de una mañana de observación en el lago.\n\nUna mañana de octubre salimos a la orilla con binoculares, cuadernos y mucha paciencia. Nuestro objetivo era contar los cisnes de cuello negro que llegan al lago.\n\nContar sin molestar\n\nAprendimos a mantener distancia, a hablar en voz baja y a anotar solo lo que veíamos. Al final contamos treinta y dos cisnes, además de taguas y garzas.\n\nRepetiremos el conteo en primavera para comparar los registros y compartirlos con la otra escuela."}}$json$),
+  ('isla', 'ruca-raqui', 'poema', 'publicado', '2026-10-20', '2026-10-20T12:00:00-03:00'::timestamptz, $json${"titulo":"Camino a Isla Huapi","bajada":"","datos":{"categoria":"","autoria":"Autoría colectiva · 8.º básico","fecha":"2026-10-20","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-109","tipo":"texto","formato":"parrafo","html":"El bote avanza lento,<br>el viento trae olor a pasto,<br>y el lago nos cuenta<br>quién llegó primero."},{"id":"ej-110","tipo":"texto","formato":"parrafo","html":"Desde la orilla miramos<br>el cielo que cruza el agua.<br>Camino a Isla Huapi<br>también se aprende a esperar."}],"narracion":{"src":"/media/ejemplos/poema-isla.m4a","nombre":"Lectura en voz alta","duracionSegundos":18,"transcripcion":"El bote avanza lento, / el viento trae olor a pasto, / y el lago nos cuenta / quién llegó primero.\n\nDesde la orilla miramos / el cielo que cruza el agua. / Camino a Isla Huapi / también se aprende a esperar."}}$json$),
+  ('trile-budi', 'ruca-raqui', 'ficha', 'publicado', '2026-10-18', '2026-10-18T12:00:00-03:00'::timestamptz, $json${"titulo":"Trile","bajada":"Ave de los juncales; su canto se reconoce en la orilla.","datos":{"categoria":"","autoria":"","fecha":"","formato":"","grupo":"Fauna","nombreCientifico":"Agelasticus thilius","fuente":"observación de la comunidad escolar, noviembre 2026","clase":"Ave"},"bloques":[{"id":"ej-111","tipo":"foto","imagen":{"id":"ej-112","src":"asset:especie-trile.webp","alt":"Trile macho, de plumaje negro, posado entre tallos de totora"},"pie":"","tamano":"completa","credito":{"autor":"Charles J. Sharp","licencia":"CC BY-SA 4.0","enlace":"https://commons.wikimedia.org/wiki/File:Yellow-winged_blackbird_(Agelasticus_thilius)_male_Santiago.jpg"}},{"id":"ej-113","tipo":"texto","formato":"subtitulo","html":"Descripción"},{"id":"ej-114","tipo":"texto","formato":"parrafo","html":"Ave pequeña de plumaje negro, con una mancha amarilla en el hombro. Vive entre juncos y totoras, donde arma su nido; su canto es de los primeros que se reconocen al llegar a la orilla."}],"narracion":{"src":"/media/ejemplos/especie-trile.m4a","nombre":"Relato sobre el trile","duracionSegundos":15,"transcripcion":"Ave pequeña de plumaje negro, con una mancha amarilla en el hombro. Vive entre juncos y totoras, donde arma su nido; su canto es de los primeros que se reconocen al llegar a la orilla."}}$json$),
+  ('lago-sala', 'ruca-raqui', 'publicacion', 'publicado', '2026-10-15', '2026-10-15T12:00:00-03:00'::timestamptz, $json${"titulo":"Escribimos el lago en la sala","bajada":"Relatos que nacieron después de una salida.","datos":{"categoria":"Experiencias","autoria":"Comunidad escolar","fecha":"2026-10-15","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-115","tipo":"texto","formato":"parrafo","html":"Relatos que nacieron después de una salida."},{"id":"ej-116","tipo":"foto","imagen":{"id":"ej-117","src":"asset:escuela-ruca-raqui.webp","alt":"Estudiantes de la Escuela Ruca Raqui escribiendo en la sala de clases"},"pie":"","tamano":"mediana"}]}$json$),
+  ('cisne-budi', 'ruca-raqui', 'ficha', 'publicado', '2026-10-12', '2026-10-12T12:00:00-03:00'::timestamptz, $json${"titulo":"Cisne de cuello negro","bajada":"Habita el Lago Budi; lo observamos en invierno.","datos":{"categoria":"","autoria":"","fecha":"","formato":"","grupo":"Fauna","nombreCientifico":"Cygnus melancoryphus","fuente":"observación de la comunidad escolar, noviembre 2026","clase":"Ave"},"bloques":[{"id":"ej-118","tipo":"foto","imagen":{"id":"ej-119","src":"asset:especie-cisne-cuello-negro.webp","alt":"Cisne de cuello negro nadando, con el pico gris y la carúncula roja"},"pie":"","tamano":"completa","credito":{"autor":"Charles J. Sharp","licencia":"CC BY-SA 4.0","enlace":"https://commons.wikimedia.org/wiki/File:Black-necked_swan_(Cygnus_melancoryphus)_Santiago.jpg"}},{"id":"ej-120","tipo":"texto","formato":"subtitulo","html":"Descripción"},{"id":"ej-121","tipo":"texto","formato":"parrafo","html":"Ave acuática de cuerpo blanco, cuello negro y una carúncula roja sobre el pico. Se alimenta de plantas que crecen bajo el agua, por eso su presencia nos habla de la salud del lugar."}],"narracion":{"src":"/media/ejemplos/especie-cisne-cuello-negro.m4a","nombre":"Relato sobre el cisne de cuello negro","duracionSegundos":14,"transcripcion":"Ave acuática de cuerpo blanco, cuello negro y una carúncula roja sobre el pico. Se alimenta de plantas que crecen bajo el agua, por eso su presencia nos habla de la salud del lugar."}}$json$),
+  ('totora-budi', 'ruca-raqui', 'ficha', 'publicado', '2026-10-09', '2026-10-09T12:00:00-03:00'::timestamptz, $json${"titulo":"Totora","bajada":"Crece con los pies en el agua; con ella se tejen canastos.","datos":{"categoria":"","autoria":"","fecha":"","formato":"","grupo":"Flora","nombreCientifico":"Schoenoplectus californicus","fuente":"observación de la comunidad escolar, noviembre 2026","clase":"Planta"},"bloques":[{"id":"ej-122","tipo":"foto","imagen":{"id":"ej-123","src":"asset:especie-totora.webp","alt":"Totoral en la orilla de un lago de aguas azules, con cerros boscosos al fondo"},"pie":"","tamano":"completa","credito":{"autor":"Krzysztof Ziarnek","licencia":"CC BY 4.0","enlace":"https://commons.wikimedia.org/wiki/File:Schoenoplectus_californicus_kz01.jpg"}},{"id":"ej-124","tipo":"texto","formato":"subtitulo","html":"Descripción"},{"id":"ej-125","tipo":"texto","formato":"parrafo","html":"Planta que crece con los pies en el agua, en orillas de humedales y lagos. En la escuela se usa para conversar sobre los oficios que nacen del territorio, como el tejido de canastos."}],"narracion":{"src":"/media/ejemplos/especie-totora.m4a","nombre":"Relato sobre la totora","duracionSegundos":14,"transcripcion":"Planta que crece con los pies en el agua, en orillas de humedales y lagos. En la escuela se usa para conversar sobre los oficios que nacen del territorio, como el tejido de canastos."}}$json$),
+  ('sala-lago', 'ruca-raqui', 'poema', 'publicado', '2026-10-06', '2026-10-06T12:00:00-03:00'::timestamptz, $json${"titulo":"El lago en la sala","bajada":"","datos":{"categoria":"","autoria":"Autoría colectiva · 6.º básico","fecha":"2026-10-06","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-126","tipo":"texto","formato":"parrafo","html":"Escribimos el lago<br>con palabras chicas,<br>cada una una ola<br>que vuelve a la orilla."},{"id":"ej-127","tipo":"texto","formato":"parrafo","html":"Afuera llueve despacio<br>y en el cuaderno<br>el agua sigue<br>sin mojar a nadie."}],"narracion":{"src":"/media/ejemplos/poema-sala-lago.m4a","nombre":"Lectura en voz alta","duracionSegundos":15,"transcripcion":"Escribimos el lago / con palabras chicas, / cada una una ola / que vuelve a la orilla.\n\nAfuera llueve despacio / y en el cuaderno / el agua sigue / sin mojar a nadie."}}$json$),
+  ('cuello-negro', 'ruca-raqui', 'poema', 'publicado', '2026-09-10', '2026-09-10T12:00:00-03:00'::timestamptz, $json${"titulo":"Cisne de cuello negro","bajada":"","datos":{"categoria":"","autoria":"Martina P. · 7.º básico","fecha":"2026-09-10","formato":"Poema","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-128","tipo":"texto","formato":"parrafo","html":"Blanco el cuerpo,<br>negra la pregunta del cuello,<br>el cisne cruza el lago<br>como quien escribe despacio."}],"narracion":{"src":"/media/ejemplos/poema-cuello-negro.m4a","nombre":"Lectura en voz alta","duracionSegundos":9,"transcripcion":"Blanco el cuerpo, / negra la pregunta del cuello, / el cisne cruza el lago / como quien escribe despacio."}}$json$),
+  ('escribir-lago', 'ruca-raqui', 'album', 'publicado', '2026-08-22', '2026-08-22T12:00:00-03:00'::timestamptz, $json${"titulo":"Escribimos el lago en la sala","bajada":"Lo que el lago nos inspira, escrito en la sala de clases.","datos":{"categoria":"Experiencias","autoria":"Equipo de 5.º básico","fecha":"2026-08-22","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-129","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-130","src":"asset:escuela-ruca-raqui.webp","alt":"Estudiantes de la Escuela Ruca Raqui escriben en sus mesas, en una sala con pizarra verde.","titulo":"Manos a la obra","texto":"Cada estudiante escribió un recuerdo del lago."},{"id":"ej-131","src":"asset:islote-aves.webp","alt":"Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.","titulo":"La foto que inspiró","texto":"Usamos esta foto del islote para empezar a escribir."},{"id":"ej-132","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"El muelle en palabras","texto":"Algunos escribieron sobre el muelle y la lancha."},{"id":"ej-133","src":"asset:escuela-ruca-raqui.webp","alt":"Estudiantes de la Escuela Ruca Raqui escriben en sus mesas, en una sala con pizarra verde.","titulo":"Leer en voz alta","texto":"Al final leímos los textos en voz alta al curso."}],"portada":"ej-130"}]}$json$),
+  ('aves-lago', 'ruca-raqui', 'album', 'publicado', '2026-06-12', '2026-06-12T12:00:00-03:00'::timestamptz, $json${"titulo":"Aves del Lago Budi","bajada":"Registro de las aves que vimos en el lago durante el otoño.","datos":{"categoria":"Experiencias","autoria":"Equipo de 8.º básico","fecha":"2026-06-12","formato":"","grupo":"","nombreCientifico":"","fuente":""},"bloques":[{"id":"ej-134","tipo":"galeria","columnas":3,"imagenes":[{"id":"ej-135","src":"asset:islote-aves.webp","alt":"Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.","titulo":"Bandada sobre el islote","texto":"Contamos más de veinte aves sobre el islote."},{"id":"ej-136","src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto al muelle en la orilla del Lago Budi, con casas de madera y cerros nevados al fondo.","titulo":"Desde el muelle","texto":"Algunas aves se acercaron al muelle."},{"id":"ej-137","src":"asset:escuela-ruca-raqui.webp","alt":"Estudiantes de la Escuela Ruca Raqui escriben en sus mesas, en una sala con pizarra verde.","titulo":"Fichas de aves","texto":"En la sala hicimos una ficha de cada ave que vimos."},{"id":"ej-138","src":"asset:islote-aves.webp","alt":"Islote con vegetación baja en medio del lago, bajo un cielo con nubes y aves volando.","titulo":"Atardecer en el lago","texto":"Al final del día las aves volvieron al islote."}],"portada":"ej-135"}]}$json$)
+) AS c(codigo, escuela, tipo, estado, fecha, actualizado, documento)
+JOIN public.escuela e ON e.codigo = c.escuela;
 
--- 5. Relación Territorio - Especie
-INSERT INTO public.territorio_especie (territorio_id_territorio, especie_id_especie)
-VALUES
-  (1, 1), -- Monte Verde: Pidén
-  (1, 4), -- Monte Verde: Hualtata
-  (2, 2), -- Ruca Raqui: Chucao
-  (2, 3)  -- Ruca Raqui: Coipo
-ON CONFLICT (territorio_id_territorio, especie_id_especie) DO NOTHING;
+-- 3. Comentarios; el último lo retuvo el filtro de lenguaje
+INSERT INTO public.comentario (id_comentario, contenido, estado, fecha_creacion, responde_a, publicacion_id_publicacion, usuario_id_usuario, escuela_id_escuela)
+SELECT c.id, c.texto, c.estado, c.fecha, c.responde_a::bigint, p.id_publicacion, u.id_usuario, u.escuela_id_escuela
+FROM (VALUES
+  (1, 'humedal', 'camila.rojas@rucaraqui.cl', '2026-12-12T15:20:00-03:00'::timestamptz, 'publicado', NULL, 'En nuestro territorio también escuchamos primero el agua. ¿Qué aves reconocieron durante la visita?'),
+  (2, 'humedal', 'diego.munoz@monteverde.cl', '2026-12-13T10:05:00-03:00', 'publicado', 1, 'Reconocimos trile y garza. Compartiremos un registro de las especies que observamos.'),
+  (3, 'humedal', 'matias.soto@rucaraqui.cl', '2026-12-13T18:40:00-03:00', 'publicado', NULL, 'Nos gustaría hacer la misma caminata en silencio junto al lago y compartir lo que escuchemos.'),
+  (4, 'memorias', 'valentina.perez@monteverde.cl', '2026-12-10T12:00:00-03:00', 'publicado', NULL, 'Gracias por compartir estas memorias. En Temuco también hay relatos sobre cómo se cruzaba el humedal.'),
+  (5, 'humedal', 'camila.rojas@rucaraqui.cl', now() - interval '2 hours', 'pendiente', NULL, 'Qué tonto quien no cuide este humedal.')
+) AS c(id, publicacion, correo, fecha, estado, responde_a, texto)
+JOIN public.publicacion p ON p.codigo = c.publicacion
+JOIN public.usuario u ON u.correo = c.correo
+ORDER BY c.id;
+SELECT setval(pg_get_serial_sequence('public.comentario', 'id_comentario'), max(id_comentario)) FROM public.comentario;
 
--- 6. Publicaciones de ejemplo (Saberes compartidos)
-INSERT INTO public.publicacion (
-  id_publicacion,
-  tipo,
-  titulo,
-  subtitulo,
-  contenido,
-  autor,
-  estado,
-  fecha_creacion,
-  fecha_publicacion
-)
-VALUES
-  (
-    1,
-    'poema',
-    'El suspiro del Menoko',
-    'Canto al despertar del humedal en la mañana temprana',
-    E'Nace la niebla sobre el juncal,\nun canto de chucao rompe el silencio del agua.\n\nEl menoko no está solo:\nrespira en las raíces de los temus,\nguarda la memoria de los antiguos que cruzaron este estero.\n\nCuidar el humedal no es tarea de un día,\nes sembrar el respeto en cada palabra,\nen cada trafkintu que hermana nuestras escuelas.',
-    'Colectivo de Estudiantes de Ruca Raqui',
-    'publicado',
-    now() - interval '2 days',
-    now() - interval '2 days'
-  ),
-  (
-    2,
-    'articulo',
-    'Kimün del agua: La memoria viva de nuestros humedales',
-    'Experiencia pedagógica de monitoreo comunitario y reciprocidad entre escuelas',
-    E'Los humedales de Monte Verde y Ruca Raqui no son simples reservorios hídricos: constituyen espacios vivos de aprendizaje y espiritualidad compartida.\n\nA través de este proyecto de Trafkintu Kimün, las y los estudiantes han documentado la presencia de aves bioindicadoras como el pidén y la tagua, a la vez que han dialogado con sus familias sobre las propiedades curativas de la hualtata.\n\nEste intercambio recíproco refuerza el lazo cultural entre ambas comunidades escolares y nos recuerda que el saber se fortalece cuando se comparte sin fines de lucro, respetando el territorio y sus ciclos naturales.',
-    'Docentes y Educadores Tradicionales de Monte Verde',
-    'publicado',
-    now() - interval '1 day',
-    now() - interval '1 day'
-  ),
-  (
-    3,
-    'relato',
-    'La conversación de los juncos con el viento',
-    'Borrador escolar en proceso de revisión',
-    'Texto en preparación sobre la observación del viento puelche sobre los pajonales del humedal...',
-    'Taller de Escritura Escolar',
-    'borrador',
-    now(),
-    NULL
-  )
-ON CONFLICT (id_publicacion) DO NOTHING;
+-- 4. Hojas de visitantes al azar
+INSERT INTO public.hoja (publicacion_id_publicacion, visitante, fecha_creacion)
+SELECT p.id_publicacion, gen_random_uuid(), now() - random() * interval '40 days'
+FROM (VALUES ('humedal', 24), ('memorias', 31), ('ruka', 12), ('cisnes', 18), ('semillas', 9), ('manana-agua', 7), ('lago-sala', 15), ('lago', 31), ('visita', 22), ('isla-huapi', 18), ('manana', 27), ('salida-comunidad', 15), ('escribir-lago', 12), ('sonidos-humedal', 9), ('aves-lago', 20), ('historias-ruka', 14), ('agua', 41), ('aves', 33), ('semilla', 29), ('isla', 52), ('totora', 47), ('sala-lago', 45), ('lluvia', 18), ('cuello-negro', 26), ('fogon', 21)) AS h(codigo, total)
+JOIN public.publicacion p ON p.codigo = h.codigo
+CROSS JOIN LATERAL generate_series(1, h.total);
 
-SELECT setval(pg_get_serial_sequence('public.publicacion', 'id_publicacion'), coalesce(max(id_publicacion), 1)) FROM public.publicacion;
-
--- 7. Asociar publicaciones a escuelas
-INSERT INTO public.escuela_publicacion (escuela_id_escuela, publicacion_id_publicacion)
-VALUES
-  (2, 1), -- Publicación 1 pertenece a Ruca Raqui
-  (1, 2), -- Publicación 2 pertenece a Monte Verde
-  (1, 3)  -- Publicación 3 pertenece a Monte Verde
-ON CONFLICT (escuela_id_escuela, publicacion_id_publicacion) DO NOTHING;
-
--- 8. Asociar publicaciones a etiquetas
-INSERT INTO public.etiqueta_publicacion (etiqueta_id_etiqueta, publicacion_id_publicacion)
-VALUES
-  (1, 1), -- Pub 1: Humedales
-  (5, 1), -- Pub 1: Espiritualidad
-  (1, 2), -- Pub 2: Humedales
-  (2, 2), -- Pub 2: Biodiversidad
-  (8, 2)  -- Pub 2: Trafkintu
-ON CONFLICT (etiqueta_id_etiqueta, publicacion_id_publicacion) DO NOTHING;
-
--- 9. Archivos multimedia asociados (alojados en el bucket 'multimedia')
-INSERT INTO public.archivo (
-  id_archivo,
-  tipo,
-  nombre,
-  bucket,
-  ruta,
-  descripcion,
-  texto_alternativo,
-  transcripcion,
-  orden,
-  publicacion_id_publicacion
-)
-VALUES
-  (
-    1,
-    'imagen',
-    'amanecer-humedal-ruca-raqui.webp',
-    'multimedia',
-    'escuelas/ruca-raqui/amanecer-humedal.webp',
-    'Fotografía del amanecer en la vega de Ruca Raqui con niebla sobre el agua.',
-    'Amanecer en el humedal de Ruca Raqui con vegetación acuática y neblina.',
-    NULL,
-    1,
-    1
-  ),
-  (
-    2,
-    'imagen',
-    'monitoreo-estudiantes-monte-verde.webp',
-    'multimedia',
-    'escuelas/monte-verde/monitoreo-escolar.webp',
-    'Registro fotográfico de la jornada de observación de fauna en el humedal.',
-    'Estudiantes de la Escuela Monte Verde registrando aves con prismáticos.',
-    NULL,
-    1,
-    2
-  )
-ON CONFLICT (id_archivo) DO NOTHING;
-
-SELECT setval(pg_get_serial_sequence('public.archivo', 'id_archivo'), coalesce(max(id_archivo), 1)) FROM public.archivo;
+-- 5. Avisos
+INSERT INTO public.aviso (usuario_id_usuario, escuela_id_escuela, titulo, contenido, leido, fecha_creacion)
+SELECT u.id_usuario, e.id_escuela, a.titulo, a.contenido, a.leido, now() - a.hace
+FROM (VALUES
+  ('monte-verde', 'Comentario por revisar', 'Aprender a escuchar el humedal', false, interval '2 hours'),
+  ('monte-verde', 'Publicación publicada', 'Juncos y totoras del humedal', true, interval '2 days'),
+  ('ruca-raqui', 'Monte Verde comentó una publicación', 'Voces y memorias del Lago Budi', false, interval '3 hours')
+) AS a(escuela, titulo, contenido, leido, hace)
+JOIN public.escuela e ON e.codigo = a.escuela
+JOIN public.usuario u ON u.rol = 'administrador' OR u.escuela_id_escuela = e.id_escuela;
