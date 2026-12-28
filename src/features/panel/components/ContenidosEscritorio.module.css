@@ -9,10 +9,12 @@
 .buscador :global(.boton) { flex: none; min-height: 44px; }
 .selectores { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.tarjeta { overflow: hidden; border-radius: var(--radio-l); background: var(--tarjeta); box-shadow: var(--elevacion-1); scroll-margin-top: 24px; }
+.tarjeta { border-radius: var(--radio-l); background: var(--tarjeta); box-shadow: var(--elevacion-1); scroll-margin-top: 24px; }
 .tarjeta:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
 
 .tabla { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.tabla th:first-child { border-top-left-radius: var(--radio-l); }
+.tabla th:last-child { border-top-right-radius: var(--radio-l); }
 .tabla th { padding: 14px 20px; background: var(--arena-100); color: var(--texto-suave); font: var(--texto-etiqueta); text-align: left; }
 .tabla td { padding: 14px 20px; border-top: 1px solid var(--linea); color: var(--texto-suave); font: var(--texto-pequeno); vertical-align: middle; }
 .tipo { width: 156px; }

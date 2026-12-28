@@ -1,9 +1,10 @@
-import type { EscuelaId } from '@/data/publico/modelos';
+import { escuelas, publicaciones } from '@/data/publico/mock';
+import type { Escuela, EscuelaId, Publicacion } from '@/data/publico/modelos';
 import { borrarGuardado, leerGuardado, guardar } from '@/lib/almacen';
 import { aDataUrl, comprimirImagen, duracionDe } from '@/lib/imagenes';
 import { ajustarBloques, documentoDeEjemplo, documentoNuevo } from './documentos';
 import { contenidos, cuentas, panel, perfiles, videos } from './mock';
-import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, CuentaEncargado, DocumentoEditor, EnvioFotos, Indicadores, MedioEditor, NuevoEncargado, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
+import type { Actividad, Ajustes, Aviso, Borrador, ComentarioPanel, ComentarioPendiente, ContenidoPanel, Cuenta, CuentaEncargado, DocumentoEditor, EnvioFotos, EstadoContenido, Indicadores, MedioEditor, NuevoEncargado, PerfilEscuela, TipoContenido, VideoPanel } from './modelos';
 
 // Datos del panel. Hoy salen de mock.ts y los cambios quedan en este navegador;
 // con Supabase se reemplaza el contenido de estas funciones, no quien las usa.
@@ -52,6 +53,16 @@ export async function cambiarAcceso(cuenta: Cuenta, correo: string, activa: bool
   guardar(CLAVE_ENCARGADOS, leerEncargados().map(encargado => (encargado.correo === correo ? { ...encargado, activa } : encargado)));
 }
 
+export interface EscuelaPanel {
+  readonly id: EscuelaId;
+  readonly titulo: string;
+  readonly nombreCorto: string;
+}
+
+export async function listarEscuelas(): Promise<readonly EscuelaPanel[]> {
+  return escuelas.map(({ id, titulo, nombreCorto }) => ({ id, titulo, nombreCorto }));
+}
+
 export interface Resumen {
   readonly indicadores: Indicadores;
   readonly borradores: readonly Borrador[];
@@ -96,6 +107,7 @@ export async function responderComentario(cuenta: Cuenta, comentario: Comentario
     publicacionId: comentario.publicacionId,
     publicacion: comentario.publicacion,
     escuelaId: cuenta.escuelaId,
+    autor: (await obtenerAjustes(cuenta)).nombre,
     cargo: cuenta.cargo,
     fecha: new Date().toISOString(),
     texto,
@@ -197,7 +209,10 @@ export async function duplicarContenido(cuenta: Cuenta, original: ContenidoPanel
 }
 
 const claveDocumentos = (escuelaId: EscuelaId) => `trafkintu:panel:documentos:${escuelaId}`;
-const leerDocumentos = (cuenta: Cuenta) => leerGuardado<Record<string, DocumentoEditor>>(claveDocumentos(cuenta.escuelaId)) ?? {};
+const estadosVigentes: readonly string[] = ['publicado', 'borrador', 'retirado'] satisfies EstadoContenido[];
+const leerDocumentos = (cuenta: Cuenta): Record<string, DocumentoEditor> =>
+  Object.fromEntries(Object.entries(leerGuardado<Record<string, DocumentoEditor>>(claveDocumentos(cuenta.escuelaId)) ?? {})
+    .map(([id, documento]) => [id, estadosVigentes.includes(documento.estado) ? documento : { ...documento, estado: 'publicado' }]));
 
 function filaDe(cuenta: Cuenta, documento: DocumentoEditor, anterior?: ContenidoPanel): ContenidoPanel {
   const primera = documento.bloques.flatMap(bloque =>
@@ -236,10 +251,12 @@ function exigirConexion() {
   if (!navigator.onLine) throw new Error('Sin conexión');
 }
 
-/** La persona responsable lo revisa antes de que aparezca en el sitio. */
-export async function enviarARevision(cuenta: Cuenta, documento: DocumentoEditor): Promise<void> {
+export async function publicarDocumento(cuenta: Cuenta, documento: DocumentoEditor): Promise<void> {
   exigirConexion();
-  await guardarDocumento(cuenta, { ...documento, estado: 'revision' });
+  await guardarDocumento(cuenta, { ...documento, estado: 'publicado' });
+  const cambios = leerCambios(cuenta);
+  const { [documento.id]: _retirado, ...retirados } = cambios.retirados;
+  guardarCambios(cuenta, { ...cambios, retirados });
 }
 
 /** Hasta conectar Supabase Storage, la foto comprimida queda dentro del documento. */
@@ -262,12 +279,14 @@ const clavePerfil = (escuelaId: EscuelaId, version: 'borrador' | 'publicado') =>
 export interface EstadoPerfil {
   readonly perfil: PerfilEscuela;
   readonly sinPublicar: boolean;
+  readonly escuelas: readonly Escuela[];
+  readonly publicaciones: readonly Publicacion[];
 }
 
 export async function obtenerPerfil(escuelaId: EscuelaId): Promise<EstadoPerfil> {
   const borrador = leerGuardado<PerfilEscuela>(clavePerfil(escuelaId, 'borrador'));
   const publicado = leerGuardado<PerfilEscuela>(clavePerfil(escuelaId, 'publicado')) ?? perfiles[escuelaId];
-  return { perfil: borrador ?? publicado, sinPublicar: Boolean(borrador) };
+  return { perfil: borrador ?? publicado, sinPublicar: Boolean(borrador), escuelas, publicaciones };
 }
 
 export async function guardarPerfil(cuenta: Cuenta, perfil: PerfilEscuela): Promise<void> {

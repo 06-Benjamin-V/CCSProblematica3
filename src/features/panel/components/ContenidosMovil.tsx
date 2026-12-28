@@ -12,7 +12,6 @@ import s from './ContenidosMovil.module.css';
 
 const filtros: readonly { valor: EstadoContenido; etiqueta: string }[] = [
   { valor: 'borrador', etiqueta: 'Borradores' },
-  { valor: 'revision', etiqueta: 'En revisión' },
   { valor: 'publicado', etiqueta: 'Publicados' },
   { valor: 'retirado', etiqueta: 'Retirados' },
 ];

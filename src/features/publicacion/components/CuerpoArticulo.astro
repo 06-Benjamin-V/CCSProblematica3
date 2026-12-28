@@ -1,30 +1,59 @@
 ---
-import type { BloqueArticulo } from '@/data/publico/modelos';
+import CreditoFoto from '@/components/CreditoFoto.astro';
+import Photo from '@/components/Photo.astro';
+import ReproductorNarracion from '@/components/ReproductorNarracion.astro';
+import type { BloqueArticulo, Foto } from '@/data/publico/modelos';
+import { limpiarHtmlGuardado } from '@/lib/texto-enriquecido';
 import VideoArticulo from './VideoArticulo.astro';
 
 interface Props {
   bloques: readonly BloqueArticulo[];
+  foto: Foto;
 }
 
-// Cuerpo del artículo en columna de lectura: párrafos, subtítulos, citas y videos.
-const { bloques } = Astro.props;
+const { bloques, foto } = Astro.props;
 ---
 <div class="cuerpo">
   {bloques.map((bloque, indice) => {
     switch (bloque.tipo) {
       case 'parrafo':
         return <p>{bloque.texto}</p>;
+      case 'texto':
+        return <div class="rico" set:html={limpiarHtmlGuardado(bloque.html)} />;
       case 'subtitulo':
         return <h2>{bloque.texto}</h2>;
       case 'cita':
         return (
           <figure class="cita">
             <blockquote><p>“{bloque.texto}”</p></blockquote>
-            <figcaption>{bloque.autor}</figcaption>
+            {bloque.autor && <figcaption>{bloque.autor}</figcaption>}
           </figure>
         );
       case 'video':
-        return <VideoArticulo video={bloque.video} id={`video-${indice}`} />;
+        return <VideoArticulo video={bloque.video} id={`video-${indice}`} respaldo={foto} />;
+      case 'foto':
+        return (
+          <figure class="foto" data-tamano={bloque.tamano}>
+            <div class="foto__marco">
+              <Photo photo={bloque.foto} widths={[480, 808, 1200, 1616]} sizes="(max-width: 48rem) calc(100vw - 40px), 808px" />
+              {bloque.credito && <CreditoFoto credito={bloque.credito} enlaces />}
+            </div>
+            {bloque.pie && <figcaption>{bloque.pie}</figcaption>}
+          </figure>
+        );
+      case 'galeria':
+        return (
+          <div class="galeria">
+            <ul style={`--columnas: ${bloque.columnas}`} data-columnas={bloque.columnas}>
+              {bloque.fotos.map(foto => (
+                <li><Photo photo={foto} widths={[320, 640]} sizes={`(max-width: 40rem) ${bloque.columnas === 3 ? 33 : 50}vw, ${Math.round(808 / bloque.columnas)}px`} /></li>
+              ))}
+            </ul>
+            {bloque.credito && <CreditoFoto credito={bloque.credito} enlaces />}
+          </div>
+        );
+      case 'audio':
+        return <ReproductorNarracion narracion={bloque.audio} variante="linea" id={`audio-${indice}`} titulo={bloque.titulo} subtitulo="Audio de la comunidad" nombre="audio" />;
     }
   })}
 </div>
@@ -32,7 +61,12 @@ const { bloques } = Astro.props;
 <style>
   .cuerpo { display: flex; flex-direction: column; gap: 28px; }
 
-  p { margin: 0; color: var(--texto); font: 400 1.1875rem / 1.75 var(--fuente); letter-spacing: -0.002em; }
+  p, .rico { margin: 0; color: var(--texto); font: 400 1.1875rem / 1.75 var(--fuente); letter-spacing: -0.002em; }
+  .rico { display: flex; flex-direction: column; gap: 28px; }
+  .rico :global(:is(p, ul)) { margin: 0; font: inherit; letter-spacing: inherit; }
+  .rico :global(ul) { display: flex; flex-direction: column; gap: 8px; padding-left: 1.25em; }
+  .rico :global(strong) { color: var(--titulo); font-weight: 600; }
+  .rico :global(a) { color: var(--titulo); text-underline-offset: .15em; }
   h2 { margin: 8px 0 -8px; color: var(--titulo); font: var(--texto-h3); letter-spacing: -0.01em; }
 
   .cita { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 28px; border-left: 3px solid var(--terracota-900); }
@@ -40,10 +74,25 @@ const { bloques } = Astro.props;
   .cita p { color: var(--titulo); font: italic 400 1.3125rem / 1.75 var(--fuente); }
   .cita figcaption { color: var(--texto-suave); font: var(--texto-meta); }
 
+  .foto { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+  .foto__marco { position: relative; }
+  .foto__marco :global(img) { display: block; width: 100%; height: auto; border-radius: var(--radio-l); }
+  .foto[data-tamano='pequena'] .foto__marco { width: 40%; }
+  .foto[data-tamano='mediana'] .foto__marco { width: 60%; }
+  .foto[data-tamano='grande'] .foto__marco { width: 80%; }
+  .foto figcaption { color: var(--texto-suave); font: var(--texto-meta); }
+
+  .galeria { position: relative; }
+  .galeria ul { display: grid; grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .galeria :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: var(--radio-s); object-fit: cover; }
+
   @media (max-width: 40rem) {
     .cuerpo { gap: 22px; }
-    p { font-size: 1.0625rem; }
+    p, .rico { font-size: 1.0625rem; }
+    .rico { gap: 22px; }
     .cita { padding-left: 20px; }
     .cita p { font-size: 1.1875rem; }
+    .foto[data-tamano] .foto__marco { width: 100%; }
+    .galeria ul[data-columnas="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>

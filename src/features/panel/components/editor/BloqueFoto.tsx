@@ -1,6 +1,7 @@
 import type { VNode } from 'preact';
 import { useId, useState } from 'preact/hooks';
-import type { BloqueEditor, TamanoFoto } from '@/data/panel/modelos';
+import type { BloqueEditor } from '@/data/panel/modelos';
+import type { TamanoFoto } from '@/data/publico/modelos';
 import { Icono } from '../Icono';
 import { Credito, textoCredito } from './Credito';
 import { Segmentos } from './Segmentos';

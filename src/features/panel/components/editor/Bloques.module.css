@@ -20,6 +20,7 @@
 .barraDerecha { justify-content: flex-end; }
 .formatos { display: flex; flex-wrap: wrap; gap: 8px; }
 .estilos { display: inline-flex; gap: 2px; padding: 4px; border-radius: var(--radio-pildora); background: var(--arena-150); }
+.estilos[hidden] { display: none; }
 .estilos button { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radio-pildora); background: transparent; color: var(--texto); font: var(--texto-etiqueta); cursor: pointer; }
 .estilos button:hover { background: color-mix(in srgb, var(--realce) 55%, transparent); }
 .estilos button[aria-pressed="true"],
@@ -44,6 +45,10 @@
 .editable[data-vacio="true"]::before { content: attr(data-placeholder); position: absolute; color: var(--texto-suave); pointer-events: none; }
 .subtitulo { font: var(--texto-h3); letter-spacing: -0.01em; }
 .poema { font-style: italic; }
+.cita { padding-left: 24px; border-left: 3px solid var(--terracota-900); color: var(--titulo); font-style: italic; }
+.autorCita { width: 100%; margin-top: 8px; padding: 4px 8px 4px 27px; border: 0; border-radius: 8px; background: transparent; color: var(--texto-suave); font: var(--texto-meta); }
+.autorCita:hover { background: var(--arena-100); }
+.autorCita::placeholder { color: var(--texto-suave); opacity: 0.8; }
 
 .figura { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0; }
 .figura[data-tamano="pequena"] .imagen { width: 40%; }

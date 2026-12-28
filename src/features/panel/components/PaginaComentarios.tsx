@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { aprobarComentario, listarComentarios, pedirEdicion, responderComentario, retirarComentario } from '@/data/panel/consultas';
 import type { ComentarioPanel } from '@/data/panel/modelos';
 import type { EscuelaId } from '@/data/publico/modelos';
+import { autoria as unirAutoria } from '@/lib/autoria';
 import { editadoHace } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
 import { usePanel } from '../contexto';
@@ -32,7 +33,7 @@ const opcionesOrden: readonly Opcion<Orden>[] = [
 ];
 
 const normalizar = (texto: string) => texto.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
-const autoria = (comentario: ComentarioPanel) => `${comentario.cargo} · Escuela ${escuelas[comentario.escuelaId].nombre}`;
+const autoria = (comentario: ComentarioPanel) => unirAutoria(comentario.autor, comentario.cargo, `Escuela ${escuelas[comentario.escuelaId].nombre}`);
 
 export function PaginaComentarios() {
   return <Marco seccion="comentarios" titulo="Comentarios"><Comentarios /></Marco>;
@@ -276,7 +277,7 @@ function Responder({ comentario, alCerrar, alPublicar }: PropsResponder) {
   const [error, marcarError] = useState(false);
   return (
     <Ventana titulo="Responder comentario" compacta alCerrar={alCerrar}>
-      <p class="ventana__texto">Tu respuesta se publicará con el nombre de tu escuela.</p>
+      <p class="ventana__texto">Tu respuesta se publicará con tu nombre y el de tu escuela.</p>
       <form
         class={s.formulario}
         noValidate

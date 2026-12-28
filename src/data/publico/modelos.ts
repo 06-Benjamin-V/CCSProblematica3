@@ -76,9 +76,15 @@ export interface Publicacion extends FichaPublica {
 
 export type BloqueArticulo =
   | { readonly tipo: 'parrafo'; readonly texto: string }
+  | { readonly tipo: 'texto'; readonly html: string }
   | { readonly tipo: 'subtitulo'; readonly texto: string }
-  | { readonly tipo: 'cita'; readonly texto: string; readonly autor: string }
-  | { readonly tipo: 'video'; readonly video: Video };
+  | { readonly tipo: 'cita'; readonly texto: string; readonly autor?: string }
+  | { readonly tipo: 'video'; readonly video: Video }
+  | { readonly tipo: 'foto'; readonly foto: Foto; readonly tamano: TamanoFoto; readonly pie?: string; readonly credito?: Credito }
+  | { readonly tipo: 'galeria'; readonly fotos: readonly Foto[]; readonly columnas: 2 | 3 | 4; readonly credito?: Credito }
+  | { readonly tipo: 'audio'; readonly audio: Narracion; readonly titulo: string };
+
+export type TamanoFoto = 'pequena' | 'mediana' | 'grande' | 'completa';
 
 /** Archivo de audio o video con su duración, para mostrarla antes de cargarlo. */
 interface Medio {
@@ -92,7 +98,7 @@ export type Narracion = Medio;
 
 export interface Video extends Medio {
   readonly titulo: string;
-  readonly portada: Foto;
+  readonly portada?: Foto;
   /** Subtítulos en español (WebVTT). */
   readonly subtitulos?: string;
 }
@@ -102,6 +108,7 @@ export interface Comentario {
   readonly id: string;
   readonly publicacionId: string;
   readonly escuelaId: EscuelaId;
+  readonly autor?: string;
   /** Cargo de quien comenta, por ejemplo «Encargada». */
   readonly cargo: string;
   /** Fecha y hora ISO. */
@@ -189,7 +196,7 @@ export interface Especie {
   /** Una frase para la tarjeta. */
   readonly resumen: string;
   readonly descripcion: string;
-  readonly foto: Foto & { readonly credito: Credito };
+  readonly foto: Foto & { readonly credito?: Credito };
   /** Relato grabado por la comunidad sobre la especie. */
   readonly relato?: Narracion & { readonly titulo: string };
   /** De dónde viene la información, por ejemplo «observación de la comunidad escolar, noviembre 2026». */

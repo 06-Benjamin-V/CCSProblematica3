@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { DocumentoEditor } from '@/data/panel/modelos';
-import { escuelas } from '@/data/publico/mock';
 import { haceCuanto } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
 import { usePanel } from '../../contexto';
@@ -31,7 +30,7 @@ function useMinuto() {
 }
 
 export function BarraEditor({ documento, guardado, modo, alCambiarModo, alPublicar }: Props) {
-  const { cuenta } = usePanel();
+  const { cuenta, escuelas } = usePanel();
   useMinuto();
   const conectado = useConexion();
   const escuela = escuelas.find(item => item.id === cuenta.escuelaId)?.titulo;

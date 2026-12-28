@@ -64,6 +64,9 @@
 .textoVista p:last-child { margin: 0; }
 .textoVista a { color: var(--titulo); }
 .poemaVista { font-style: italic; }
+.citaVista { display: flex; flex-direction: column; gap: 8px; margin: 0; padding-left: 24px; border-left: 3px solid var(--terracota-900); }
+.citaVista blockquote { margin: 0; color: var(--titulo); font: var(--texto-cuerpo); font-style: italic; }
+.citaVista figcaption { color: var(--texto-suave); font: var(--texto-meta); }
 .subtituloVista { margin-top: 8px; color: var(--titulo); font: var(--texto-tarjeta); }
 .figuraVista { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .figuraVista img,

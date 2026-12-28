@@ -2,18 +2,19 @@
 import Photo from '@/components/Photo.astro';
 import PlayIcon from '@/components/icons/PlayIcon.svg';
 import TranscriptIcon from '@/components/icons/TranscriptIcon.svg';
-import type { Video } from '@/data/publico/modelos';
+import type { Foto, Video } from '@/data/publico/modelos';
 import { reloj } from '@/lib/duracion';
 
 interface Props {
   video: Video;
   /** Identificador único dentro de la página, para la transcripción. */
   id: string;
+  respaldo: Foto;
 }
 
 // Video dentro del artículo: solo se descarga al pedirlo. Hasta entonces se
 // muestra la portada con el botón de reproducir.
-const { video, id } = Astro.props;
+const { video, id, respaldo } = Astro.props;
 const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
 ---
 <figure class="video" data-video>
@@ -21,7 +22,7 @@ const etiqueta = `${video.titulo} · ${reloj(video.duracionSegundos)}`;
     <button type="button" class="video__portada" aria-label={`Reproducir video: ${etiqueta}`} data-video-cargar>
       <Photo
         class="video__foto"
-        photo={video.portada}
+        photo={video.portada ?? respaldo}
         widths={[480, 808, 1200]}
         sizes="(max-width: 48rem) calc(100vw - 40px), 808px"
         decorative

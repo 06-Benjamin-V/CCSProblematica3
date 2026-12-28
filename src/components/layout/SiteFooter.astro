@@ -66,11 +66,19 @@ const columnas: { titulo: string; elementos: Elemento[] }[] = [
   </div>
   <div class="pie__base">
     <small>© 2026 Trafkintu Kimün · Contenidos de cada comunidad escolar</small>
-    <a class="pie__acceso" href={rutas.acceso}>
+    <a class="pie__acceso" href={rutas.acceso} data-acceso-encargados>
       <LockIcon aria-hidden="true" /> Acceso para encargados
     </a>
   </div>
 </footer>
+
+<script>
+  import { rutas } from '@/lib/rutas';
+  import { leerSesion } from '@/lib/sesion';
+
+  const acceso = document.querySelector<HTMLAnchorElement>('[data-acceso-encargados]');
+  if (acceso && leerSesion()) acceso.href = rutas.panel.resumen;
+</script>
 
 <style>
   .pie {

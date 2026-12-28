@@ -5,7 +5,6 @@ import s from './Estado.module.css';
 const estados: Record<EstadoContenido, { nombre: string; icono: NombreIcono }> = {
   publicado: { nombre: 'Publicado', icono: 'listo' },
   borrador: { nombre: 'Borrador', icono: 'editar' },
-  revision: { nombre: 'En revisión', icono: 'reloj' },
   retirado: { nombre: 'Retirado', icono: 'alerta' },
 };
 

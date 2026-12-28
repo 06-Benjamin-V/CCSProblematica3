@@ -1,4 +1,4 @@
-import type { EscuelaId, Foto } from '@/data/publico/modelos';
+import type { EscuelaId, Foto, TamanoFoto } from '@/data/publico/modelos';
 
 export type Cargo = 'Encargada' | 'Encargado';
 
@@ -33,7 +33,6 @@ export type TipoContenido = 'publicacion' | 'album' | 'poema' | 'ficha';
 export interface Indicadores {
   readonly publicadas: number;
   readonly borradores: number;
-  readonly enRevision: number;
   /** Hojas recibidas en el mes en curso. */
   readonly hojasDelMes: number;
 }
@@ -76,6 +75,7 @@ export interface ComentarioPanel {
   readonly publicacionId: string;
   readonly publicacion: string;
   readonly escuelaId: EscuelaId;
+  readonly autor?: string;
   readonly cargo: string;
   /** Fecha y hora ISO. */
   readonly fecha: string;
@@ -102,7 +102,7 @@ export interface Ajustes {
 }
 
 /** Estado editorial de un contenido (RF-11). */
-export type EstadoContenido = 'publicado' | 'borrador' | 'revision' | 'retirado';
+export type EstadoContenido = 'publicado' | 'borrador' | 'retirado';
 
 /** Fila de «Contenidos»: cualquier publicación, álbum, poema o ficha de la escuela. */
 export interface ContenidoPanel {
@@ -145,10 +145,10 @@ export interface MedioEditor {
   readonly transcripcion: string;
 }
 
-export type TamanoFoto = 'pequena' | 'mediana' | 'grande' | 'completa';
+export type FormatoTexto = 'parrafo' | 'subtitulo' | 'cita';
 
 export type BloqueEditor =
-  | { readonly id: string; readonly tipo: 'texto'; readonly formato: 'parrafo' | 'subtitulo'; readonly html: string }
+  | { readonly id: string; readonly tipo: 'texto'; readonly formato: FormatoTexto; readonly html: string; readonly autor?: string }
   | { readonly id: string; readonly tipo: 'foto'; readonly imagen: ImagenEditor; readonly pie: string; readonly tamano: TamanoFoto; readonly credito?: CreditoImagen }
   | { readonly id: string; readonly tipo: 'video'; readonly medio: MedioEditor; readonly pie: string }
   | { readonly id: string; readonly tipo: 'audio'; readonly medio: MedioEditor; readonly pie: string }

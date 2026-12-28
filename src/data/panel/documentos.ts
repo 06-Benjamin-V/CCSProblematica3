@@ -63,10 +63,22 @@ export function documentoDeEjemplo(fila: ContenidoPanel): DocumentoEditor {
   const articulo = publicaciones.find(item => item.id === fila.id);
   if (fila.tipo === 'publicacion' && articulo) {
     const cuerpo = (articulo.cuerpo ?? [{ tipo: 'parrafo' as const, texto: articulo.texto }]).flatMap((bloque): BloqueEditor[] => {
-      if (bloque.tipo === 'parrafo') return [parrafo(bloque.texto)];
-      if (bloque.tipo === 'subtitulo') return [subtitulo(bloque.texto)];
-      if (bloque.tipo === 'cita') return [parrafo(`«${bloque.texto}» ${bloque.autor}`)];
-      return [{ id: nuevoId(), tipo: 'video', medio: medio(bloque.video, bloque.video.titulo), pie: bloque.video.titulo }];
+      switch (bloque.tipo) {
+        case 'parrafo': return [parrafo(bloque.texto)];
+        case 'texto': return [{ id: nuevoId(), tipo: 'texto', formato: 'parrafo', html: bloque.html }];
+        case 'subtitulo': return [subtitulo(bloque.texto)];
+        case 'cita': return [{ id: nuevoId(), tipo: 'texto', formato: 'cita', html: escapar(bloque.texto), autor: bloque.autor }];
+        case 'video': return [{ id: nuevoId(), tipo: 'video', medio: medio(bloque.video, bloque.video.titulo), pie: bloque.video.titulo }];
+        case 'audio': return [{ id: nuevoId(), tipo: 'audio', medio: medio(bloque.audio, bloque.titulo), pie: bloque.titulo }];
+        case 'foto': return [{
+          id: nuevoId(), tipo: 'foto', imagen: imagen(bloque.foto), pie: bloque.pie ?? '', tamano: bloque.tamano,
+          credito: bloque.credito && credito(bloque.credito),
+        }];
+        case 'galeria': return [{
+          id: nuevoId(), tipo: 'galeria', columnas: bloque.columnas, imagenes: bloque.fotos.map(imagen),
+          credito: bloque.credito && credito(bloque.credito),
+        }];
+      }
     });
     const portada: BloqueEditor = { id: nuevoId(), tipo: 'foto', imagen: imagen(articulo.foto), pie: articulo.pieFoto ?? '', tamano: 'mediana' };
     return {
@@ -114,7 +126,7 @@ export function documentoDeEjemplo(fila: ContenidoPanel): DocumentoEditor {
       },
       narracion: especie.relato && medio(especie.relato, especie.relato.titulo),
       bloques: [
-        { id: nuevoId(), tipo: 'foto', imagen: imagen(especie.foto), pie: '', tamano: 'completa', credito: credito(especie.foto.credito) },
+        { id: nuevoId(), tipo: 'foto', imagen: imagen(especie.foto), pie: '', tamano: 'completa', credito: especie.foto.credito && credito(especie.foto.credito) },
         subtitulo('Descripción'),
         parrafo(especie.descripcion),
       ],

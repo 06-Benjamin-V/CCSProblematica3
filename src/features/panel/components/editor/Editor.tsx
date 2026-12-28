@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { nuevoId } from '@/data/panel/documentos';
-import { enviarARevision, subirImagen, subirMedio } from '@/data/panel/consultas';
+import { publicarDocumento, subirImagen, subirMedio } from '@/data/panel/consultas';
 import type { DocumentoEditor, TipoContenido } from '@/data/panel/modelos';
 import { rutas } from '@/lib/rutas';
 import { usePanel } from '../../contexto';
@@ -25,11 +25,11 @@ const etiquetaTitulo: Record<TipoContenido, string> = {
   ficha: 'Nombre común',
 };
 
-const enviado: Record<TipoContenido, string> = {
-  publicacion: 'Publicación enviada a revisión',
-  album: 'Álbum enviado a revisión',
-  poema: 'Poema enviado a revisión',
-  ficha: 'Ficha enviada a revisión',
+const publicado: Record<TipoContenido, string> = {
+  publicacion: 'Publicación publicada',
+  album: 'Álbum publicado',
+  poema: 'Poema publicado',
+  ficha: 'Ficha publicada',
 };
 
 const ajustarAlto = (campo: HTMLTextAreaElement | null) => {
@@ -81,8 +81,8 @@ export function Editor({ inicial }: { inicial: DocumentoEditor }) {
   };
 
   const publicar = async () => {
-    await enviarARevision(cuenta, documento);
-    dejarAviso({ titulo: enviado[documento.tipo], detalle: `«${documento.titulo.trim()}» aparecerá en el sitio cuando se apruebe.` });
+    await publicarDocumento(cuenta, documento);
+    dejarAviso({ titulo: publicado[documento.tipo], detalle: `«${documento.titulo.trim()}» aparecerá en el sitio en unos minutos.` });
     location.assign(rutas.panel.contenidos);
   };
 

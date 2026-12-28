@@ -1,29 +1,34 @@
 import type { VNode } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { BloqueEditor } from '@/data/panel/modelos';
+import type { BloqueEditor, FormatoTexto } from '@/data/panel/modelos';
 import { Segmentos } from './Segmentos';
 import { enlaceValido, limpiarHtml } from './texto';
 import s from './Bloques.module.css';
 
 type Texto = Extract<BloqueEditor, { tipo: 'texto' }>;
 
+const etiquetas: Record<FormatoTexto, string> = { parrafo: 'Párrafo', subtitulo: 'Subtítulo', cita: 'Cita' };
+const indicaciones: Record<FormatoTexto, string> = { parrafo: 'Escribe aquí', subtitulo: 'Escribe un subtítulo', cita: 'Escribe la cita' };
+
 interface Props {
   bloque: Texto;
   seleccionado: boolean;
   poema: boolean;
+  formatos: readonly FormatoTexto[];
   herramientas: VNode;
   alCambiar: (bloque: Texto) => void;
 }
 
 const vacio = (elemento: HTMLElement) => !elemento.textContent?.trim() && !elemento.querySelector('li');
 
-export function BloqueTexto({ bloque, seleccionado, poema, herramientas, alCambiar }: Props) {
+export function BloqueTexto({ bloque, seleccionado, poema, formatos, herramientas, alCambiar }: Props) {
   const editable = useRef<HTMLDivElement>(null);
   const rango = useRef<Range | null>(null);
   const id = useId();
   const [sinTexto, marcarVacio] = useState(!bloque.html);
   const [activo, cambiarActivo] = useState({ negrita: false, lista: false });
   const [enlace, editarEnlace] = useState<string | null>(null);
+  const cita = bloque.formato === 'cita';
 
   useLayoutEffect(() => {
     editable.current!.innerHTML = bloque.html;
@@ -86,11 +91,11 @@ export function BloqueTexto({ bloque, seleccionado, poema, herramientas, alCambi
           <div class={s.formatos}>
             <Segmentos
               etiqueta="Formato"
-              opciones={[{ valor: 'parrafo', etiqueta: 'Párrafo' }, { valor: 'subtitulo', etiqueta: 'Subtítulo' }]}
+              opciones={formatos.map(valor => ({ valor, etiqueta: etiquetas[valor] }))}
               valor={bloque.formato}
-              alCambiar={formato => alCambiar({ ...bloque, formato })}
+              alCambiar={formato => { editarEnlace(null); alCambiar({ ...bloque, formato }); }}
             />
-            <div class={s.estilos} role="group" aria-label="Estilo del texto">
+            <div class={s.estilos} role="group" aria-label="Estilo del texto" hidden={cita}>
               <button type="button" aria-pressed={activo.negrita} onMouseDown={evento => evento.preventDefault()} onClick={() => aplicar('bold')}>Negrita</button>
               <button type="button" aria-pressed={activo.lista} onMouseDown={evento => evento.preventDefault()} onClick={() => aplicar('insertUnorderedList')}>Lista</button>
               <button type="button" aria-expanded={enlace !== null} aria-controls={`${id}-enlace`} onMouseDown={evento => evento.preventDefault()} onClick={abrirEnlace}>Enlace</button>
@@ -114,17 +119,18 @@ export function BloqueTexto({ bloque, seleccionado, poema, herramientas, alCambi
       )}
       <div
         ref={editable}
-        class={`${s.editable} ${bloque.formato === 'subtitulo' ? s.subtitulo : ''} ${poema ? s.poema : ''}`}
+        class={`${s.editable} ${bloque.formato === 'subtitulo' ? s.subtitulo : ''} ${cita ? s.cita : ''} ${poema ? s.poema : ''}`}
         contentEditable
         role="textbox"
         aria-multiline="true"
-        aria-label={bloque.formato === 'subtitulo' ? 'Subtítulo' : 'Párrafo'}
+        aria-label={etiquetas[bloque.formato]}
         data-vacio={sinTexto}
-        data-placeholder={bloque.formato === 'subtitulo' ? 'Escribe un subtítulo' : 'Escribe aquí'}
+        data-placeholder={indicaciones[bloque.formato]}
         onInput={publicar}
         onBlur={() => {
-          const limpio = limpiarHtml(editable.current!.innerHTML);
-          if (limpio !== editable.current!.innerHTML) editable.current!.innerHTML = limpio;
+          if (!editable.current) return;
+          const limpio = limpiarHtml(editable.current.innerHTML);
+          if (limpio !== editable.current.innerHTML) editable.current.innerHTML = limpio;
           publicar();
         }}
         onPaste={evento => {
@@ -132,6 +138,16 @@ export function BloqueTexto({ bloque, seleccionado, poema, herramientas, alCambi
           document.execCommand('insertText', false, evento.clipboardData?.getData('text/plain') ?? '');
         }}
       />
+      {cita && (
+        <input
+          class={s.autorCita}
+          type="text"
+          aria-label="Autor de la cita"
+          placeholder="Quién lo dijo (opcional)"
+          value={bloque.autor ?? ''}
+          onInput={evento => alCambiar({ ...bloque, autor: evento.currentTarget.value || undefined })}
+        />
+      )}
     </div>
   );
 }

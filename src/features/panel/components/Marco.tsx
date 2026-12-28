@@ -1,6 +1,6 @@
 import { Fragment, type ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { guardarAjustes, listarAvisos, listarPendientes, marcarAvisosLeidos, obtenerAjustes } from '@/data/panel/consultas';
+import { guardarAjustes, listarAvisos, listarEscuelas, listarPendientes, marcarAvisosLeidos, obtenerAjustes } from '@/data/panel/consultas';
 import type { Ajustes, Cuenta } from '@/data/panel/modelos';
 import type { EscuelaId } from '@/data/publico/modelos';
 import { rutas } from '@/lib/rutas';
@@ -45,10 +45,10 @@ function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, chil
   const conectado = useConexion();
   const vencida = useSesionVencida();
   const { datos, error, cambiar } = useDatos(async () => {
-    const [ajustes, avisos, pendientes] = await Promise.all([
-      obtenerAjustes(cuenta), listarAvisos(cuenta), listarPendientes(cuenta.escuelaId),
+    const [ajustes, avisos, pendientes, escuelas] = await Promise.all([
+      obtenerAjustes(cuenta), listarAvisos(cuenta), listarPendientes(cuenta.escuelaId), listarEscuelas(),
     ]);
-    return { ajustes, avisos, pendientes };
+    return { ajustes, avisos, pendientes, escuelas };
   }, [cuenta]);
 
   useEffect(() => {

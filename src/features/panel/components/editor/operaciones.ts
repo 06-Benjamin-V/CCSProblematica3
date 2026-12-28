@@ -1,13 +1,17 @@
 import { nuevoId } from '@/data/panel/documentos';
 import type { BloqueEditor } from '@/data/panel/modelos';
 
-export const nombreBloque = (bloque: BloqueEditor) => ({
-  texto: bloque.tipo === 'texto' && bloque.formato === 'subtitulo' ? 'subtítulo' : 'párrafo',
+const nombres = {
+  parrafo: 'párrafo',
+  subtitulo: 'subtítulo',
+  cita: 'cita',
   foto: 'fotografía',
   video: 'video',
   audio: 'audio',
   galeria: 'galería de fotografías',
-}[bloque.tipo]);
+};
+
+export const nombreBloque = (bloque: BloqueEditor) => nombres[bloque.tipo === 'texto' ? bloque.formato : bloque.tipo];
 
 export function copiarBloque(bloque: BloqueEditor): BloqueEditor {
   if (bloque.tipo === 'galeria') {

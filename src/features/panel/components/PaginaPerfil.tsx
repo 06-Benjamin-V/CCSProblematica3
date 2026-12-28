@@ -1,7 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { guardarPerfil, obtenerPerfil, publicarPerfil, subirImagen } from '@/data/panel/consultas';
 import type { PerfilEscuela } from '@/data/panel/modelos';
-import { escuelas, publicaciones } from '@/data/publico/mock';
 import type { Escuela, Publicacion } from '@/data/publico/modelos';
 import { fechaCorta } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
@@ -53,22 +52,22 @@ function Perfil() {
   if (error) return <p role="alert">No pudimos cargar el perfil. Vuelve a intentarlo en un momento.</p>;
   if (!datos) return null;
 
+  const { perfil, escuelas, publicaciones } = datos;
   const escuela = escuelas.find(item => item.id === cuenta.escuelaId)!;
   const otra = escuelas.find(item => item.id !== cuenta.escuelaId);
-  const { perfil } = datos;
   const cerrar = () => abrir(null);
 
   const guardarBorrador = async (cambios: Partial<PerfilEscuela>) => {
     const nuevo = { ...perfil, ...cambios };
     await guardarPerfil(cuenta, nuevo);
-    cambiar({ perfil: nuevo, sinPublicar: true });
+    cambiar({ ...datos, perfil: nuevo, sinPublicar: true });
     cerrar();
     avisar(borradorGuardado);
   };
 
   const publicar = async () => {
     await publicarPerfil(cuenta, perfil);
-    cambiar({ perfil, sinPublicar: false });
+    cambiar({ ...datos, perfil, sinPublicar: false });
     abrir('enviado');
   };
 
@@ -90,7 +89,7 @@ function Perfil() {
       </div>
 
       <div class={s.cuerpo}>
-        <Publicaciones key={orden} escuela={escuela} orden={orden} />
+        <Publicaciones key={orden} escuela={escuela} publicaciones={publicaciones} orden={orden} />
         <aside class={s.lateral} aria-label={`Información de ${escuela.nombreCorto}`}>
           <button type="button" class={`boton boton--secondary ${s.editarFicha}`} aria-haspopup="dialog" onClick={() => abrir('descripcion')}>
             <Icono nombre="editar" medida={18} />Editar descripción y contacto
@@ -203,7 +202,7 @@ function Pestanas({ escuela }: { escuela: Escuela }) {
   );
 }
 
-function Publicaciones({ escuela, orden }: { escuela: Escuela; orden: Orden }) {
+function Publicaciones({ escuela, publicaciones, orden }: { escuela: Escuela; publicaciones: readonly Publicacion[]; orden: Orden }) {
   const [pagina, irA] = useState(1);
   const seccion = useRef<HTMLElement>(null);
 
@@ -225,7 +224,7 @@ function Publicaciones({ escuela, orden }: { escuela: Escuela; orden: Orden }) {
       </div>
       {lista.length === 0
         ? <p class={s.sinPublicaciones}>Esta escuela todavía no tiene publicaciones.</p>
-        : <ul class={s.grilla}>{visibles.map(publicacion => <li key={publicacion.id}><Tarjeta publicacion={publicacion} /></li>)}</ul>}
+        : <ul class={s.grilla}>{visibles.map(publicacion => <li key={publicacion.id}><Tarjeta publicacion={publicacion} escuela={escuela.nombreCorto} /></li>)}</ul>}
       {total > 1 && (
         <nav class={s.paginacion} aria-label="Páginas de publicaciones">
           <button type="button" class="boton boton--secondary boton--icono" aria-label="Página anterior" disabled={pagina === 1} onClick={() => cambiarPagina(pagina - 1)}>
@@ -249,7 +248,7 @@ function Publicaciones({ escuela, orden }: { escuela: Escuela; orden: Orden }) {
   );
 }
 
-function Tarjeta({ publicacion }: { publicacion: Publicacion }) {
+function Tarjeta({ publicacion, escuela }: { publicacion: Publicacion; escuela: string }) {
   return (
     <article class={s.tarjeta}>
       <div class={s.media}>
@@ -257,7 +256,7 @@ function Tarjeta({ publicacion }: { publicacion: Publicacion }) {
         {publicacion.narracion && <span class={s.insignia} data-sobre-foto><Icono nombre="audio" medida={16} />Con audio</span>}
       </div>
       <div class={s.meta}>
-        <span class={s.escuela} data-escuela={publicacion.escuelaId}>{escuelas.find(item => item.id === publicacion.escuelaId)?.nombreCorto}</span>
+        <span class={s.escuela} data-escuela={publicacion.escuelaId}>{escuela}</span>
         <span>{publicacion.categoria} · <time dateTime={publicacion.fecha}>{fechaCorta(publicacion.fecha, { anio: true })}</time></span>
       </div>
       <h3><a href={rutas.publicacion(publicacion.id)}>{publicacion.titulo}</a></h3>
