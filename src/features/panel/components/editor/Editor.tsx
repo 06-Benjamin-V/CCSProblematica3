@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { nuevoId } from '@/data/panel/documentos';
-import { publicarDocumento, subirImagen, subirMedio } from '@/data/panel/consultas';
+import { esConflicto, noExiste, subirImagen, subirMedio } from '@/data/panel/consultas';
 import type { DocumentoEditor, TipoContenido } from '@/data/panel/modelos';
 import { rutas } from '@/lib/rutas';
 import { usePanel } from '../../contexto';
@@ -10,6 +10,7 @@ import { Icono } from '../Icono';
 import { BarraEditor, type Modo } from './BarraEditor';
 import { Bloques } from './Bloques';
 import { Lateral } from './Lateral';
+import { OtraVersion } from './OtraVersion';
 import { listoParaPublicar, revisar } from './revision';
 import { RevisarPublicar } from './RevisarPublicar';
 import { SinConexion } from './SinConexion';
@@ -48,7 +49,7 @@ export function Editor({ inicial }: { inicial: DocumentoEditor }) {
   const [anuncio, anunciar] = useState('');
   const titulo = useRef<HTMLTextAreaElement>(null);
   const bajada = useRef<HTMLTextAreaElement>(null);
-  const guardado = useAutoguardado(cuenta, documento);
+  const { estado: guardado, publicar: enviar } = useAutoguardado(cuenta, documento);
   const conectado = useConexion();
   const [sinConexion, avisarSinConexion] = useState(!conectado);
   const requisitos = revisar(documento);
@@ -81,7 +82,13 @@ export function Editor({ inicial }: { inicial: DocumentoEditor }) {
   };
 
   const publicar = async () => {
-    await publicarDocumento(cuenta, documento);
+    try {
+      await enviar();
+    } catch (error) {
+      if (!esConflicto(error) && !noExiste(error)) throw error;
+      abrirRevision(false);
+      return;
+    }
     dejarAviso({ titulo: publicado[documento.tipo], detalle: `«${documento.titulo.trim()}» aparecerá en el sitio en unos minutos.` });
     location.assign(rutas.panel.contenidos);
   };
@@ -159,6 +166,7 @@ export function Editor({ inicial }: { inicial: DocumentoEditor }) {
       </div>
       <p class={s.oculto} role="status">{anuncio}</p>
       {sinConexion && !revisando && <SinConexion guardado={guardado} alCerrar={() => avisarSinConexion(false)} />}
+      {(guardado.tipo === 'conflicto' || guardado.tipo === 'eliminado') && <OtraVersion documento={documento} eliminado={guardado.tipo === 'eliminado'} />}
       {revisando && <RevisarPublicar alPublicar={publicar} alCerrar={() => abrirRevision(false)} />}
     </div>
   );

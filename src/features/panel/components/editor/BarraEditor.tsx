@@ -4,7 +4,6 @@ import { haceCuanto } from '@/lib/fechas';
 import { rutas } from '@/lib/rutas';
 import { usePanel } from '../../contexto';
 import { tipos } from '../../etiquetas';
-import { useConexion } from '../../ganchos';
 import { Estado } from '../Estado';
 import { Icono } from '../Icono';
 import { Segmentos } from './Segmentos';
@@ -32,12 +31,13 @@ function useMinuto() {
 export function BarraEditor({ documento, guardado, modo, alCambiarModo, alPublicar }: Props) {
   const { cuenta, escuelas } = usePanel();
   useMinuto();
-  const conectado = useConexion();
   const escuela = escuelas.find(item => item.id === cuenta.escuelaId)?.titulo;
   const mensaje = {
-    guardado: `Guardado en ${conectado ? 'el servidor' : 'este equipo'} · ${haceCuanto(guardado.fecha).toLowerCase()}`,
+    guardado: `Guardado en ${guardado.en === 'servidor' ? 'el servidor' : 'este equipo, sin enviar'} · ${haceCuanto(guardado.fecha).toLowerCase()}`,
     guardando: 'Guardando…',
-    error: 'No se pudo guardar. Revisa el espacio del navegador.',
+    error: 'No se pudo guardar. No cierres esta página.',
+    conflicto: 'Hay una versión más reciente',
+    eliminado: 'Este contenido se eliminó',
   }[guardado.tipo];
 
   return (
@@ -50,7 +50,7 @@ export function BarraEditor({ documento, guardado, modo, alCambiarModo, alPublic
         <p>{tipos[documento.tipo].nombre} · {escuela}</p>
       </div>
       <p class={s.guardado} data-estado={guardado.tipo} role={guardado.tipo === 'error' ? 'alert' : undefined}>
-        <Icono nombre={guardado.tipo === 'error' ? 'alerta' : guardado.tipo === 'guardando' ? 'reloj' : 'listo'} medida={16} />
+        <Icono nombre={guardado.tipo === 'guardando' ? 'reloj' : guardado.tipo === 'guardado' ? 'listo' : 'alerta'} medida={16} />
         {mensaje}
       </p>
       <Estado estado={documento.estado} />

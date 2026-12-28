@@ -7,7 +7,7 @@ import { rutas } from '@/lib/rutas';
 import { usePanel } from '../contexto';
 import { srcFoto } from '../etiquetas';
 import { useDatos } from '../ganchos';
-import { AvisoBreve, type Aviso as AvisoPanel } from './AvisoBreve';
+import { AvisoBreve, avisoDeError, type Aviso as AvisoPanel } from './AvisoBreve';
 import { Credito } from './editor/Credito';
 import { MensajePagina } from './MensajePagina';
 import { Icono } from './Icono';
@@ -59,14 +59,26 @@ function Perfil() {
 
   const guardarBorrador = async (cambios: Partial<PerfilEscuela>) => {
     const nuevo = { ...perfil, ...cambios };
-    await guardarPerfil(cuenta, nuevo);
+    try {
+      await guardarPerfil(cuenta, nuevo);
+    } catch {
+      cerrar();
+      avisar(avisoDeError);
+      return;
+    }
     cambiar({ ...datos, perfil: nuevo, sinPublicar: true });
     cerrar();
     avisar(borradorGuardado);
   };
 
   const publicar = async () => {
-    await publicarPerfil(cuenta, perfil);
+    try {
+      await publicarPerfil(cuenta, perfil);
+    } catch {
+      cerrar();
+      avisar(avisoDeError);
+      return;
+    }
     cambiar({ ...datos, perfil, sinPublicar: false });
     abrir('enviado');
   };
@@ -274,16 +286,21 @@ interface PropsEdicion {
 function SubirImagen({ etiqueta, icono, alSubir }: { etiqueta: string; icono: 'imagen' | 'subir'; alSubir: (src: string) => void }) {
   const { cuenta } = usePanel();
   const [subiendo, cambiarSubiendo] = useState(false);
+  const [fallo, cambiarFallo] = useState(false);
   const subir = async (archivo: File | undefined) => {
     if (!archivo) return;
     cambiarSubiendo(true);
+    cambiarFallo(false);
     try {
       alSubir(await subirImagen(cuenta, archivo));
+    } catch {
+      cambiarFallo(true);
     } finally {
       cambiarSubiendo(false);
     }
   };
   return (
+    <>
     <label class={`boton boton--secondary ${s.subir}`} data-subiendo={subiendo}>
       {icono === 'subir' ? <span class={s.arriba}><Icono nombre="flecha" medida={18} /></span> : <Icono nombre="imagen" medida={18} />}
       {subiendo ? 'Subiendo…' : etiqueta}
@@ -295,6 +312,8 @@ function SubirImagen({ etiqueta, icono, alSubir }: { etiqueta: string; icono: 'i
         onChange={evento => { subir(evento.currentTarget.files?.[0]); evento.currentTarget.value = ''; }}
       />
     </label>
+    {fallo && <p class="campo__error" role="alert">No pudimos subir la imagen. Prueba con una JPG o PNG.</p>}
+    </>
   );
 }
 

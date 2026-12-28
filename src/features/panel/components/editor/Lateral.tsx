@@ -46,6 +46,7 @@ const campos: Record<TipoContenido, { titulo: string; campos: readonly Campo[] }
     titulo: 'Datos de la ficha',
     campos: [
       { clave: 'grupo', etiqueta: 'Tipo', opciones: ['Flora', 'Fauna'] },
+      { clave: 'clase', etiqueta: 'Clase', ejemplo: 'Ave, mamífero o planta' },
       { clave: 'nombreCientifico', etiqueta: 'Nombre científico', ejemplo: 'Schoenoplectus californicus' },
       { clave: 'fuente', etiqueta: 'Fuente', ejemplo: 'Guía de humedales de La Araucanía' },
     ],

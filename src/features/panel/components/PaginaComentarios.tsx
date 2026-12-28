@@ -8,7 +8,7 @@ import { rutas } from '@/lib/rutas';
 import { usePanel } from '../contexto';
 import { escuelas } from '../etiquetas';
 import { useDatos } from '../ganchos';
-import { AvisoBreve, type Aviso } from './AvisoBreve';
+import { AvisoBreve, avisoDeError, type Aviso } from './AvisoBreve';
 import { Encabezado } from './Encabezado';
 import { Filtros } from './Filtros';
 import { Icono } from './Icono';
@@ -77,19 +77,24 @@ function Comentarios() {
 
   const quitarFiltros = () => { escribir(''); buscar(''); filtrarEscuela('ambas'); filtrarPublicacion('todas'); };
 
-  const ejecutar = async (cambio: () => Promise<void>, mensaje: Aviso, quitaTarjeta = false) => {
+  const ejecutar = async (cambio: () => Promise<Aviso | void>, mensaje: Aviso, quitaTarjeta = false) => {
     elegirAccion(null);
-    await cambio();
-    const nuevos = await listarComentarios(cuenta.escuelaId);
-    cambiar(() => nuevos);
-    await actualizarPendientes();
-    avisar(mensaje);
+    try {
+      const otro = await cambio();
+      const nuevos = await listarComentarios(cuenta.escuelaId);
+      cambiar(() => nuevos);
+      await actualizarPendientes();
+      avisar(otro ?? mensaje);
+    } catch {
+      avisar(avisoDeError);
+      return;
+    }
     if (quitaTarjeta) lista.current?.focus();
   };
 
   const aprobar = (comentario: ComentarioPanel) => ejecutar(
     () => aprobarComentario(cuenta, comentario.id),
-    { titulo: 'Comentario aprobado', detalle: `Ya se ve en «${comentario.publicacion}».` },
+    { titulo: 'Comentario aprobado', detalle: `Se verá en «${comentario.publicacion}» en unos minutos.` },
     true,
   );
 
@@ -169,7 +174,7 @@ function Comentarios() {
                 () => retirarComentario(cuenta, accion.comentario.id),
                 {
                   titulo: 'Comentario retirado',
-                  detalle: accion.comentario.estado === 'pendiente' ? 'No se publicará.' : `Ya no se ve en «${accion.comentario.publicacion}».`,
+                  detalle: accion.comentario.estado === 'pendiente' ? 'No se publicará.' : `Se quitará de «${accion.comentario.publicacion}» en unos minutos.`,
                 },
                 true,
               )}
@@ -201,8 +206,10 @@ function Comentarios() {
           comentario={accion.comentario}
           alCerrar={() => elegirAccion(null)}
           alPublicar={respuesta => ejecutar(
-            () => responderComentario(cuenta, accion.comentario, respuesta),
-            { titulo: 'Respuesta publicada', detalle: `Se ve en «${accion.comentario.publicacion}» con el nombre de tu escuela.` },
+            async () => (await responderComentario(cuenta, accion.comentario, respuesta) === 'pendiente'
+              ? { titulo: 'Respuesta por revisar', detalle: 'El filtro de lenguaje la retuvo. Se verá cuando la escuela que publicó la apruebe.' }
+              : undefined),
+            { titulo: 'Respuesta publicada', detalle: `Se verá en «${accion.comentario.publicacion}» en unos minutos, con el nombre de tu escuela.` },
           )}
         />
       )}
@@ -292,6 +299,7 @@ function Responder({ comentario, alCerrar, alPublicar }: PropsResponder) {
           <textarea
             id="respuesta"
             value={respuesta}
+            maxLength={400}
             placeholder="Escribe tu respuesta…"
             aria-describedby="respuesta-contexto respuesta-error"
             aria-invalid={error}

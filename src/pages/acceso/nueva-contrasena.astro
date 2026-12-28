@@ -1,0 +1,94 @@
+---
+import '@/styles/campos.css';
+import Button from '@/components/Button.astro';
+import Documento from '@/layouts/Documento.astro';
+import { rutas } from '@/lib/rutas';
+
+// Adonde lleva el enlace del correo de recuperación. Supabase abre la sesión con
+// los datos de la dirección; al guardar se cierra y se ingresa con la nueva.
+const LARGO = 8;
+---
+<Documento title="Nueva contraseña | Trafkintu Kimün" indexar={false}>
+  <main id="contenido" class="nueva" tabindex="-1">
+    <a class="nueva__marca" href={rutas.inicio}>Trafkintu Kimün</a>
+    <h1>Elige una contraseña nueva</h1>
+    <p class="nueva__texto" role="status" data-estado>Comprobando el enlace…</p>
+    <form method="post" novalidate data-nueva data-largo={LARGO} hidden>
+      <div class="campo">
+        <label for="contrasena">Contraseña nueva</label>
+        <input id="contrasena" type="password" autocomplete="new-password" minlength={LARGO} required aria-describedby="contrasena-error" />
+        <p id="contrasena-error" class="campo__error" role="alert" hidden></p>
+      </div>
+      <Button variant="primary" size="large" type="submit">Guardar contraseña</Button>
+    </form>
+    <a class="boton boton--secondary" href={rutas.acceso} data-volver hidden>Ir al ingreso</a>
+  </main>
+</Documento>
+
+<script>
+  import { cambiarContrasena } from '@/data/panel/consultas';
+  import { vencerSesion } from '@/lib/sesion';
+  import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+
+  const formulario = document.querySelector<HTMLFormElement>('[data-nueva]')!;
+  const campo = formulario.querySelector('input')!;
+  const error = formulario.querySelector<HTMLElement>('.campo__error')!;
+  const estado = document.querySelector<HTMLElement>('[data-estado]')!;
+  const volver = document.querySelector<HTMLElement>('[data-volver]')!;
+  const largo = Number(formulario.dataset.largo);
+
+  // Solo con un enlace de recuperación: una sesión abierta no basta para cambiarla.
+  const conEnlace = new URLSearchParams(location.hash.slice(1)).get('type') === 'recovery';
+
+  const terminar = (mensaje: string) => {
+    estado.textContent = mensaje;
+    formulario.hidden = true;
+    volver.hidden = false;
+  };
+  const fallar = (mensaje: string) => {
+    error.textContent = mensaje;
+    error.hidden = !mensaje;
+    campo.setAttribute('aria-invalid', String(Boolean(mensaje)));
+    if (mensaje) campo.focus();
+  };
+
+  try {
+    const { data } = await getSupabaseBrowserClient().auth.getSession();
+    if (conEnlace && data.session) {
+      estado.textContent = `Usa al menos ${largo} caracteres.`;
+      formulario.hidden = false;
+      campo.focus();
+    } else {
+      terminar('El enlace venció o ya se usó. Pide otro desde «Recuperar acceso».');
+    }
+  } catch {
+    terminar('No pudimos comprobar el enlace. Inténtalo otra vez en un momento.');
+  }
+
+  formulario.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    fallar(campo.value.length < largo ? `Usa al menos ${largo} caracteres.` : '');
+    if (!error.hidden) return;
+    const boton = formulario.querySelector('button')!;
+    boton.disabled = true;
+    try {
+      await cambiarContrasena(campo.value);
+      await getSupabaseBrowserClient().auth.signOut();
+      vencerSesion();
+      terminar('Listo. Ya puedes ingresar con tu contraseña nueva.');
+    } catch {
+      fallar('No pudimos guardar la contraseña. Prueba con una distinta de la anterior.');
+    }
+    boton.disabled = false;
+  });
+</script>
+
+<style>
+  .nueva { display: flex; flex-direction: column; gap: 24px; width: min(100% - 40px, 440px); min-height: 100dvh; margin-inline: auto; padding: 96px 0; outline: none; }
+  .nueva__marca { color: var(--titulo); font: var(--texto-tarjeta); text-decoration: none; }
+  .nueva__marca:hover { text-decoration: underline; }
+  h1 { margin: 0; color: var(--titulo); font: var(--texto-h2); }
+  .nueva__texto { margin: 0; color: var(--texto-suave); font: var(--texto-cuerpo); }
+  form { display: flex; flex-direction: column; gap: 24px; }
+  form[hidden] { display: none; }
+</style>
