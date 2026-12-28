@@ -48,9 +48,17 @@ migraciones y respaldar los datos si los hay. Después:
 
 1. Aplicar las migraciones con `db push`, sin `--include-seed`. Crean las dos escuelas y
    los territorios.
-2. Crear la primera cuenta de administración: el usuario en *Authentication* y su fila en
-   `public.usuario`, con `rol = 'administrador'`, `activo = true`, `correo` e `id_auth`.
-   Las demás se crean desde el panel.
+2. Crear la primera cuenta de administración. Primero el usuario en *Authentication*, con
+   el correo confirmado. Después, en el editor SQL:
+
+   ```sql
+   insert into public.usuario (id_auth, nombre_completo, correo, rol, cargo, activo, escuela_id_escuela)
+   select u.id, 'Nombre Apellido', u.email, 'administrador', 'Administración', true, e.id_escuela
+   from auth.users u, public.escuela e
+   where u.email = 'correo@ejemplo.cl' and e.codigo = 'monte-verde';
+   ```
+
+   La escuela es obligatoria. Las demás cuentas se crean desde el panel.
 3. Desplegar `crear-usuario` y `rebuild-sitio`, y definir el secreto
    `VERCEL_DEPLOY_HOOK_URL`.
 4. En *Authentication*: desactivar el registro, agregar `/acceso/nueva-contrasena/` del
