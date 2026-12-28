@@ -12,6 +12,8 @@ permissions:
 
 env:
   HUSKY: '0'
+  # El CI no tiene Supabase: compila con los datos de ejemplo.
+  DATOS_EJEMPLO: 'true'
 
 concurrency:
   group: ci-develop-${{ github.event.pull_request.number || github.ref }}
