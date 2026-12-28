@@ -1,82 +1,37 @@
 // @ts-nocheck
-// =============================================================================
-// Edge Function: rebuild-sitio (Deno 2 / Supabase Edge Runtime)
-// Resuelve el mecanismo de publicación estática mencionado en architecture.md:
-// "La salida actual es estática. Actualizar datos en Supabase no regenera las
-// páginas automáticamente; el mecanismo de publicación se definirá..."
-// Dispara el Deploy Hook de Vercel de forma segura sin exponer la URL secreta.
-// =============================================================================
+// Pide a Vercel regenerar el sitio. La dirección del Deploy Hook es secreta, por eso
+// el panel llama a esta función, que solo atiende a cuentas activas.
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
 
-const corsHeaders = {
+const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
+const responder = (estado: number, cuerpo: unknown) =>
+  new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Método no permitido. Use POST.' }), {
-      status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return responder(405, { error: 'Método no permitido.' });
 
   try {
-    const vercelDeployHookUrl = Deno.env.get('VERCEL_DEPLOY_HOOK_URL');
-
-    if (!vercelDeployHookUrl) {
-      return new Response(
-        JSON.stringify({
-          error: 'VERCEL_DEPLOY_HOOK_URL no está configurada en las variables de Supabase.',
-          nota: 'Configure el Deploy Hook en el panel de Vercel y agréguelo a las variables de entorno de Supabase.',
-        }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Opcional: verificar si la llamada proviene de un webhook de base de datos o de un usuario autenticado
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(
-        JSON.stringify({ error: 'No autorizado: se requiere cabecera Authorization.' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Llamada segura al webhook de Vercel para reconstruir el sitio estático
-    const vercelResponse = await fetch(vercelDeployHookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ motivo: 'Nueva publicación en Trafkintu Kimün' }),
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+      auth: { autoRefreshToken: false, persistSession: false },
     });
+    const token = req.headers.get('Authorization')?.replace(/^Bearer /i, '');
+    const { data: sesion } = token ? await admin.auth.getUser(token) : { data: { user: null } };
+    if (!sesion.user) return responder(401, { error: 'Sesión no válida o expirada.' });
 
-    if (!vercelResponse.ok) {
-      const errorText = await vercelResponse.text();
-      return new Response(
-        JSON.stringify({ error: 'Fallo al solicitar despliegue a Vercel.', detalle: errorText }),
-        { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
+    const { data: cuenta } = await admin.from('usuario').select('rol, activo').eq('id_auth', sesion.user.id).maybeSingle();
+    if (!cuenta?.activo || !['encargado', 'administrador'].includes(cuenta.rol)) return responder(403, { error: 'Cuenta sin permiso.' });
 
-    const data = await vercelResponse.json();
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        message: 'Reconstrucción del sitio en Vercel solicitada con éxito.',
-        job: data?.job || null,
-      }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Error interno inesperado';
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    const hook = Deno.env.get('VERCEL_DEPLOY_HOOK_URL');
+    if (!hook) return responder(503, { error: 'Falta configurar VERCEL_DEPLOY_HOOK_URL.' });
+    const vercel = await fetch(hook, { method: 'POST' });
+    return vercel.ok ? responder(202, { solicitado: true }) : responder(502, { error: 'Vercel no aceptó la solicitud.' });
+  } catch (error) {
+    console.error(error);
+    return responder(500, { error: 'No se pudo pedir la regeneración.' });
   }
 });
