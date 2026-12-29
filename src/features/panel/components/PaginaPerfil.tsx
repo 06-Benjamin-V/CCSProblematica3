@@ -111,7 +111,7 @@ function Perfil() {
             <p>{perfil.presentacion}</p>
             <dl>
               <div><dt>Ubicación</dt><dd>{perfil.ubicacion}</dd></div>
-              <div><dt>Correo institucional</dt><dd>{perfil.correo}</dd></div>
+              <div><dt>Correo institucional</dt><dd>{perfil.correo || 'Sin definir'}</dd></div>
               <div><dt>Encargados que publican</dt><dd>{escuela.encargados} {escuela.encargados === 1 ? 'persona' : 'personas'}</dd></div>
             </dl>
           </section>

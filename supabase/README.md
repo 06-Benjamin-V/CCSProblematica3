@@ -47,7 +47,8 @@ Todavía no se ha aplicado nada en un proyecto remoto. Antes de `db push`, revis
 migraciones y respaldar los datos si los hay. Después:
 
 1. Aplicar las migraciones con `db push`, sin `--include-seed`. Crean las dos escuelas y
-   los territorios.
+   los territorios, sin relatos ni correo de contacto. El correo se completa en el perfil
+   de la escuela; los relatos, en `territorio.ficha`, porque el panel no los edita.
 2. Crear la primera cuenta de administración. Primero el usuario en *Authentication*, con
    el correo confirmado. Después, en el editor SQL:
 

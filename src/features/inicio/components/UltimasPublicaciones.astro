@@ -23,6 +23,7 @@ const [destacada, ...notas] = Astro.props.publicaciones;
     </ActionLink>
   </header>
 
+  {!destacada && <p class="vacio">Las escuelas todavía no tienen publicaciones.</p>}
   {destacada && (
     <div class="composicion">
       <article class="destacada">
@@ -77,6 +78,7 @@ const [destacada, ...notas] = Astro.props.publicaciones;
 </section>
 
 <style>
+  .vacio { margin: 0; color: var(--texto-suave); font: var(--texto-cuerpo); }
   .seccion__encabezado {
     display: flex;
     flex-wrap: wrap;

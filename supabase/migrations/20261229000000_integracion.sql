@@ -140,6 +140,7 @@ CREATE INDEX IF NOT EXISTS idx_comentario_publicacion ON public.comentario (publ
 -- 3. Escuelas y territorios de la plataforma
 -- =====================================================
 -- No son datos de ejemplo: el menú y las páginas del sitio dependen de ellos.
+-- Parten sin relatos ni correo de contacto: los define cada comunidad.
 -- `asset:` apunta a una fotografía de src/assets/fotos.
 
 INSERT INTO public.escuela (nombre, descripcion, direccion, ubicacion, canal_youtube, codigo, nombre_corto, mapa_url, perfil)
@@ -152,7 +153,7 @@ FROM (VALUES
     "enlace": "",
     "presentacion": "Somos una comunidad que aprende junto al humedal. Compartimos experiencias, memoria y saberes que queremos cuidar.",
     "ubicacion": "Temuco, Región de La Araucanía",
-    "correo": "contacto@monteverde.cl",
+    "correo": "",
     "emblema": { "src": "asset:escuela-monte-verde.webp", "alt": "Estudiantes y docentes de la Escuela Reducción Monte Verde reunidos bajo el alero de la escuela" },
     "portada": { "src": "asset:estero-humedal.webp", "alt": "Estero de aguas claras entre pastizales dorados y cerros" }
   }$json$::jsonb),
@@ -163,7 +164,7 @@ FROM (VALUES
     "enlace": "",
     "presentacion": "Somos una comunidad junto al Lago Budi. Compartimos relatos, oficios y aprendizajes de Isla Huapi.",
     "ubicacion": "Saavedra, Región de La Araucanía",
-    "correo": "contacto@rucaraqui.cl",
+    "correo": "",
     "emblema": { "src": "asset:escuela-ruca-raqui.webp", "alt": "Estudiantes de la Escuela Ruca Raqui trabajando en la sala de clases" },
     "portada": { "src": "asset:orilla-lago-budi.webp", "alt": "Lancha detenida junto a la orilla del Lago Budi" }
   }$json$::jsonb)
@@ -180,7 +181,7 @@ UPDATE public.escuela SET
     'comuna', CASE nombre WHEN 'Escuela Ruca Raqui' THEN 'Saavedra' ELSE 'Temuco' END,
     'territorio', CASE nombre WHEN 'Escuela Ruca Raqui' THEN 'Isla Huapi, Lago Budi' ELSE 'Humedal Vegas de Chivilcán' END,
     'ubicacion', CASE nombre WHEN 'Escuela Ruca Raqui' THEN 'Saavedra' ELSE 'Temuco' END || ', Región de La Araucanía',
-    'correo', CASE nombre WHEN 'Escuela Ruca Raqui' THEN 'contacto@rucaraqui.cl' ELSE 'contacto@monteverde.cl' END,
+    'correo', '',
     'emblema', jsonb_build_object('alt', 'Comunidad de la ' || nombre, 'src', CASE nombre WHEN 'Escuela Ruca Raqui' THEN 'asset:escuela-ruca-raqui.webp' ELSE 'asset:escuela-monte-verde.webp' END),
     'portada', CASE nombre WHEN 'Escuela Ruca Raqui'
       THEN '{"src":"asset:orilla-lago-budi.webp","alt":"Lancha detenida junto a la orilla del Lago Budi"}'::jsonb
@@ -210,49 +211,7 @@ FROM (VALUES
         "licenciaUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
       }
     },
-    "relatos": [
-      {
-        "tema": "Lago",
-        "titulo": "El agua como lugar de encuentro",
-        "parrafos": [
-          "Un territorio se conoce escuchando a quienes lo viven. Este espacio reúne memorias, observaciones y aprendizajes que la comunidad decidió compartir desde Isla Huapi.",
-          "Los relatos culturales se publican con el contexto y la autoría elegidos por la escuela. El contenido definitivo será validado por la comunidad."
-        ],
-        "narracion": {
-          "src": "/media/ejemplos/relato-lago.m4a",
-          "duracionSegundos": 29,
-          "transcripcion": [
-            "El agua como lugar de encuentro.",
-            "Un territorio se conoce escuchando a quienes lo viven. Este espacio reúne memorias, observaciones y aprendizajes que la comunidad decidió compartir desde Isla Huapi.",
-            "Los relatos culturales se publican con el contexto y la autoría elegidos por la escuela. El contenido definitivo será validado por la comunidad."
-          ]
-        }
-      },
-      {
-        "tema": "Historia",
-        "titulo": "Lo que recuerdan las familias",
-        "parrafos": [
-          "Las familias de la escuela guardan recuerdos de cómo era el lago antes y de cómo ha cambiado con los años. Este espacio reunirá esas memorias, contadas por quienes las vivieron.",
-          "Cada relato se publica con el nombre o el curso que la escuela elija, y con el permiso de quien lo comparte."
-        ]
-      },
-      {
-        "tema": "Cultura",
-        "titulo": "Oficios y saberes del territorio",
-        "parrafos": [
-          "Tejidos, recolección, cocina y juegos: los saberes que nacen en Isla Huapi se aprenden mirando y conversando con la comunidad.",
-          "La escuela registra estos saberes con el contexto que la comunidad considera necesario para compartirlos con respeto."
-        ]
-      },
-      {
-        "tema": "Espiritualidad",
-        "titulo": "Una relación de respeto con el agua",
-        "parrafos": [
-          "La relación con el agua, la tierra y los seres que las habitan tiene un sentido profundo para la comunidad.",
-          "Estos relatos se comparten solo cuando la comunidad lo decide, y con las palabras que ella misma elige."
-        ]
-      }
-    ]
+    "relatos": []
   }$json$::jsonb),
   ('vegas-chivilcan', 'monte-verde', $json${
     "nombre": "Vegas de Chivilcán",
@@ -274,49 +233,7 @@ FROM (VALUES
         "licenciaUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
       }
     },
-    "relatos": [
-      {
-        "tema": "Humedal",
-        "titulo": "El agua como lugar de encuentro",
-        "parrafos": [
-          "Un territorio se conoce escuchando a quienes lo viven. Este espacio reúne memorias, observaciones y aprendizajes que la comunidad decidió compartir.",
-          "Los relatos culturales se publican con el contexto y la autoría elegidos por la escuela. El contenido definitivo será validado por la comunidad."
-        ],
-        "narracion": {
-          "src": "/media/ejemplos/relato-humedal.m4a",
-          "duracionSegundos": 27,
-          "transcripcion": [
-            "El agua como lugar de encuentro.",
-            "Un territorio se conoce escuchando a quienes lo viven. Este espacio reúne memorias, observaciones y aprendizajes que la comunidad decidió compartir.",
-            "Los relatos culturales se publican con el contexto y la autoría elegidos por la escuela. El contenido definitivo será validado por la comunidad."
-          ]
-        }
-      },
-      {
-        "tema": "Historia",
-        "titulo": "Lo que recuerdan las familias",
-        "parrafos": [
-          "Las familias de la escuela guardan recuerdos de cómo era el humedal antes y de cómo ha cambiado con los años. Este espacio reunirá esas memorias, contadas por quienes las vivieron.",
-          "Cada relato se publica con el nombre o el curso que la escuela elija, y con el permiso de quien lo comparte."
-        ]
-      },
-      {
-        "tema": "Cultura",
-        "titulo": "Oficios y saberes del territorio",
-        "parrafos": [
-          "Tejidos, recolección, cocina y juegos: los saberes que nacen junto al humedal se aprenden mirando y conversando con la comunidad.",
-          "La escuela registra estos saberes con el contexto que la comunidad considera necesario para compartirlos con respeto."
-        ]
-      },
-      {
-        "tema": "Espiritualidad",
-        "titulo": "Una relación de respeto con el agua",
-        "parrafos": [
-          "La relación con el agua, la tierra y los seres que las habitan tiene un sentido profundo para la comunidad.",
-          "Estos relatos se comparten solo cuando la comunidad lo decide, y con las palabras que ella misma elige."
-        ]
-      }
-    ]
+    "relatos": []
   }$json$::jsonb)
 ) AS t(codigo, escuela, ficha)
 JOIN public.escuela e ON e.codigo = t.escuela;
