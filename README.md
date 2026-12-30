@@ -26,13 +26,13 @@ npm ci
 npm run dev
 ```
 
-La aplicación se abre en http://localhost:4321. Esta base contiene una portada
-provisional y puede compilar sin credenciales ni conexión a Supabase.
+La aplicación se abre en http://localhost:4321 y necesita Supabase. Copia
+`.env.example` a `.env` y completa la dirección y la clave pública, las del
+entorno local (`npm run supabase -- status`) o las de un proyecto. Nunca uses una
+clave secreta o `service_role` en el navegador.
 
-Para conectar Supabase, copia `.env.example` a `.env` y completa las variables
-públicas con los valores de tu proyecto. Nunca uses una clave secreta o
-`service_role` en el navegador. La autenticación y los permisos RLS se
-implementarán junto con el modelo de datos.
+Para ver solo el sitio público sin Supabase, define `DATOS_EJEMPLO=true`. El panel
+no funciona en ese modo.
 
 ## Estructura
 
@@ -65,13 +65,14 @@ npm run build
 npm run preview
 ```
 
-## Supabase local (opcional)
+## Supabase local
 
 Requiere Docker Desktop activo. El CLI está fijado en las dependencias de desarrollo.
 
 ```sh
 npm run supabase -- start
 npm run supabase -- status
+npm run supabase -- test db
 npm run supabase -- stop
 ```
 
@@ -81,12 +82,14 @@ Esto inicia servicios locales. No modifica un proyecto remoto. Consulta
 ## Docker
 
 ```sh
-docker build -t trafkintu-kimun:local .
+docker build --build-arg DATOS_EJEMPLO=true -t trafkintu-kimun:local .
 docker run --rm -p 127.0.0.1:8080:8080 trafkintu-kimun:local
 ```
 
 El contenedor sirve el sitio en http://localhost:8080 con un usuario sin
-privilegios. No incluye Supabase ni credenciales. Vercel utiliza su propia
+privilegios. Usa los datos de ejemplo; para compilar con
+un proyecto, pasa `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_PUBLISHABLE_KEY` como
+`--build-arg`. Vercel utiliza su propia
 compilación, no este contenedor.
 
 ## CI en main
@@ -132,8 +135,9 @@ Las protecciones de ramas se configuran en GitHub.
 ## Despliegue en Vercel
 
 Importar el repositorio con el preset **Astro**, directorio raíz `.`, comando
-`npm run build`, salida `dist` y Node.js 24. Agregar las variables de Supabase
-cuando se implemente su integración. El sitio es estático por ahora; las rutas
-que necesiten servidor requerirán incorporar el adaptador de Vercel.
+`npm run build`, salida `dist` y Node.js 24. Agregar
+`PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_PUBLISHABLE_KEY`: sin ellas el build falla,
+a propósito. No definir `DATOS_EJEMPLO`. Los pasos del proyecto remoto están en
+[supabase/README.md](supabase/README.md#proyecto-remoto).
 
 Más detalles: [docs/architecture.md](docs/architecture.md).

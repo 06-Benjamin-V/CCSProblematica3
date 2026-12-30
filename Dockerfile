@@ -1,6 +1,11 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 ENV HUSKY=0
+# Valores públicos: quedan en el JavaScript del sitio. Nunca pasar aquí una clave secreta.
+ARG PUBLIC_SUPABASE_URL=""
+ARG PUBLIC_SUPABASE_PUBLISHABLE_KEY=""
+# "true" compila con datos de ejemplo, sin Supabase.
+ARG DATOS_EJEMPLO=""
 
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund

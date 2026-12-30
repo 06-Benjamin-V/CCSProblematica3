@@ -33,6 +33,8 @@ export const rutas = {
   /** Ingreso de encargados; `accesoDesde` recuerda la página a la que volver. */
   acceso: '/acceso/',
   accesoDesde: (ruta: string) => `/acceso/?${new URLSearchParams({ volver: ruta })}`,
+  /** Adonde lleva el correo de recuperación. */
+  nuevaContrasena: '/acceso/nueva-contrasena/',
   panel: {
     resumen: '/panel/',
     contenidos: '/panel/contenidos/',

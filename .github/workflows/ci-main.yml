@@ -12,6 +12,8 @@ permissions:
 
 env:
   HUSKY: '0'
+  # El CI no tiene Supabase: compila con los datos de ejemplo.
+  DATOS_EJEMPLO: 'true'
 
 concurrency:
   group: ci-main-${{ github.event.pull_request.number || github.ref }}
@@ -41,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Construir imagen
-        run: docker build --tag trafkintu-kimun:ci .
+        run: docker build --build-arg DATOS_EJEMPLO=true --tag trafkintu-kimun:ci .
       - name: Iniciar contenedor
         run: docker run --detach --name trafkintu-ci --publish 127.0.0.1:8080:8080 trafkintu-kimun:ci
       - name: Comprobar respuesta HTTP

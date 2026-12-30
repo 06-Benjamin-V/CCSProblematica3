@@ -135,6 +135,11 @@ export interface ImagenEditor {
   readonly src: string;
   /** Obligatorio para publicar. */
   readonly alt: string;
+  /** En un álbum, lo que la comunidad cuenta de la fotografía. */
+  readonly titulo?: string;
+  readonly texto?: string;
+  /** Si esta imagen tiene otra autoría que el resto de la galería. */
+  readonly credito?: CreditoImagen;
 }
 
 /** Archivo de audio o video subido desde el editor. */
@@ -143,6 +148,9 @@ export interface MedioEditor {
   readonly nombre: string;
   readonly duracionSegundos: number;
   readonly transcripcion: string;
+  /** Solo en videos: imagen y subtítulos (WebVTT). */
+  readonly portada?: string;
+  readonly subtitulos?: string;
 }
 
 export type FormatoTexto = 'parrafo' | 'subtitulo' | 'cita';
@@ -167,6 +175,8 @@ export interface DatosEditor {
   /** Flora o fauna. */
   readonly grupo: string;
   readonly nombreCientifico: string;
+  /** Tipo de ser vivo, por ejemplo «Ave». */
+  readonly clase?: string;
   readonly fuente: string;
 }
 
@@ -183,6 +193,8 @@ export interface DocumentoEditor {
   readonly bloques: readonly BloqueEditor[];
   /** Último guardado, fecha y hora ISO. */
   readonly guardado: string;
+  /** Fecha de modificación en el servidor, para no pisar cambios de otra persona. Sin ella, es nuevo. */
+  readonly version?: string;
 }
 
 /** Datos del perfil público de la escuela que edita el encargado (RF-13). */

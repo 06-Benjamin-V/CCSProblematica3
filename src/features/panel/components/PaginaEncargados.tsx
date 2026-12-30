@@ -6,7 +6,7 @@ import { rutas } from '@/lib/rutas';
 import { usePanel } from '../contexto';
 import { escuelas, iniciales } from '../etiquetas';
 import { useDatos } from '../ganchos';
-import { AvisoBreve, type Aviso } from './AvisoBreve';
+import { AvisoBreve, avisoDeError, type Aviso } from './AvisoBreve';
 import { CrearEncargado } from './CrearEncargado';
 import { Encabezado } from './Encabezado';
 import { Icono } from './Icono';
@@ -51,8 +51,13 @@ function Encargados() {
   const recargar = async () => { const lista = await listarEncargados(cuenta); cambiar(() => lista); };
   const dejarAcceso = async (encargado: CuentaEncargado, activa: boolean) => {
     confirmar(null);
-    await cambiarAcceso(cuenta, encargado.correo, activa);
-    await recargar();
+    try {
+      await cambiarAcceso(cuenta, encargado.correo, activa);
+      await recargar();
+    } catch {
+      avisar(avisoDeError);
+      return;
+    }
     avisar(activa
       ? { titulo: 'Cuenta activada', detalle: `${encargado.nombre} puede volver a ingresar.` }
       : { titulo: 'Cuenta desactivada', detalle: `${encargado.nombre} ya no puede ingresar.` });

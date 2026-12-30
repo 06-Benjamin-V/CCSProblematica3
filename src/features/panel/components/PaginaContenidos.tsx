@@ -3,7 +3,7 @@ import { duplicarContenido, eliminarContenido, listarContenidos, retirarContenid
 import type { ContenidoPanel } from '@/data/panel/modelos';
 import { usePanel } from '../contexto';
 import { useDatos } from '../ganchos';
-import { AvisoBreve, tomarAviso, type Aviso } from './AvisoBreve';
+import { AvisoBreve, avisoDeError, tomarAviso, type Aviso } from './AvisoBreve';
 import { ContenidosEscritorio } from './ContenidosEscritorio';
 import { ContenidosMovil } from './ContenidosMovil';
 import { Marco } from './Marco';
@@ -32,22 +32,26 @@ function Contenidos() {
 
   const recargar = async () => { const lista = await listarContenidos(cuenta); cambiar(() => lista); };
 
+  const intentar = async (cambio: () => Promise<void>) => {
+    try { await cambio(); } catch { avisar(avisoDeError); }
+  };
+
   const acciones: AccionesContenido = {
-    retirar: async contenido => {
+    retirar: contenido => intentar(async () => {
       await retirarContenido(cuenta, contenido.id);
       await recargar();
-      avisar({ titulo: 'Contenido retirado del sitio', detalle: `«${contenido.titulo}» ya no se ve en el sitio público.` });
-    },
-    eliminar: async contenido => {
+      avisar({ titulo: 'Contenido retirado del sitio', detalle: `«${contenido.titulo}» se quitará del sitio público en unos minutos.` });
+    }),
+    eliminar: contenido => intentar(async () => {
       await eliminarContenido(cuenta, contenido.id);
       await recargar();
       avisar({ titulo: 'Contenido eliminado', detalle: `«${contenido.titulo}» se eliminó de forma permanente.` });
-    },
-    duplicar: async contenido => {
+    }),
+    duplicar: contenido => intentar(async () => {
       const copia = await duplicarContenido(cuenta, contenido);
       await recargar();
       avisar({ titulo: 'Contenido duplicado', detalle: `«${copia.titulo}» quedó como borrador.` });
-    },
+    }),
   };
 
   if (error) return <p role="alert">No pudimos cargar los contenidos. Vuelve a intentarlo en un momento.</p>;

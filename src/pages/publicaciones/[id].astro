@@ -81,7 +81,7 @@ const fecha = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
         </div>
 
         <div class="comentarios">
-          <ConversacionEscuelas {comentarios} {escuelas} />
+          <ConversacionEscuelas publicacionId={publicacion.id} {comentarios} {escuelas} />
         </div>
       </div>
 

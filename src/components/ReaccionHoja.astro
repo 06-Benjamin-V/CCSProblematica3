@@ -8,8 +8,9 @@ interface Props {
   class?: string;
 }
 
-// R360 / Reacción (hoja): RF-24, sin iniciar sesión ni mostrar identidad. Por
-// ahora se guarda solo en este navegador; el conteo real vendrá de Supabase.
+// R360 / Reacción (hoja): RF-24, sin iniciar sesión ni mostrar identidad. Cada
+// navegador se identifica con un número al azar. El conteo del HTML es el del
+// último build; al abrir la página se pide el actual.
 // Si hay varios botones del mismo contenido en la página, se mantienen iguales.
 const { clave, hojas, class: className } = Astro.props;
 ---
@@ -26,27 +27,70 @@ const { clave, hojas, class: className } = Astro.props;
 </button>
 
 <script>
+  import { guardar, leerGuardado } from '@/lib/almacen';
+  import { llamarFuncion } from '@/lib/supabase/rpc';
+
   const almacen = (clave: string) => `trafkintu:hoja:${clave}`;
   const leer = (clave: string) => {
     try { return localStorage.getItem(almacen(clave)) === '1'; } catch { return false; }
   };
 
+  const CLAVE_VISITANTE = 'trafkintu:visitante';
+  const visitante = () => {
+    const guardado = leerGuardado<string>(CLAVE_VISITANTE);
+    if (guardado) return guardado;
+    const nuevo = crypto.randomUUID();
+    guardar(CLAVE_VISITANTE, nuevo);
+    return nuevo;
+  };
+
   const pintar = (boton: HTMLButtonElement, dejada: boolean) => {
-    const total = Number(boton.dataset.hojas) + (dejada ? 1 : 0);
+    const total = Number(boton.dataset.hojas);
     boton.setAttribute('aria-pressed', String(dejada));
     boton.querySelector('[data-hoja-texto]')!.textContent = dejada ? 'Dejaste una hoja' : 'Dejar una hoja';
     boton.querySelector('[data-hoja-cantidad]')!.textContent = String(total);
   };
 
   const botones = [...document.querySelectorAll<HTMLButtonElement>('[data-hoja]')];
+  /** «publicacion:humedal» → «humedal», el código en la base. */
+  const codigo = (clave: string) => clave.slice(clave.indexOf(':') + 1);
+  const mostrar = (clave: string, dejada: boolean, total: number) => {
+    for (const boton of botones.filter(otro => otro.dataset.hoja === clave)) {
+      boton.dataset.hojas = String(total);
+      pintar(boton, dejada);
+    }
+  };
+  const ocupadas = new Set<string>();
+
   for (const boton of botones) {
     const clave = boton.dataset.hoja!;
     pintar(boton, leer(clave));
-    boton.addEventListener('click', () => {
+    boton.addEventListener('click', async () => {
+      if (ocupadas.has(clave)) return;
+      ocupadas.add(clave);
       const dejada = !leer(clave);
-      try { localStorage.setItem(almacen(clave), dejada ? '1' : '0'); } catch {}
-      for (const otro of botones) if (otro.dataset.hoja === clave) pintar(otro, dejada);
+      const anterior = Number(boton.dataset.hojas);
+      mostrar(clave, dejada, Math.max(0, anterior + (dejada ? 1 : -1)));
+      try {
+        const total = await llamarFuncion<number>('dejar_hoja', { p_codigo: codigo(clave), p_visitante: visitante(), p_dejar: dejada });
+        try { localStorage.setItem(almacen(clave), dejada ? '1' : '0'); } catch {}
+        mostrar(clave, dejada, total);
+      } catch {
+        mostrar(clave, !dejada, anterior);
+      }
+      ocupadas.delete(clave);
     });
+  }
+
+  const claves = [...new Set(botones.map(boton => boton.dataset.hoja!))];
+  if (claves.length) {
+    llamarFuncion<{ codigo: string; total: number }[]>('contar_hojas', { p_codigos: claves.map(codigo) })
+      .then(totales => {
+        for (const clave of claves) {
+          if (!ocupadas.has(clave)) mostrar(clave, leer(clave), totales.find(fila => fila.codigo === codigo(clave))?.total ?? 0);
+        }
+      })
+      .catch(() => {}); // Sin conexión queda el conteo del último build.
   }
 </script>
 

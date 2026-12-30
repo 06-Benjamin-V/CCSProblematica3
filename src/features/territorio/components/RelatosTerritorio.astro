@@ -22,7 +22,7 @@ const temas = new Intl.ListFormat('es', { type: 'conjunction' }).format(
 );
 const fichas = `${especies} ${especies === 1 ? 'ficha' : 'fichas'} de flora y fauna`;
 ---
-<div class="temas">
+{relatos.length > 0 && <div class="temas">
   <div class="temas__lista" role="tablist" aria-label={`Relatos de ${territorio.nombre}`} data-pestanas>
     {relatos.map((relato, i) => (
       <button
@@ -36,10 +36,16 @@ const fichas = `${especies} ${especies === 1 ? 'ficha' : 'fichas'} de flora y fa
     ))}
   </div>
   {especies > 0 && <a class="temas__enlace" href={`#${floraFauna}`}>Flora y fauna</a>}
-</div>
+</div>}
 
 <div class="relatos">
   <div class="relatos__paneles">
+    {relatos.length === 0 && (
+      <section class="relato">
+        <h2>Relatos del territorio</h2>
+        <p>La comunidad todavía no publica relatos de este lugar.</p>
+      </section>
+    )}
     {relatos.map((relato, i) => (
       <section id={`relato-${i}`} class="relato" role="tabpanel" aria-labelledby={`tema-${i}`} hidden={i > 0}>
         <h2>{relato.titulo}</h2>
@@ -68,10 +74,12 @@ const fichas = `${especies} ${especies === 1 ? 'ficha' : 'fichas'} de flora y fa
         <dt><LeafIcon aria-hidden="true" />Especies registradas</dt>
         <dd>{fichas}</dd>
       </div>
-      <div>
-        <dt><BookIcon aria-hidden="true" />Relatos</dt>
-        <dd>{temas}</dd>
-      </div>
+      {relatos.length > 0 && (
+        <div>
+          <dt><BookIcon aria-hidden="true" />Relatos</dt>
+          <dd>{temas}</dd>
+        </div>
+      )}
     </dl>
   </aside>
 </div>

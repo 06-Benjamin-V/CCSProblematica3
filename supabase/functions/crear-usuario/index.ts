@@ -1,164 +1,70 @@
 // @ts-nocheck
-// =============================================================================
-// Edge Function: crear-usuario (Deno 2 / Supabase Edge Runtime)
-// Resuelve la autenticación de profesores y estudiantes cuando el registro
-// público está desactivado (enable_signup = false en config.toml).
-// Requiere que el solicitante sea un encargado o administrador activo.
-// =============================================================================
+// Crea la cuenta de un encargado. El registro público está cerrado, así que solo
+// puede hacerlo un administrador activo.
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0';
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const corsHeaders = {
+const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
+const responder = (estado: number, cuerpo: unknown) =>
+  new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+const LARGO_CONTRASENA = 8;
 
 Deno.serve(async (req: Request) => {
-  if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
-  }
-
-  if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Método no permitido. Use POST.' }), {
-      status: 405,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
-  }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.method !== 'POST') return responder(405, { error: 'Método no permitido.' });
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL');
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY');
-
-    if (!supabaseUrl || !serviceRoleKey) {
-      return new Response(
-        JSON.stringify({ error: 'Variables de entorno del servidor no configuradas.' }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // 1. Validar token de quien llama a la función
-    const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return new Response(
-        JSON.stringify({ error: 'Cabecera Authorization requerida.' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    const token = authHeader.replace('Bearer ', '');
-    const clientUser = createClient(supabaseUrl, anonKey || serviceRoleKey);
-    const { data: authData, error: authError } = await clientUser.auth.getUser(token);
-
-    if (authError || !authData.user) {
-      return new Response(
-        JSON.stringify({ error: 'Sesión no válida o expirada.' }),
-        { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // 2. Cliente administrativo con clave service_role
-    const adminClient = createClient(supabaseUrl, serviceRoleKey, {
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    // 3. Verificar que quien llama sea un encargado o administrador activo
-    const { data: solicitante, error: solicitanteError } = await adminClient
-      .from('usuario')
-      .select('rol, activo, escuela_id_escuela')
-      .eq('id_auth', authData.user.id)
-      .single();
+    const token = req.headers.get('Authorization')?.replace(/^Bearer /i, '');
+    const { data: sesion } = token ? await admin.auth.getUser(token) : { data: { user: null } };
+    if (!sesion.user) return responder(401, { error: 'Sesión no válida o expirada.' });
 
-    if (solicitanteError || !solicitante || !solicitante.activo) {
-      return new Response(
-        JSON.stringify({ error: 'Usuario solicitante no encontrado o inactivo.' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    const { data: solicitante } = await admin.from('usuario').select('rol, activo').eq('id_auth', sesion.user.id).maybeSingle();
+    if (!solicitante?.activo || solicitante.rol !== 'administrador') {
+      return responder(403, { error: 'Solo un administrador puede crear cuentas.' });
     }
 
-    if (solicitante.rol !== 'encargado' && solicitante.rol !== 'administrador') {
-      return new Response(
-        JSON.stringify({ error: 'Solo encargados o administradores pueden registrar usuarios.' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    const { nombre, correo, cargo, escuelaId, contrasena } = await req.json().catch(() => ({}));
+    const email = String(correo ?? '').trim().toLowerCase();
+    if (
+      !String(nombre ?? '').trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      || !['Encargada', 'Encargado'].includes(cargo) || String(contrasena ?? '').length < LARGO_CONTRASENA
+    ) {
+      return responder(400, { error: 'Revisa nombre, correo, cargo y contraseña (8 caracteres o más).' });
+    }
+    const { data: escuela } = await admin.from('escuela').select('id_escuela').eq('codigo', String(escuelaId)).maybeSingle();
+    if (!escuela) return responder(400, { error: 'No existe la escuela.' });
+
+    const { data: creada, error } = await admin.auth.admin.createUser({ email, password: contrasena, email_confirm: true });
+    if (error) {
+      return error.code === 'email_exists'
+        ? responder(409, { error: 'El correo ya tiene una cuenta.' })
+        : responder(400, { error: 'No se pudo crear la cuenta.', codigo: error.code });
     }
 
-    // 4. Procesar cuerpo de la petición
-    const body = await req.json();
-    const { email, password, nombre_completo, rol, escuela_id_escuela } = body;
-
-    if (!email || !password || !nombre_completo || !rol || !escuela_id_escuela) {
-      return new Response(
-        JSON.stringify({ error: 'Faltan campos: email, password, nombre_completo, rol, escuela_id_escuela.' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // Un encargado solo puede registrar usuarios para su propia escuela
-    if (solicitante.rol === 'encargado' && solicitante.escuela_id_escuela !== Number(escuela_id_escuela)) {
-      return new Response(
-        JSON.stringify({ error: 'Solo puedes registrar usuarios para tu propia escuela.' }),
-        { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    // 5. Crear usuario en Supabase Auth
-    const { data: newUserAuth, error: createAuthError } = await adminClient.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: { nombre_completo },
+    // El rol no se recibe: esta función nunca crea administradores.
+    const { error: errorPerfil } = await admin.from('usuario').insert({
+      id_auth: creada.user.id,
+      correo: email,
+      nombre_completo: String(nombre).trim().slice(0, 150),
+      cargo,
+      rol: 'encargado',
+      escuela_id_escuela: escuela.id_escuela,
     });
-
-    if (createAuthError || !newUserAuth.user) {
-      return new Response(
-        JSON.stringify({ error: createAuthError?.message || 'Error al crear usuario en Auth.' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+    if (errorPerfil) {
+      await admin.auth.admin.deleteUser(creada.user.id);
+      throw errorPerfil;
     }
-
-    // 6. Registrar en la tabla public.usuario
-    const { data: newPerfil, error: insertError } = await adminClient
-      .from('usuario')
-      .insert({
-        id_auth: newUserAuth.user.id,
-        nombre_completo,
-        rol,
-        activo: true,
-        escuela_id_escuela: Number(escuela_id_escuela),
-      })
-      .select('id_usuario, nombre_completo, rol, activo, escuela_id_escuela, fecha_creacion')
-      .single();
-
-    if (insertError) {
-      await adminClient.auth.admin.deleteUser(newUserAuth.user.id);
-      return new Response(
-        JSON.stringify({ error: 'Error al crear el perfil escolar: ' + insertError.message }),
-        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
-    }
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        message: 'Usuario creado exitosamente.',
-        user: {
-          id_usuario: newPerfil.id_usuario,
-          id_auth: newUserAuth.user.id,
-          email: newUserAuth.user.email,
-          nombre_completo: newPerfil.nombre_completo,
-          rol: newPerfil.rol,
-          escuela_id_escuela: newPerfil.escuela_id_escuela,
-        },
-      }),
-      { status: 201, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    );
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Error interno inesperado';
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return responder(201, { correo: email });
+  } catch (error) {
+    console.error(error);
+    return responder(500, { error: 'No se pudo crear la cuenta.' });
   }
 });

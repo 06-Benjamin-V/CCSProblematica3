@@ -1,66 +1,78 @@
-import { albumes, comentarios, escuelas, especies, poemas, portada, publicaciones, territorios } from './mock';
-import type { Album, Comentario, Poema, Escuela, EscuelaId, Especie, Portada, Publicacion, Territorio, TerritorioId } from './modelos';
+import { createClient } from '@supabase/supabase-js';
+import { configuracion } from '@/lib/supabase/configuracion';
+import { leerComentarios, leerPublicado, leerTerritorios } from './lecturas';
+import type { Album, Comentario, Escuela, EscuelaId, Especie, Poema, Portada, Publicacion, Territorio, TerritorioId } from './modelos';
+import { portada } from './portada';
 
-// Las consultas son asíncronas para que reemplazar los datos de ejemplo por
-// Supabase no obligue a cambiar las páginas que las usan.
+// Lecturas del sitio público. Se ejecutan durante el build, con la clave pública:
+// la RLS solo entrega lo publicado.
 
-const porFechaDescendente = (a: Publicacion, b: Publicacion) => b.fecha.localeCompare(a.fecha);
+/** Solo para compilar sin Supabase, como en la CI. Se pide de forma explícita para no publicar ejemplos por error. */
+const conEjemplos = import.meta.env.DATOS_EJEMPLO === 'true';
+
+const cliente = () => {
+  const { url, clave } = configuracion();
+  return createClient(url, clave, { auth: { persistSession: false, autoRefreshToken: false } });
+};
+
+/** En el build se lee una sola vez: todas las páginas salen de los mismos datos. */
+function unaVez<T>(leer: () => Promise<T>) {
+  let lectura: Promise<T> | undefined;
+  return () => (import.meta.env.PROD ? (lectura ??= leer()) : leer());
+}
+
+const publicado = unaVez(async () => (conEjemplos ? (await import('./ejemplo')).publicado : leerPublicado(cliente())));
+const territorios = unaVez(async () => (conEjemplos ? (await import('./ejemplo')).territorios : leerTerritorios(cliente())));
+const comentarios = unaVez(async () => (conEjemplos ? (await import('./ejemplo')).comentariosPublicos : leerComentarios(cliente())));
+
+const deEscuela = (escuelaId?: EscuelaId) => (item: { readonly escuelaId: EscuelaId }) => !escuelaId || item.escuelaId === escuelaId;
 
 export async function obtenerPortada(): Promise<Portada> {
   return portada;
 }
 
 export async function listarEscuelas(): Promise<readonly Escuela[]> {
-  return escuelas;
+  return (await publicado()).escuelas;
 }
 
 export async function obtenerEscuela(id: EscuelaId): Promise<Escuela | undefined> {
-  return escuelas.find(item => item.id === id);
+  return (await listarEscuelas()).find(item => item.id === id);
 }
 
 /** Publicaciones más recientes primero; opcionalmente de una sola escuela. */
 export async function listarPublicaciones(
   { escuelaId, limite }: { escuelaId?: EscuelaId; limite?: number } = {},
 ): Promise<readonly Publicacion[]> {
-  const lista = publicaciones
-    .filter(item => !escuelaId || item.escuelaId === escuelaId)
-    .toSorted(porFechaDescendente);
-  return limite === undefined ? lista : lista.slice(0, limite);
+  return (await publicado()).publicaciones.filter(deEscuela(escuelaId)).slice(0, limite);
 }
 
 /** Comentarios de una publicación, del más antiguo al más reciente. */
 export async function listarComentarios(publicacionId: string): Promise<readonly Comentario[]> {
-  return comentarios
-    .filter(item => item.publicacionId === publicacionId)
-    .toSorted((a, b) => a.fecha.localeCompare(b.fecha));
+  return (await comentarios()).filter(item => item.publicacionId === publicacionId);
 }
 
 /** Poemas del más reciente al más antiguo; opcionalmente de una sola escuela. */
 export async function listarPoemas({ escuelaId }: { escuelaId?: EscuelaId } = {}): Promise<readonly Poema[]> {
-  return poemas
-    .filter(item => !escuelaId || item.escuelaId === escuelaId)
-    .toSorted((a, b) => b.fecha.localeCompare(a.fecha));
+  return (await publicado()).poemas.filter(deEscuela(escuelaId));
 }
 
 /** Álbumes del más reciente al más antiguo; opcionalmente de una sola escuela. */
 export async function listarAlbumes({ escuelaId }: { escuelaId?: EscuelaId } = {}): Promise<readonly Album[]> {
-  return albumes
-    .filter(item => !escuelaId || item.escuelaId === escuelaId)
-    .toSorted((a, b) => b.fecha.localeCompare(a.fecha));
+  return (await publicado()).albumes.filter(deEscuela(escuelaId));
 }
 
 export async function obtenerAlbum(id: string): Promise<Album | undefined> {
-  return albumes.find(item => item.id === id);
+  return (await listarAlbumes()).find(item => item.id === id);
 }
 
 export async function listarTerritorios(): Promise<readonly Territorio[]> {
-  return territorios;
+  return territorios();
 }
 
 export async function listarEspecies(territorioId: TerritorioId): Promise<readonly Especie[]> {
-  return especies.filter(item => item.territorioId === territorioId);
+  return (await publicado()).especies.filter(item => item.territorioId === territorioId);
 }
 
 export async function obtenerTerritorio(id: TerritorioId): Promise<Territorio | undefined> {
-  return territorios.find(item => item.id === id);
+  return (await listarTerritorios()).find(item => item.id === id);
 }

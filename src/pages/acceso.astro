@@ -60,13 +60,23 @@ import { rutas } from '@/lib/rutas';
 
   <dialog class="ventana ventana--s" aria-labelledby="recuperar-titulo" data-recuperar-ventana>
     <h2 id="recuperar-titulo">Recuperar acceso</h2>
-    <p class="ventana__texto">La recuperación por correo estará disponible cuando se conecten las cuentas de las escuelas.</p>
-    <form method="dialog" class="ventana__acciones"><Button variant="primary" type="submit" autofocus>Entendido</Button></form>
+    <p class="ventana__texto" role="status" data-recuperar-texto>Te enviaremos un enlace para elegir una contraseña nueva.</p>
+    <form class="recuperar" novalidate data-recuperar-formulario>
+      <div class="campo">
+        <label for="correo-recuperar">Correo institucional</label>
+        <input id="correo-recuperar" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@escuela.cl" required aria-describedby="correo-recuperar-error" />
+        <p id="correo-recuperar-error" class="campo__error" hidden></p>
+      </div>
+      <div class="ventana__acciones">
+        <Button variant="secondary" data-recuperar-cerrar>Cerrar</Button>
+        <Button variant="primary" type="submit">Enviar enlace</Button>
+      </div>
+    </form>
   </dialog>
 </Documento>
 
 <script>
-  import { ingresar } from '@/data/panel/consultas';
+  import { ingresar, pedirRecuperacion } from '@/data/panel/consultas';
   import { abrirSesion, destinoTrasIngresar, leerSesion } from '@/lib/sesion';
 
   const formulario = document.querySelector<HTMLFormElement>('[data-acceso]')!;
@@ -131,7 +141,27 @@ import { rutas } from '@/lib/rutas';
     boton.disabled = false;
   });
 
-  document.querySelector('[data-recuperar]')!.addEventListener('click', () => recuperar.showModal());
+  const formularioRecuperar = recuperar.querySelector<HTMLFormElement>('[data-recuperar-formulario]')!;
+  const correoRecuperar = formularioRecuperar.querySelector('input')!;
+  document.querySelector('[data-recuperar]')!.addEventListener('click', () => {
+    correoRecuperar.value ||= correo.value;
+    recuperar.showModal();
+    correoRecuperar.focus();
+  });
+  recuperar.querySelector('[data-recuperar-cerrar]')!.addEventListener('click', () => recuperar.close());
+  formularioRecuperar.addEventListener('submit', async evento => {
+    evento.preventDefault();
+    if (!marcar(correoRecuperar, correoRecuperar.validity.valid ? '' : 'Escribe un correo como nombre@escuela.cl.')) return correoRecuperar.focus();
+    const boton = formularioRecuperar.querySelector<HTMLButtonElement>('[type="submit"]')!;
+    boton.disabled = true;
+    try {
+      await pedirRecuperacion(correoRecuperar.value);
+      recuperar.querySelector('[data-recuperar-texto]')!.textContent = 'Si el correo tiene una cuenta, en unos minutos llegará el enlace. Revisa también el correo no deseado.';
+    } catch {
+      marcar(correoRecuperar, 'No pudimos enviar el enlace. Inténtalo otra vez en unos minutos.');
+    }
+    boton.disabled = false;
+  });
   recuperar.addEventListener('click', evento => { if (evento.target === recuperar) recuperar.close(); });
 </script>
 
@@ -169,6 +199,7 @@ import { rutas } from '@/lib/rutas';
   .formulario__texto { margin: 0; color: var(--texto-suave); font: var(--texto-cuerpo); }
   .alerta { margin: 0; padding: 12px 16px; border: 1px solid var(--rojo-800); border-radius: var(--radio-s); background: var(--tarjeta); color: var(--rojo-800); font: var(--texto-pequeno); }
   .alerta[hidden] { display: none; }
+  .recuperar { display: flex; flex-direction: column; gap: 24px; }
   .contrasena { position: relative; }
   .contrasena input { padding-right: 60px; }
   .contrasena input::-ms-reveal { display: none; }

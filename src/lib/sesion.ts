@@ -2,9 +2,12 @@ import type { Cuenta } from '@/data/panel/modelos';
 import type { EscuelaId } from '@/data/publico/modelos';
 import { borrarGuardado, guardar, leerGuardado } from './almacen';
 import { rutas } from './rutas';
+import { CLAVE_AUTH } from './supabase/configuracion';
 
-// Sesión simulada del panel: guarda la cuenta en el navegador. Supabase Auth
-// reemplaza este archivo; los permisos reales los aplican las políticas RLS.
+// La sesión la lleva Supabase Auth. Aquí se guarda una copia de la cuenta para que
+// las páginas sepan al instante si hay una sesión, y se decide cuándo se cierra.
+// No da permisos: esos los aplica la base. `supabase-js` se importa solo cuando
+// hace falta, porque las páginas públicas también usan este archivo.
 const CLAVE = 'trafkintu:sesion';
 const CLAVE_ACTIVIDAD = 'trafkintu:actividad';
 const CLAVE_RECORDAR = 'trafkintu:recordar';
@@ -46,11 +49,39 @@ export function marcarActividad() {
 export const sesionVencida = (ultimaActividad = 0) =>
   !leerGuardado(CLAVE_RECORDAR) && Date.now() - Math.max(ultimaActividad, actividadGuardada()) >= INACTIVIDAD;
 
-export const vencerSesion = () => borrarGuardado(CLAVE);
+/** Olvida la sesión en este equipo, también los tokens de Supabase. */
+export function vencerSesion() {
+  borrarGuardado(CLAVE_AUTH);
+  borrarGuardado(CLAVE);
+}
 
-export function cerrarSesion() {
+export async function cerrarSesion() {
+  try {
+    const { getSupabaseBrowserClient } = await import('./supabase/client');
+    await getSupabaseBrowserClient().auth.signOut({ scope: 'local' });
+  } catch {}
   vencerSesion();
   location.assign(rutas.acceso);
+}
+
+/**
+ * Confirma con el servidor que la sesión sigue abierta y la cuenta activa. Si no,
+ * vuelve al ingreso; si cambió su escuela o su rol, recarga con los datos nuevos.
+ */
+export async function comprobarSesion(cuenta: Cuenta): Promise<boolean> {
+  const { obtenerCuenta } = await import('@/data/panel/consultas');
+  const actual = await obtenerCuenta();
+  if (!actual) {
+    vencerSesion();
+    location.replace(rutas.accesoDesde(location.pathname + location.search));
+    return false;
+  }
+  if (actual.rol !== cuenta.rol || (actual.rol === 'encargado' && actual.escuelaId !== cuenta.escuelaId)) {
+    guardar(CLAVE, actual);
+    location.reload();
+    return false;
+  }
+  return true;
 }
 
 export function alCerrarseEnOtraPestana(avisar: () => void) {

@@ -1,45 +1,51 @@
-# Base de datos para Trafkintu Kimün · Intercambio de saberes
+# Base de datos
 
-La base de datos es relacional en **PostgreSQL (Supabase)**, esquema `public`, con seguridad a nivel de filas (**RLS**) habilitada en todas las tablas.
+PostgreSQL en Supabase, esquema `public`, con RLS en todas las tablas. La definición está
+en `supabase/migrations/`.
 
-## Entidades principales
+## Tablas en uso
 
-**escuela:** id_escuela (PK), nombre, descripcion, direccion, ubicacion, canal_youtube
+| Tabla | Qué guarda |
+|---|---|
+| `escuela` | Datos y perfil publicado (`perfil`, jsonb) |
+| `escuela_borrador` | Borrador del perfil |
+| `usuario` | Cuenta: rol, cargo, escuela, si está activa y sus preferencias de avisos |
+| `publicacion` | Todos los contenidos: publicaciones, poemas, álbumes y fichas |
+| `territorio` | Lugares, con su ficha (`ficha`, jsonb) |
+| `comentario` | Comentarios, respuestas y moderación |
+| `hoja` | Hojas de las visitas, con un identificador aleatorio del navegador |
+| `aviso` | Avisos de cada cuenta |
+| `palabra_filtrada` | Palabras que retienen un comentario para revisión |
 
-**usuario:** id_usuario (PK), id_auth (FK -> auth.users, unique), nombre_completo, rol, activo, fecha_creacion, escuela_id_escuela (FK -> escuela)
+`codigo` es el identificador público, el que aparece en las direcciones y usa el
+frontend. Las claves `bigint` son internas.
 
-**publicacion:** id_publicacion (PK), tipo, titulo, subtitulo (opcional), contenido, autor, estado (default 'borrador'), fecha_creacion, fecha_publicacion (opcional)
+### Borrador y versión publicada
 
-**archivo:** id_archivo (PK), tipo, nombre, bucket, ruta, descripcion (opcional), texto_alternativo (opcional), transcripcion (opcional), orden (opcional), publicacion_id_publicacion (FK -> publicacion)
+- `publicacion.documento` es lo que edita el panel. El autoguardado solo toca esta columna.
+- `publicacion.publicado` es la copia que se hace al publicar. El sitio lee solo esta.
+- `publicacion.actualizado` es la versión. Si cambió desde que se abrió el contenido,
+  guardar falla con `PT409` y no se pisa nada.
 
-**etiqueta:** id_etiqueta (PK), nombre (unique)
+Las fotos y los audios se guardan como `storage:multimedia/...`, no con la dirección
+completa.
 
-**comentario:** id_comentario (PK), contenido, estado (default 'pendiente'), fecha_creacion, motivo_moderacion (opcional), fecha_moderacion (opcional)
+## Permisos
 
-**territorio:** id_territorio (PK), nombre, ubicacion (opcional), estado (default 'activo'), escuela_id_escuela (FK -> escuela)
+- **Sin sesión:** lee escuelas, territorios y contenidos publicados. No puede leer
+  borradores ni cuentas.
+- **Encargado:** lee y edita solo lo de su escuela, también en Storage
+  (`escuelas/<codigo>/`). Comenta en cualquier publicación.
+- **Administrador:** todo, además de las cuentas.
 
-**especie:** id_especie (PK), nombre_comun, nombre_cientifico, nombre_mapudungun (opcional), grupo, descripcion (opcional), habitat (opcional), estado_conservacion (opcional), fuente_informacion (opcional), estado (default 'activo'), escuela_id_escuela (FK -> escuela)
+Las escrituras pasan por funciones SQL que comprueban la cuenta: `guardar_contenido`,
+`publicar_contenido`, `retirar_contenido`, `eliminar_contenido`, `agregar_fotos`,
+`comentar`, `moderar_comentario`, `guardar_perfil`, `publicar_perfil`, `cambiar_acceso` y
+`dejar_hoja`, la única abierta a las visitas.
 
-## Tablas intermedias y relaciones
+## Tablas sin uso
 
-**escuela_publicacion:** escuela_id_escuela (PK/FK -> escuela), publicacion_id_publicacion (PK/FK -> publicacion)
-
-**usuario_publicacion:** usuario_id_usuario (PK/FK -> usuario), publicacion_id_publicacion (PK/FK -> publicacion)
-
-**etiqueta_publicacion:** etiqueta_id_etiqueta (PK/FK -> etiqueta), publicacion_id_publicacion (PK/FK -> publicacion)
-
-**publicacion_comentario:** publicacion_id_publicacion (PK/FK -> publicacion), comentario_id_comentario (PK/FK -> comentario)
-
-**usuario_comentario:** usuario_id_usuario (PK/FK -> usuario), comentario_id_comentario (PK/FK -> comentario)
-
-**moderador_comentario:** usuario_id_moderador (PK/FK -> usuario), comentario_id_comentario (PK/FK -> comentario)
-
-**me_gusta:** usuario_id_usuario (PK/FK -> usuario), publicacion_id_publicacion (PK/FK -> publicacion), fecha_creacion
-
-**territorio_especie:** territorio_id_territorio (PK/FK -> territorio), especie_id_especie (PK/FK -> especie)
-
-## Seguridad RLS y funciones auxiliares
-
-- **Funciones:** `es_usuario_activo()` y `mi_id_usuario()`.
-- **Lectura pública:** `escuela`, `etiqueta`, `etiqueta_publicacion`, `escuela_publicacion`, `publicacion_comentario`, `me_gusta`, `territorio_especie`, además de registros visibles en `publicacion` (`estado = 'publicado'`), `archivo` (de publicaciones publicadas), `comentario` (`estado` aprobado/publicado), `territorio` (`estado = 'activo'`) y `especie` (`estado = 'activo'`).
-- **Gestión autenticada:** solo usuarios registrados en `usuario` con `activo = true` pueden crear o editar contenidos; cada usuario solo puede editar su propio perfil y gestionar sus propios `me_gusta` o `usuario_comentario`.
+`archivo`, `especie`, `etiqueta`, `me_gusta`, `escuela_publicacion`,
+`usuario_publicacion`, `etiqueta_publicacion`, `publicacion_comentario`,
+`usuario_comentario`, `moderador_comentario` y `territorio_especie` vienen del primer
+esquema. Quedaron sin permisos y se pueden eliminar cuando el equipo lo confirme.

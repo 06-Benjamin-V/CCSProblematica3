@@ -23,10 +23,12 @@ const encargados = `${escuela.encargados} ${escuela.encargados === 1 ? 'persona'
         <dt>Ubicación</dt>
         <dd>{escuela.ubicacion}</dd>
       </div>
-      <div>
-        <dt>Correo institucional</dt>
-        <dd><a href={`mailto:${escuela.correo}`}>{escuela.correo}</a></dd>
-      </div>
+      {escuela.correo && (
+        <div>
+          <dt>Correo institucional</dt>
+          <dd><a href={`mailto:${escuela.correo}`}>{escuela.correo}</a></dd>
+        </div>
+      )}
       <div>
         <dt>Encargados que publican</dt>
         <dd>{encargados}</dd>

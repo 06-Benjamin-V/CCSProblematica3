@@ -4,7 +4,7 @@ import { guardarAjustes, listarAvisos, listarEscuelas, listarPendientes, marcarA
 import type { Ajustes, Cuenta } from '@/data/panel/modelos';
 import type { EscuelaId } from '@/data/publico/modelos';
 import { rutas } from '@/lib/rutas';
-import { leerSesion, verEscuela } from '@/lib/sesion';
+import { comprobarSesion, leerSesion, verEscuela } from '@/lib/sesion';
 import { ContextoPanel, type Panel } from '../contexto';
 import { escuelas } from '../etiquetas';
 import { useConexion, useDatos, useEscritorio, useSesionVencida } from '../ganchos';
@@ -45,6 +45,7 @@ function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, chil
   const conectado = useConexion();
   const vencida = useSesionVencida();
   const { datos, error, cambiar } = useDatos(async () => {
+    if (!await comprobarSesion(cuenta)) return undefined;
     const [ajustes, avisos, pendientes, escuelas] = await Promise.all([
       obtenerAjustes(cuenta), listarAvisos(cuenta), listarPendientes(cuenta.escuelaId), listarEscuelas(),
     ]);
@@ -58,7 +59,7 @@ function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, chil
   }, [mensaje]);
 
   useEffect(() => {
-    avisarConexion(conectado || avisaConexion ? null : { titulo: 'Sin conexión', detalle: 'Tus cambios se guardan en este equipo.', sinConexion: true });
+    avisarConexion(conectado || avisaConexion ? null : { titulo: 'Sin conexión', detalle: 'Lo que hagas en el panel necesita internet para guardarse.', sinConexion: true });
   }, [conectado]);
 
   if (error) return <p class={s.fallo} role="alert">No pudimos cargar el panel. Revisa tu conexión y vuelve a abrir la página.</p>;
@@ -86,7 +87,7 @@ function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, chil
     },
     marcarLeidos() {
       cambiar({ ...datos, avisos: datos.avisos.map(aviso => ({ ...aviso, leido: true })) });
-      marcarAvisosLeidos(cuenta).catch(() => {
+      marcarAvisosLeidos(cuenta, datos.avisos).catch(() => {
         cambiar(datos);
         avisar('No pudimos marcar los avisos como leídos');
       });
@@ -121,7 +122,7 @@ function MarcoConSesion({ seccion, titulo, pantallaCompleta, avisaConexion, chil
         <VentanaEstado
           icono="reloj"
           titulo="Tu sesión terminó"
-          texto="Por seguridad cerramos la sesión después de un tiempo sin actividad. Tus borradores quedaron guardados en este equipo."
+          texto="Por seguridad cerramos la sesión después de un tiempo sin actividad. Tus borradores quedaron guardados."
           alCerrar={() => location.assign(rutas.accesoDesde(location.pathname + location.search))}
         >
           <a class="boton boton--secondary" href={rutas.inicio}>Ir al inicio</a>

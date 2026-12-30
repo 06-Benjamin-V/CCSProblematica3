@@ -17,7 +17,7 @@ function saludar() {
 
 function Resumen() {
   const { cuenta, escritorio } = usePanel();
-  const { datos, error } = useDatos(() => obtenerResumen(cuenta.escuelaId), [cuenta]);
+  const { datos, error } = useDatos(() => obtenerResumen(cuenta), [cuenta]);
   if (error) return <p role="alert">No pudimos cargar el resumen. Vuelve a intentarlo en un momento.</p>;
   if (!datos) return null;
   const Vista = escritorio ? ResumenEscritorio : ResumenMovil;
