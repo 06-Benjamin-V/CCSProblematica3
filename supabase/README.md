@@ -43,13 +43,18 @@ El CI no aplica cambios SQL ni ejecuta estas pruebas.
 
 ## Proyecto remoto
 
-Todavía no se ha aplicado nada en un proyecto remoto. Antes de `db push`, revisar las
-migraciones y respaldar los datos si los hay. Después:
+El proyecto `trafkintu-kimun` ya tiene aplicadas las migraciones hasta
+`20261229000000_integracion.sql` y desplegadas las dos funciones. Esas migraciones no se
+editan más: cada cambio va en una nueva, que se aplica con `db push`, sin
+`--include-seed`. Las escuelas y los territorios parten sin relatos ni correo de contacto:
+el correo se completa en el perfil de la escuela y los relatos, en `territorio.ficha`,
+porque el panel no los edita.
 
-1. Aplicar las migraciones con `db push`, sin `--include-seed`. Crean las dos escuelas y
-   los territorios, sin relatos ni correo de contacto. El correo se completa en el perfil
-   de la escuela; los relatos, en `territorio.ficha`, porque el panel no los edita.
-2. Crear la primera cuenta de administración. Primero el usuario en *Authentication*, con
+El registro público está desactivado y debe seguir así.
+
+Falta:
+
+1. Crear la primera cuenta de administración. Primero el usuario en *Authentication*, con
    el correo confirmado. Después, en el editor SQL:
 
    ```sql
@@ -60,8 +65,7 @@ migraciones y respaldar los datos si los hay. Después:
    ```
 
    La escuela es obligatoria. Las demás cuentas se crean desde el panel.
-3. Desplegar `crear-usuario` y `rebuild-sitio`, y definir el secreto
-   `VERCEL_DEPLOY_HOOK_URL`.
-4. En *Authentication*: desactivar el registro, agregar `/acceso/nueva-contrasena/` del
-   dominio a las direcciones permitidas y configurar un SMTP propio.
-5. Definir las variables públicas en Vercel.
+2. Definir el secreto `VERCEL_DEPLOY_HOOK_URL` de las funciones.
+3. En *Authentication*: agregar `/acceso/nueva-contrasena/` del dominio a las
+   direcciones permitidas y configurar un SMTP propio.
+4. Definir las variables públicas en Vercel.
